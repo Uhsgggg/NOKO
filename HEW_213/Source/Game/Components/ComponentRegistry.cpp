@@ -1,5 +1,7 @@
 ﻿#include "ComponentRegistry.h"
 
+#include <Engine/Scene/Component.h>
+
 #include "Game/Components/AutoRotateComponent.h"
 #include "Game/Components/MoveComponent.h"
 #include "Game/Components/ColliderComponent.h"
@@ -8,9 +10,14 @@
 #include "Game/Components/PlayerInputComponent.h"
 #include "Game/Components/PlayerLaunchComponent.h"
 #include "Game/Components/ReflectionCounterComponent.h"
+#include <Game/Systems/GameTypes.h>
+
+#include <ThirdParty/nlohmann/json.hpp>
 
 #include <stdexcept>
-#include <cmath>
+#include <string>
+#include <vector>
+#include <memory>
 
 using namespace std;
 using json = nlohmann::json;

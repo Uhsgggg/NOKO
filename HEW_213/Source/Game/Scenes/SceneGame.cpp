@@ -123,7 +123,9 @@ SceneGame::SceneGame()
 	LoadGameplayStage();
 	if (!m_hudRenderer.Initialize())
 	{
-		MessageBoxA(nullptr, "HUD texture creation failed.", "HUD Error", MB_OK | MB_ICONERROR);
+		MessageBoxA(nullptr,
+			"HUD texture creation failed.",
+			"HUD Error", MB_OK | MB_ICONERROR);
 	}
 
 #ifndef _DEBUG

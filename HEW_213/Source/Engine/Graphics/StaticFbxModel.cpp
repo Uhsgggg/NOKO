@@ -190,7 +190,7 @@ bool StaticFbxModel::Load(const char* pFilePath)
 	// 鏡面反射色・光沢
 	m_materialSpecularColors.resize(
 		pScene->mNumMaterials,
-		XMFLOAT4(1.0f, 1.0f, 1.0f, 16.0f)
+		XMFLOAT4(0.0f, 0.0f, 0.0f, 16.0f)
 	);
 
 	for (unsigned int i = 0; i < pScene->mNumMaterials; ++i)
@@ -388,7 +388,7 @@ void StaticFbxModel::Draw(
 	// シェーダーを設定
 	//========================================
 	VertexShader* pVS = ShaderList::GetVS(ShaderList::VS_WORLD);
-	PixelShader* pPS = ShaderList::GetPS(ShaderList::PS_SPECULAR);
+	PixelShader* pPS = ShaderList::GetPS(ShaderList::PS_LAMBERT);
 
 	pVS->Bind();
 	pPS->Bind();

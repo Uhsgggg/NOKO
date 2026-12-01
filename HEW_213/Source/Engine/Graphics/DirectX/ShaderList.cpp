@@ -234,26 +234,44 @@ Texture2D tex : register(t0);
 SamplerState samp : register(s0);
 float4 main(PS_IN pin) : SV_TARGET
 {
-	float4 color = float4(1.0f, 1.0f, 1.0f, 1.0f);
-	if(objAmbient.a >= 1.0f)
-		color = tex.Sample(samp, pin.uv);
-	float3 N = normalize(pin.normal);
-	float3 L = normalize(-lightDir);
-	float dotNL = saturate((dot(N, L) + 0.5f) / 1.5f);
-	float3 diffuse = objDiffuse.rgb * lightDiffuse.rgb;
-	float3 ambient = objAmbient.rgb * lightDiffuse.rgb;
-	float3 specular = objSpecular.rgb * lightDiffuse.rgb;
-	// 本来のLambert拡散反射（思った表現が出来なかったので採用せず
-	// color.rgb *= saturate(diffuse * dotNL + ambient);
-	// 環境光で拡散反射部分の色が変わらないようにlerp(環境光,diffuse,dotNL)で計算
-	// 環境光が弱ければ黒(乗算)、強ければ白(加算)となるように、各計算を線形で補間
-	diffuse *= color.rgb;
-	color.rgb = saturate(lerp(
-		lerp(diffuse * ambient, diffuse + ambient, pow(ambient, 4.0f)),
-		diffuse, dotNL));
-	// 本来なら必要ない鏡面反射、Lambert向けに若干だけ適用
-	color.rgb += specular * pow(saturate(dotNL), max(0.01f, objSpecular.a) * 0.5f) * 0.5f;
-	return color;
+	// テクスチャが存在しない場合は白を使用
+    float4 textureColor = float4(1.0f, 1.0f, 1.0f, 1.0f);
+
+    if (objAmbient.a >= 1.0f)
+    {
+        textureColor = tex.Sample(samp, pin.uv);
+    }
+
+    // FBXのマテリアルカラーとテクスチャカラー
+    float3 baseColor = objDiffuse.rgb * textureColor.rgb;
+
+    // 法線とライト方向を正規化
+    float3 normal = normalize(pin.normal);
+    float3 lightDirection = normalize(-lightDir.xyz);
+
+    // ライトが正面から当たるほど明るくする
+    float lightAmount = saturate(
+        dot(normal, lightDirection)
+    );
+
+    // 完全な黒にならないように最低限の明るさを保証
+    const float ambientStrength = 0.35f;
+
+    float brightness =
+        ambientStrength +
+        (1.0f - ambientStrength) * lightAmount;
+
+    // 最終的な色を計算
+    float3 finalColor =
+        saturate(baseColor * lightDiffuse.rgb * brightness);
+
+	// FBXから取得した拡散色を直接出力する
+	finalColor = pow(finalColor, 1.0f / 2.2f);
+
+    return float4(
+        finalColor,
+        objDiffuse.a * textureColor.a
+    );
 })EOT";
 	m_pPS[PS_LAMBERT] = new PixelShader();
 	m_pPS[PS_LAMBERT]->Compile(code);

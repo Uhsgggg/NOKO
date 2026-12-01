@@ -40,13 +40,13 @@ HudView HudPresenter::Build(const HudInput& input, float maxDrag)
 
 		if (hpRatio >= 0.5f)
 		{// HP 100%～50%：緑→黄
-			color.r = (1.0f - hpRatio) * 2.0f;
-			color.g = 1.0f;
+			color.g = (1.0f - hpRatio) * 2.0f;
+			color.r = 1.0f;
 		}
 		else
 		{// HP 50%～0%：黄→赤
-			color.r = 1.0f;
-			color.g = hpRatio * 2.0f;
+			color.g = 1.0f;
+			color.r = hpRatio * 2.0f;
 		}
 
 		color.b = 0.0f;
