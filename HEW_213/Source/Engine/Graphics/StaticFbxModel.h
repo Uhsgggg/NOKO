@@ -19,7 +19,9 @@ public:
 		const DirectX::XMFLOAT4X4& view,
 		const DirectX::XMFLOAT4X4& projection,
 		const DirectX::XMFLOAT4& tint = 
-			DirectX::XMFLOAT4(1.0f, 1.0f, 1.0f, 1.0f));
+			DirectX::XMFLOAT4(1.0f, 1.0f, 1.0f, 1.0f),
+		bool drawOutline = false
+	);
 
 private:
 	// ÉÅÉbÉVÉÖ

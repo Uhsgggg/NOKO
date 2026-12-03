@@ -79,12 +79,10 @@ void FbxObject::Draw()
 	if (!m_model) return;
 
 	// TransformからWorld行列を作成
-	XMMATRIX world =
-		GetTransform().GetWorldMatrix();
+	XMMATRIX world = GetTransform().GetWorldMatrix();
 
 	// シェーダーへ渡すために転置
 	world = XMMatrixTranspose(world);
-
 	XMFLOAT4X4 worldMatrix;
 	XMStoreFloat4x4(&worldMatrix, world);
 
@@ -93,7 +91,8 @@ void FbxObject::Draw()
 		worldMatrix,
 		s_view,
 		s_projection,
-		GetColor()
+		GetColor(),
+		m_outlineEnabled
 	);
 }
 
@@ -107,6 +106,7 @@ unique_ptr<GameObject> FbxObject::Clone() const
 	// モデルを再読み込みせず共有
 	pCopy->m_modelPath = m_modelPath;
 	pCopy->m_model = m_model;
+	pCopy->m_outlineEnabled = m_outlineEnabled;
 
 	// 名前・Transform・色・Componentをコピー
 	CopyCommonStateTo(*pCopy);

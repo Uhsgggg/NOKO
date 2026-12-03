@@ -338,7 +338,7 @@
                 },
                 {
                     "enabled": true,
-                    "maxHP": 5000,
+                    "maxHP": 10000,
                     "type": "Health"
                 }
             ],

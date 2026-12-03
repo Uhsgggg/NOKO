@@ -1,5 +1,6 @@
 #include "StaticFbxModel.h"
 
+#include "Engine/Graphics/DirectX/DirectX.h"
 #include "Engine/Graphics/DirectX/ShaderList.h"
 #include "Engine/Graphics/DirectX/Texture.h"
 
@@ -63,8 +64,7 @@ bool StaticFbxModel::Load(const char* pFilePath)
 	}
 
 	// FBXの読み込み
-	const aiScene* pScene =
-		importer.ReadFile(pFilePath, flags);
+	const aiScene* pScene = importer.ReadFile(pFilePath, flags);
 
 	// 読み込み失敗
 	if (!pScene)
@@ -92,9 +92,7 @@ bool StaticFbxModel::Load(const char* pFilePath)
 	//========================================
 	m_materialTextures.resize(pScene->mNumMaterials);
 
-	for (unsigned int i = 0;
-		i < pScene->mNumMaterials;
-		++i)
+	for (unsigned int i = 0; i < pScene->mNumMaterials; ++i)
 	{
 		const aiMaterial* pMaterial =
 			pScene->mMaterials[i];
@@ -118,16 +116,13 @@ bool StaticFbxModel::Load(const char* pFilePath)
 			);
 		}
 
-		if (result != AI_SUCCESS)
-			continue;
+		if (result != AI_SUCCESS) continue;
 
 		std::unique_ptr<Texture> pTexture(new Texture());
 
 		// FBX内に埋め込まれた画像を探す
 		const aiTexture* pEmbedded =
-			pScene->GetEmbeddedTexture(
-				texturePath.C_Str()
-			);
+			pScene->GetEmbeddedTexture(texturePath.C_Str());
 
 		HRESULT hr = E_FAIL;
 
@@ -249,12 +244,10 @@ bool StaticFbxModel::Load(const char* pFilePath)
 	//========================================
 	// メッシュ変換処理
 	//========================================
-	for (unsigned int meshIndex = 0;
-		meshIndex < pScene->mNumMeshes;
-		++meshIndex)
+	for (unsigned int meshIndex = 0; 
+		meshIndex < pScene->mNumMeshes; ++meshIndex)
 	{
-		const aiMesh* pMesh =
-			pScene->mMeshes[meshIndex];
+		const aiMesh* pMesh = pScene->mMeshes[meshIndex];
 
 		if (!pMesh || !pMesh->HasPositions()) continue;
 
@@ -353,7 +346,8 @@ void StaticFbxModel::Draw(
 	const XMFLOAT4X4& world,
 	const XMFLOAT4X4& view,
 	const XMFLOAT4X4& projection,
-	const XMFLOAT4& tint)
+	const XMFLOAT4& tint,
+	bool drawOutline)
 {
 	if (m_meshes.empty()) return;
 
@@ -387,11 +381,80 @@ void StaticFbxModel::Draw(
 	//========================================
 	// シェーダーを設定
 	//========================================
+	if (drawOutline)
+	{
+		// アウトライン専用シェーダー
+		VertexShader* outlineVS = ShaderList::GetVS(ShaderList::VS_OUTLINE);
+		PixelShader* outlinePS = ShaderList::GetPS(ShaderList::PS_OUTLINE);
+
+		ID3D11DeviceContext* context = GetContext();
+
+		// 現在のラスタライザーステートを保存
+		ID3D11RasterizerState* previousRasterizer = nullptr;
+		context->RSGetState(&previousRasterizer);
+
+		// 表面を描画しない（裏面だけ描画）
+		SetCullingMode(D3D11_CULL_FRONT);
+
+		// アウトライン用シェーダーを設定
+		outlineVS->Bind();
+		outlinePS->Bind();
+
+		// 膨らませたモデルを全メッシュ描画
+		for (const auto& mesh : m_meshes)
+		{
+			mesh->Draw();
+		}
+
+		// 元のラスタライザーステートに戻す
+		context->RSSetState(previousRasterizer);
+
+		if (previousRasterizer)
+		{
+			previousRasterizer->Release();
+			previousRasterizer = nullptr;
+		}
+	}
+
+	//========================================
+	// 通常のモデル描画
+	//========================================
 	VertexShader* pVS = ShaderList::GetVS(ShaderList::VS_WORLD);
-	PixelShader* pPS = ShaderList::GetPS(ShaderList::PS_LAMBERT);
+	PixelShader* pPS = ShaderList::GetPS(ShaderList::PS_TOON);
 
 	pVS->Bind();
 	pPS->Bind();
+
+	//========================================
+	// ランプテクスチャの読み込み
+	//========================================
+	
+	// 全FBXモデルで1つの画像を共有する
+	static Texture toonRampTexture;
+
+	static bool loadAttempted = false;
+	static bool rampLoaded = false;
+
+	// 最初の1回だけ読み込む
+	if (!loadAttempted)
+	{
+		loadAttempted = true;
+
+		HRESULT hr = toonRampTexture.Create(
+			"Assets/Shaders/ToonRamp.png"
+		);
+
+		rampLoaded = SUCCEEDED(hr);
+
+		if (!rampLoaded)
+		{
+			MessageBox(NULL, "ToonRamp.png の読み込みに失敗しました。",
+				"Toom Ramp Error", MB_OK | MB_ICONERROR);
+		}
+	}
+
+	// 読み込めなければ描画しない
+	if (!rampLoaded) return;
 
 	//========================================
 	// メッシュごとに描画
@@ -453,7 +516,19 @@ void StaticFbxModel::Draw(
 		// Mayaのマテリアル・テクスチャを使って描画
 		ShaderList::SetMaterial(material);
 
+		//========================================
+		// ランプテクスチャをt1に登録
+		//========================================
+
+		ID3D11ShaderResourceView* rampResource = 
+			toonRampTexture.GetResource();
+		GetContext()->PSSetShaderResources(1, 1, &rampResource);
+
 		// メッシュを描画
 		m_meshes[i]->Draw();
 	}
+
+	// 他の描画処理にt1が残らないよう解除
+	ID3D11ShaderResourceView* nullResource = nullptr;
+	GetContext()->PSSetShaderResources(1, 1, &nullResource);
 }

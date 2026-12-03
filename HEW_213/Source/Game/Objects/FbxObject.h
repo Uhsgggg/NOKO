@@ -31,6 +31,16 @@ public:
 		const DirectX::XMFLOAT4X4& projection
 	);
 
+	void SetOutlineEnabled(bool enabled)
+	{
+		m_outlineEnabled = enabled;
+	}
+
+	bool IsOutlineEnabled() const
+	{
+		return m_outlineEnabled;
+	}
+
 private:
 	// モデルファイルの場所
 	std::string m_modelPath;
@@ -41,4 +51,6 @@ private:
 	// 同じシーン内で共有のカメラ行列
 	static DirectX::XMFLOAT4X4 s_view;
 	static DirectX::XMFLOAT4X4 s_projection;
+
+	bool m_outlineEnabled = true;
 };
