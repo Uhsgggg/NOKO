@@ -2,46 +2,35 @@
     "objects": [
         {
             "color": [
-                0.7473309636116028,
-                0.5533075332641602,
-                0.31116625666618347,
+                0.39145904779434204,
+                0.39145904779434204,
+                0.39145904779434204,
                 1.0
             ],
-            "components": [],
-            "name": "Ground",
-            "transform": {
-                "position": [
-                    0.0,
-                    0.0,
-                    0.0
-                ],
-                "rotation": [
-                    0.0,
-                    0.0,
-                    0.0
-                ],
-                "scale": [
-                    15.0,
-                    0.009999999776482582,
-                    10.0
-                ]
-            },
-            "type": "Ground"
-        },
-        {
-            "color": [
-                0.7829181551933289,
-                0.7829181551933289,
-                0.7829181551933289,
-                1.0
+            "components": [
+                {
+                    "enabled": true,
+                    "halfExtent": [
+                        8.0,
+                        0.25
+                    ],
+                    "radius": 0.5,
+                    "restitution": 1.0,
+                    "role": 3,
+                    "shape": 1,
+                    "type": "Collider"
+                },
+                {
+                    "enabled": true,
+                    "type": "ReflectionCounter"
+                }
             ],
-            "components": [],
             "name": "Wall+Z_xRot-90",
             "transform": {
                 "position": [
                     0.0,
                     0.5,
-                    5.0
+                    5.25
                 ],
                 "rotation": [
                     -90.0,
@@ -49,8 +38,8 @@
                     0.0
                 ],
                 "scale": [
-                    15.0,
-                    0.009999999776482582,
+                    16.0,
+                    0.5,
                     1.0
                 ]
             },
@@ -58,18 +47,31 @@
         },
         {
             "color": [
-                0.7843137383460999,
-                0.7843137383460999,
-                0.7843137383460999,
+                0.3921568691730499,
+                0.3921568691730499,
+                0.3921568691730499,
                 1.0
             ],
-            "components": [],
+            "components": [
+                {
+                    "enabled": true,
+                    "halfExtent": [
+                        8.0,
+                        0.25
+                    ],
+                    "radius": 0.5,
+                    "restitution": 1.0,
+                    "role": 3,
+                    "shape": 1,
+                    "type": "Collider"
+                }
+            ],
             "name": "Wall-Z_xRot+90",
             "transform": {
                 "position": [
                     0.0,
                     0.5,
-                    -5.0
+                    -5.25
                 ],
                 "rotation": [
                     90.0,
@@ -77,8 +79,8 @@
                     0.0
                 ],
                 "scale": [
-                    15.0,
-                    0.009999999776482582,
+                    16.0,
+                    0.5,
                     1.0
                 ]
             },
@@ -86,16 +88,29 @@
         },
         {
             "color": [
-                0.7843137383460999,
-                0.7843137383460999,
-                0.7843137383460999,
+                0.3921568691730499,
+                0.3921568691730499,
+                0.3921568691730499,
                 1.0
             ],
-            "components": [],
+            "components": [
+                {
+                    "enabled": true,
+                    "halfExtent": [
+                        0.25,
+                        5.0
+                    ],
+                    "radius": 0.5,
+                    "restitution": 1.0,
+                    "role": 3,
+                    "shape": 1,
+                    "type": "Collider"
+                }
+            ],
             "name": "Wall+X_xRot+180_zRot+90",
             "transform": {
                 "position": [
-                    7.5,
+                    7.75,
                     0.5,
                     0.0
                 ],
@@ -106,7 +121,7 @@
                 ],
                 "scale": [
                     1.0,
-                    0.009999999776482582,
+                    0.5,
                     10.0
                 ]
             },
@@ -114,16 +129,29 @@
         },
         {
             "color": [
-                0.7843137383460999,
-                0.7843137383460999,
-                0.7843137383460999,
+                0.3921568691730499,
+                0.3921568691730499,
+                0.3921568691730499,
                 1.0
             ],
-            "components": [],
+            "components": [
+                {
+                    "enabled": true,
+                    "halfExtent": [
+                        0.25,
+                        5.0
+                    ],
+                    "radius": 0.5,
+                    "restitution": 1.0,
+                    "role": 3,
+                    "shape": 1,
+                    "type": "Collider"
+                }
+            ],
             "name": "Wall-X_xRot+180_zRot-90",
             "transform": {
                 "position": [
-                    -7.5,
+                    -7.75,
                     0.5,
                     0.0
                 ],
@@ -134,7 +162,7 @@
                 ],
                 "scale": [
                     1.0,
-                    0.009999999776482582,
+                    0.5,
                     10.0
                 ]
             },
@@ -142,77 +170,32 @@
         },
         {
             "color": [
-                0.0,
-                1.0,
-                0.0,
+                0.3921568691730499,
+                0.3921568691730499,
+                0.3921568691730499,
                 1.0
             ],
-            "components": [],
-            "name": "Enemy1",
-            "shape": "Sphere",
-            "transform": {
-                "position": [
-                    2.0,
-                    0.550000011920929,
-                    2.0
-                ],
-                "rotation": [
-                    0.0,
-                    0.0,
-                    0.0
-                ],
-                "scale": [
-                    1.0,
-                    1.0,
-                    1.0
-                ]
-            },
-            "type": "Primitive"
-        },
-        {
-            "color": [
-                0.0,
-                1.0,
-                0.0,
-                1.0
+            "components": [
+                {
+                    "enabled": true,
+                    "halfExtent": [
+                        0.5,
+                        0.5
+                    ],
+                    "radius": 0.5,
+                    "restitution": 1.0,
+                    "role": 3,
+                    "shape": 1,
+                    "type": "Collider"
+                }
             ],
-            "components": [],
-            "name": "Enemy2",
-            "shape": "Sphere",
-            "transform": {
-                "position": [
-                    -0.699999988079071,
-                    0.550000011920929,
-                    -3.5999999046325684
-                ],
-                "rotation": [
-                    0.0,
-                    0.0,
-                    0.0
-                ],
-                "scale": [
-                    1.0,
-                    1.0,
-                    1.0
-                ]
-            },
-            "type": "Primitive"
-        },
-        {
-            "color": [
-                0.43772244453430176,
-                0.43772244453430176,
-                0.43772244453430176,
-                1.0
-            ],
-            "components": [],
             "name": "Box",
             "shape": "Box",
             "transform": {
                 "position": [
-                    -1.399999976158142,
+                    2.4000000953674316,
                     0.5,
-                    2.0
+                    -0.20000000298023224
                 ],
                 "rotation": [
                     0.0,
@@ -229,41 +212,25 @@
         },
         {
             "color": [
-                0.43772244453430176,
-                0.43772244453430176,
-                0.43772244453430176,
+                0.3921568691730499,
+                0.3921568691730499,
+                0.3921568691730499,
                 1.0
             ],
-            "components": [],
-            "name": "Box_Copy",
-            "shape": "Box",
-            "transform": {
-                "position": [
-                    0.44999998807907104,
-                    0.5,
-                    -0.949999988079071
-                ],
-                "rotation": [
-                    0.0,
-                    0.0,
-                    0.0
-                ],
-                "scale": [
-                    1.0,
-                    1.0,
-                    1.0
-                ]
-            },
-            "type": "Primitive"
-        },
-        {
-            "color": [
-                0.43772244453430176,
-                0.43772244453430176,
-                0.43772244453430176,
-                1.0
+            "components": [
+                {
+                    "enabled": true,
+                    "halfExtent": [
+                        0.5,
+                        0.5
+                    ],
+                    "radius": 0.5,
+                    "restitution": 1.0,
+                    "role": 3,
+                    "shape": 1,
+                    "type": "Collider"
+                }
             ],
-            "components": [],
             "name": "Box_Copy_Copy",
             "shape": "Box",
             "transform": {
@@ -292,38 +259,44 @@
                 1.0,
                 1.0
             ],
-            "components": [],
-            "modelPath": "Assets/Model/KingSlime.fbx",
-            "name": "KingSlime",
-            "transform": {
-                "position": [
-                    5.5,
-                    0.10000000149011612,
-                    -3.0
-                ],
-                "rotation": [
-                    0.0,
-                    120.0,
-                    0.0
-                ],
-                "scale": [
-                    0.30000001192092896,
-                    0.30000001192092896,
-                    0.30000001192092896
-                ]
-            },
-            "type": "Fbx"
-        },
-        {
-            "color": [
-                1.0,
-                1.0,
-                1.0,
-                1.0
+            "components": [
+                {
+                    "enabled": true,
+                    "halfExtent": [
+                        0.5,
+                        0.5
+                    ],
+                    "radius": 0.5,
+                    "restitution": 1.0,
+                    "role": 0,
+                    "shape": 0,
+                    "type": "Collider"
+                },
+                {
+                    "enabled": true,
+                    "type": "PlayerInput"
+                },
+                {
+                    "enabled": true,
+                    "maxDrag": 7.0,
+                    "maxSpeed": 200.0,
+                    "minDrag": 1.0,
+                    "type": "PlayerLaunch"
+                },
+                {
+                    "deceleration": 15.0,
+                    "enabled": true,
+                    "maxSpeed": 100.0,
+                    "stopSpeed": 0.05000000074505806,
+                    "type": "BallMotion"
+                },
+                {
+                    "enabled": true,
+                    "type": "ReflectionCounter"
+                }
             ],
-            "components": [],
             "modelPath": "Assets/Model/MainCharacter_01.fbx",
-            "name": "MainCharacter_01",
+            "name": "Player",
             "transform": {
                 "position": [
                     -5.0,
@@ -342,18 +315,152 @@
                 ]
             },
             "type": "Fbx"
+        },
+        {
+            "color": [
+                1.0,
+                1.0,
+                1.0,
+                1.0
+            ],
+            "components": [
+                {
+                    "enabled": true,
+                    "halfExtent": [
+                        0.5,
+                        0.5
+                    ],
+                    "radius": 4.150000095367432,
+                    "restitution": 1.0,
+                    "role": 2,
+                    "shape": 0,
+                    "type": "Collider"
+                },
+                {
+                    "enabled": true,
+                    "maxHP": 5000,
+                    "type": "Health"
+                }
+            ],
+            "modelPath": "Assets/Model/Boss_01.fbx",
+            "name": "Boss_01",
+            "transform": {
+                "position": [
+                    0.0,
+                    0.20000000298023224,
+                    6.25
+                ],
+                "rotation": [
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            },
+            "type": "Fbx"
+        },
+        {
+            "color": [
+                1.0,
+                1.0,
+                1.0,
+                1.0
+            ],
+            "components": [],
+            "modelPath": "Assets/Model/Floor_03.fbx",
+            "name": "Floor_03",
+            "transform": {
+                "position": [
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "rotation": [
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "scale": [
+                    0.8999999761581421,
+                    1.0,
+                    0.6000000238418579
+                ]
+            },
+            "type": "Fbx"
+        },
+        {
+            "color": [
+                1.0,
+                1.0,
+                1.0,
+                1.0
+            ],
+            "components": [
+                {
+                    "enabled": true,
+                    "halfExtent": [
+                        0.5,
+                        0.5
+                    ],
+                    "radius": 0.699999988079071,
+                    "restitution": 1.0,
+                    "role": 1,
+                    "shape": 0,
+                    "type": "Collider"
+                },
+                {
+                    "deceleration": 15.0,
+                    "enabled": true,
+                    "maxSpeed": 100.0,
+                    "stopSpeed": 0.05000000074505806,
+                    "type": "BallMotion"
+                },
+                {
+                    "enabled": true,
+                    "type": "ReflectionCounter"
+                },
+                {
+                    "enabled": true,
+                    "maxHP": 1000,
+                    "type": "Health"
+                }
+            ],
+            "modelPath": "Assets/Model/enemy_Subdivision.fbx",
+            "name": "enemy_Subdivision",
+            "transform": {
+                "position": [
+                    0.0,
+                    0.15000000596046448,
+                    0.0
+                ],
+                "rotation": [
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "scale": [
+                    0.4000000059604645,
+                    0.4000000059604645,
+                    0.4000000059604645
+                ]
+            },
+            "type": "Fbx"
         }
     ],
     "playCamera": {
         "look": [
             0.0,
-            0.0,
-            -0.30000001192092896
+            10.984777450561523,
+            -6.526261806488037
         ],
         "position": [
             0.0,
-            10.0,
-            -2.0
+            11.772883415222168,
+            -7.141801834106445
         ]
     },
     "version": 1

@@ -279,6 +279,15 @@
     <ClCompile Include="Source\Game\UI\HudRenderer.cpp">
       <Filter>ソース ファイル\Game\UI</Filter>
     </ClCompile>
+    <ClCompile Include="Source\Game\Components\ColliderComponent.cpp">
+      <Filter>ソース ファイル\Game\Components</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Game\Components\ReflectionCounterComponent.cpp">
+      <Filter>ソース ファイル\Game\Components</Filter>
+    </ClCompile>
+	  <ClCompile Include="Source\Game\Systems\CollisionSystem.cpp">
+		  <Filter>ソース ファイル\Game\Systems</Filter>
+	  </ClCompile>
     <ClCompile Include="Source\Game\Systems\TurnSystem.cpp">
       <Filter>ソース ファイル\Game\Systems</Filter>
     </ClCompile>
@@ -290,6 +299,15 @@
     </ClCompile>
     <ClCompile Include="Source\Game\Components\PlayerLaunchComponent.cpp">
       <Filter>ソース ファイル\Game\Components</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Game\Systems\DamageFormula.cpp">
+      <Filter>ソース ファイル\Game\Systems</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Game\Components\HealthComponent.cpp">
+      <Filter>ソース ファイル\Game\Components</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Game\Scenes\SceneGameplay.cpp">
+      <Filter>ソース ファイル\Game\Scenes</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -449,7 +467,7 @@
     <ClInclude Include="Source\Game\Systems\CollisionSystem.h">
       <Filter>ヘッダー ファイル\Game\Systems</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Game\Systems\DamageFomula.h">
+    <ClInclude Include="Source\Game\Systems\DamageFormula.h">
       <Filter>ヘッダー ファイル\Game\Systems</Filter>
     </ClInclude>
     <ClInclude Include="Source\Game\Systems\GameTypes.h">

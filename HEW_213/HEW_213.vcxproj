@@ -215,15 +215,18 @@ copy /Y "$(ProjectDir)External\Assimp\bin\assimp-vc143-mt.dll" "$(TargetDir)assi
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">false</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">false</ExcludedFromBuild>
     </ClCompile>
+    <ClCompile Include="Source\Game\Components\ColliderComponent.cpp" />
     <ClCompile Include="Source\Game\Components\BallMotionComponent.cpp" />
     <ClCompile Include="Source\Game\Components\ComponentRegistry.cpp">
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">false</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">false</ExcludedFromBuild>
     </ClCompile>
+    <ClCompile Include="Source\Game\Components\HealthComponent.cpp" />
     <ClCompile Include="Source\Game\Components\MoveComponent.cpp">
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">false</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">false</ExcludedFromBuild>
     </ClCompile>
+    <ClCompile Include="Source\Game\Components\ReflectionCounterComponent.cpp" />
     <ClCompile Include="Source\Game\Components\PlayerInputComponent.cpp" />
     <ClCompile Include="Source\Game\Components\PlayerLaunchComponent.cpp" />
     <ClCompile Include="Source\Game\Editor\SceneEditActions.cpp" />
@@ -234,7 +237,10 @@ copy /Y "$(ProjectDir)External\Assimp\bin\assimp-vc143-mt.dll" "$(TargetDir)assi
     <ClCompile Include="Source\Game\Objects\Ground.cpp" />
     <ClCompile Include="Source\Game\Objects\PrimitiveObject.cpp" />
     <ClCompile Include="Source\Game\Scenes\SceneGame.cpp" />
+    <ClCompile Include="Source\Game\Scenes\SceneGameplay.cpp" />
     <ClCompile Include="Source\Game\Serialization\SceneSerializer.cpp" />
+    <ClCompile Include="Source\Game\Systems\CollisionSystem.cpp" />
+    <ClCompile Include="Source\Game\Systems\DamageFormula.cpp" />
     <ClCompile Include="Source\Game\Systems\StopAllSystem.cpp" />
     <ClCompile Include="Source\Game\Systems\TurnSystem.cpp" />
     <ClCompile Include="Source\Game\UI\HudPresenter.cpp" />
@@ -326,7 +332,7 @@ copy /Y "$(ProjectDir)External\Assimp\bin\assimp-vc143-mt.dll" "$(TargetDir)assi
     <ClInclude Include="Source\Game\Scenes\SceneGame.h" />
     <ClInclude Include="Source\Game\Serialization\SceneSerializer.h" />
     <ClInclude Include="Source\Game\Systems\CollisionSystem.h" />
-    <ClInclude Include="Source\Game\Systems\DamageFomula.h" />
+    <ClInclude Include="Source\Game\Systems\DamageFormula.h" />
     <ClInclude Include="Source\Game\Systems\GameTypes.h" />
     <ClInclude Include="Source\Game\Systems\StopAllSystem.h" />
     <ClInclude Include="Source\Game\Systems\TurnSystem.h" />
