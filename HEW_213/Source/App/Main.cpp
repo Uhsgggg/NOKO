@@ -12,6 +12,8 @@
 #include "Engine/Graphics/Geometory.h"
 #include "Engine/Graphics/Sprite.h"
 #include "Engine/Input/Input.h"
+
+#include "Game/Rendering/SilhouetteOutlineRenderer.h"
 #include "Game/Scenes/SceneGame.h"
 
 //--- グローバル変数
@@ -33,6 +35,7 @@ HRESULT Init(HWND hWnd, UINT width, UINT height)
 	Sprite::Init();
 	InitInput();
 	ShaderList::Init();
+	SilhouetteOutlineRenderer::Initialize();
 
 	// シーン
 	g_pScene = new SceneGame();
@@ -50,6 +53,7 @@ void Uninit()
 	DebugEditor::Shutdown();
 #endif
 
+	SilhouetteOutlineRenderer::Shutdown();
 	ShaderList::Uninit();
 	UninitInput();
 	Sprite::Uninit();
@@ -101,6 +105,8 @@ HRESULT ResizeGame(UINT width, UINT height)
 	HRESULT hr = ResizeDirectX(width, height);
 
 	if (FAILED(hr)) return hr;
+
+	SilhouetteOutlineRenderer::Resize(width, height);
 
 	if (g_pScene)
 	{

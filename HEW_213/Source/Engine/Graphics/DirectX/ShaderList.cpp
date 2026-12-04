@@ -100,6 +100,32 @@ void ShaderList::SetWVP(XMFLOAT4X4* wvp)
 {
 	for (int i = 0; i < VS_KIND_MAX; ++i)
 	{
+		// シェーダーが生成されているか確認
+		//  - シェーダーポインタがnullptrの場合に、
+		//    どの番号の頂点シェーダーが生成されていないか分かる。
+		//    例えば、VS_OUTLINEが2番目のインデックスなら、
+		//    VertexShader is nullptr. Index: 2と表示される。
+		//  - __debugbreak()は、デバッガー上で停止させるためのもの。
+		//  - ここでエラーが出たときは、「コールスタックの表示」から
+		//    std::vector::size()より下にある、NOKO側の関数を探す。
+		//    Shader::WriteBuffer()、PixelShader::Bind()のどこから
+		//    呼び出されたかを確認する。ウォッチウィンドウで、
+		//    thisやm_pVS[i] / m_pPS[i]を確認する。
+		if (m_pVS[i] == nullptr)
+		{
+			char message[128];
+
+			sprintf_s(message,
+				"VertexShader is nullptr.\nIndex: %d", i);
+			MessageBox(NULL, message,
+				"Shader Error", MB_OK | MB_ICONERROR);
+#ifdef _DEBUG
+			__debugbreak();
+#endif
+			return;
+		}
+
+		// 定数バッファへWVPを設定
 		m_pVS[i]->WriteBuffer(0, wvp);
 	}
 }
@@ -128,6 +154,20 @@ void ShaderList::SetMaterial(const Model::Material& material)
 	// 全ピクセルシェーダーへ設定
 	for (int i = 0; i < PS_KIND_MAX; ++i)
 	{
+		if (m_pPS[i] == nullptr)
+		{
+			char message[128];
+
+			sprintf_s(message,
+				"PixelShader is nullptr.\nIndex: %d", i);
+			MessageBox(NULL, message,
+				"Shader Error", MB_OK | MB_ICONERROR);
+#ifdef _DEBUG
+			__debugbreak();
+#endif
+			return;
+		}
+
 		m_pPS[i]->SetTexture(0, material.pTexture);
 		// Materialはb0
 		m_pPS[i]->WriteBuffer(0, &buffer);
@@ -151,6 +191,20 @@ void ShaderList::SetLight(XMFLOAT4 color, XMFLOAT3 dir)
 	// 全ピクセルシェーダーへ設定
 	for (int i = 0; i < PS_KIND_MAX; ++i)
 	{
+		if (m_pPS[i] == nullptr)
+		{
+			char message[128];
+
+			sprintf_s(message,
+				"PixelShader is nullptr.\nIndex: %d", i);
+			MessageBox(NULL, message,
+				"Shader Error", MB_OK | MB_ICONERROR);
+#ifdef _DEBUG
+			__debugbreak();
+#endif
+			return;
+		}
+
 		// Lightはb1
 		m_pPS[i]->WriteBuffer(1, &buffer);
 	}
@@ -170,6 +224,19 @@ void ShaderList::SetFog(XMFLOAT4 color, float start, float range)
 		{start, range, 0.0f, 0.0f}
 	};
 	m_pPS[PS_FOG]->WriteBuffer(3, param);
+}
+void ShaderList::SetOutlineColor(const XMFLOAT4& color)
+{
+	PixelShader* outlinePS = m_pPS[PS_OUTLINE];
+	if (!outlinePS)
+	{
+		MessageBox(NULL, "OutlinePS has not been initialized.",
+			"Shader Error", MB_OK | MB_ICONERROR);
+		return;
+	}
+	// PSの定数バッファb0へRGBAを送る
+	XMFLOAT4 buffer = color;
+	outlinePS->WriteBuffer(0, &buffer);
 }
 
 void ShaderList::MakeWorldVS()

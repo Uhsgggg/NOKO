@@ -3,6 +3,9 @@
 #include "Engine/Graphics/ModelManager.h"
 
 #include <utility>
+#include <algorithm>
+#include <cmath>
+#include <limits>
 
 using namespace DirectX;
 using namespace std;
@@ -83,6 +86,7 @@ void FbxObject::Draw()
 
 	// シェーダーへ渡すために転置
 	world = XMMatrixTranspose(world);
+
 	XMFLOAT4X4 worldMatrix;
 	XMStoreFloat4x4(&worldMatrix, world);
 
@@ -92,8 +96,113 @@ void FbxObject::Draw()
 		s_view,
 		s_projection,
 		GetColor(),
-		m_outlineEnabled
+		m_outlineEnabled,
+		m_outlineColor
 	);
+}
+
+void FbxObject::DrawSilhouetteMask() const
+{
+	if (!m_model) return;
+
+	XMMATRIX world = GetTransform().GetWorldMatrix();
+
+	world = XMMatrixTranspose(world);
+	
+	XMFLOAT4X4 worldMatrix;
+	XMStoreFloat4x4(&worldMatrix, world);
+
+	m_model->DrawSilhouetteMask(
+		worldMatrix,
+		s_view,
+		s_projection
+	);
+}
+
+//========================================
+// 画面上で輪郭処理が必要な領域を計算する
+//========================================
+bool FbxObject::GetOutlineScreenRect(
+    D3D11_RECT& result,
+    UINT screenWidth,
+    UINT screenHeight,
+    int marginPixels) const
+{
+    if (!m_model || !m_model->HasLocalBounds() ||
+        screenWidth == 0 || screenHeight == 0)
+    {
+        return false;
+    }
+
+    // カメラの手前にある頂点などを処理できない場合は、
+    // 輪郭が欠けないよう安全に画面全体を使用する。
+    const auto setFullScreen = [&]()
+        {
+            result.left = 0;
+            result.top = 0;
+            result.right = static_cast<LONG>(screenWidth);
+            result.bottom = static_cast<LONG>(screenHeight);
+        };
+
+    // NOKOのカメラ行列は転置して保存されているため戻す。
+    const XMMATRIX world = GetTransform().GetWorldMatrix();
+    const XMMATRIX view = XMMatrixTranspose(XMLoadFloat4x4(&s_view));
+    const XMMATRIX projection = XMMatrixTranspose(XMLoadFloat4x4(&s_projection));
+    const XMMATRIX worldViewProjection = world * view * projection;
+
+    const XMFLOAT3& bmin = m_model->GetLocalBoundsMin();
+    const XMFLOAT3& bmax = m_model->GetLocalBoundsMax();
+    float minX =  (numeric_limits<float>::max)();
+    float minY =  (numeric_limits<float>::max)();
+    float maxX = -(numeric_limits<float>::max)();
+    float maxY = -(numeric_limits<float>::max)();
+
+    // AABBの8隅をスクリーン座標へ射影する。
+    for (int i = 0; i < 8; ++i)
+    {
+        const float x = (i & 1) ? bmax.x : bmin.x;
+        const float y = (i & 2) ? bmax.y : bmin.y;
+        const float z = (i & 4) ? bmax.z : bmin.z;
+        const XMVECTOR pos = XMVectorSet(x, y, z, 1.0f);
+        const XMVECTOR clip = XMVector4Transform(pos, worldViewProjection);
+        const float w = XMVectorGetW(clip);
+
+        // 近クリップ面をまたぐ場合は射影AABBが不正確になるため全画面へ。
+        const float clipZ = XMVectorGetZ(clip);
+        if (w <= 0.0001f || clipZ < 0.0f || !isfinite(w))
+        {
+            setFullScreen();
+            return true;
+        }
+
+        const float screenX = (XMVectorGetX(clip) / w * 0.5f + 0.5f) * screenWidth;
+        const float screenY = (0.5f - XMVectorGetY(clip) / w * 0.5f) * screenHeight;
+        if (!isfinite(screenX) || !isfinite(screenY))
+        {
+            setFullScreen();
+            return true;
+        }
+
+        minX = (min)(minX, screenX);
+        minY = (min)(minY, screenY);
+        maxX = (max)(maxX, screenX);
+        maxY = (max)(maxY, screenY);
+    }
+
+    // 影が画面外に出ないよう、輪郭線の太さと余白を足す。
+    const float margin = static_cast<float>((max)(1, marginPixels) + 2);
+    const float left = (max)(0.0f, (min)(float(screenWidth), floor(minX - margin)));
+    const float top = (max)(0.0f, (min)(float(screenHeight), floor(minY - margin)));
+    const float right = (max)(0.0f, (min)(float(screenWidth), ceil(maxX + margin)));
+    const float bottom = (max)(0.0f, (min)(float(screenHeight), ceil(maxY + margin)));
+
+    result.left = static_cast<LONG>(left);
+    result.top = static_cast<LONG>(top);
+    result.right = static_cast<LONG>(right);
+    result.bottom = static_cast<LONG>(bottom);
+
+    // 完全に画面外なら合成描画自体を省略できる。
+    return result.left < result.right && result.top < result.bottom;
 }
 
 //========================================
@@ -107,6 +216,8 @@ unique_ptr<GameObject> FbxObject::Clone() const
 	pCopy->m_modelPath = m_modelPath;
 	pCopy->m_model = m_model;
 	pCopy->m_outlineEnabled = m_outlineEnabled;
+	pCopy->m_outlineColor = m_outlineColor;
+	pCopy->m_outlineWidth = m_outlineWidth;
 
 	// 名前・Transform・色・Componentをコピー
 	CopyCommonStateTo(*pCopy);

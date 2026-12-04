@@ -45,6 +45,7 @@ public:
 	static void SetLight(DirectX::XMFLOAT4 color, DirectX::XMFLOAT3 dir);
 	static void SetCameraPos(const DirectX::XMFLOAT3 pos);
 	static void SetFog(DirectX::XMFLOAT4 color, float start, float range);
+	static void SetOutlineColor(const DirectX::XMFLOAT4& color);
 	
 private:
 	static void MakeWorldVS();

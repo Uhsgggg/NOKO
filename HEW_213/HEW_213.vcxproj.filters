@@ -157,6 +157,12 @@
     <Filter Include="Assets\Shaders\HLSLI">
       <UniqueIdentifier>{eb9b7bfc-3119-4696-abd4-8d491e19ad08}</UniqueIdentifier>
     </Filter>
+    <Filter Include="ソース ファイル\Game\Rendering">
+      <UniqueIdentifier>{6c8c4e73-bdf4-4cbd-937d-9e99fa11cdcb}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="ヘッダー ファイル\Game\Renderer">
+      <UniqueIdentifier>{2f325a94-794f-4645-97cf-bd5c6e53f0cf}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Source\App\Main.cpp">
@@ -320,6 +326,9 @@
     </ClCompile>
     <ClCompile Include="Source\Game\Scenes\SceneGameplay.cpp">
       <Filter>ソース ファイル\Game\Scenes</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Game\Rendering\SilhouetteOutlineRenderer.cpp">
+      <Filter>ソース ファイル\Game\Rendering</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -500,6 +509,9 @@
     <ClInclude Include="Source\Game\Input\BoardPointer.h">
       <Filter>ヘッダー ファイル\Game\Input</Filter>
     </ClInclude>
+    <ClInclude Include="Assets\Shaders\SilhouetteOutlineRenderer.h">
+      <Filter>ヘッダー ファイル\Game\Renderer</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <FxCompile Include="Assets\Shaders\AnimeVS.hlsl">
@@ -524,6 +536,15 @@
       <Filter>Assets\Shaders\HLSL</Filter>
     </FxCompile>
     <FxCompile Include="Assets\Shaders\OutlinePS.hlsl">
+      <Filter>Assets\Shaders\HLSL</Filter>
+    </FxCompile>
+    <FxCompile Include="Assets\Shaders\SilhouetteFullscreenVS.hlsl">
+      <Filter>Assets\Shaders\HLSL</Filter>
+    </FxCompile>
+    <FxCompile Include="Assets\Shaders\SilhouetteCompositePS.hlsl">
+      <Filter>Assets\Shaders\HLSL</Filter>
+    </FxCompile>
+    <FxCompile Include="Assets\Shaders\SilhouetteMaskPS.hlsl">
       <Filter>Assets\Shaders\HLSL</Filter>
     </FxCompile>
   </ItemGroup>

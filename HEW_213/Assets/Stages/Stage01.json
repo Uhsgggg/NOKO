@@ -297,6 +297,16 @@
             ],
             "modelPath": "Assets/Model/MainCharacter_01.fbx",
             "name": "Player",
+            "outline": {
+                "color": [
+                    0.4626334309577942,
+                    0.7992047071456909,
+                    1.0,
+                    1.0
+                ],
+                "enabled": true,
+                "width": 3
+            },
             "transform": {
                 "position": [
                     -5.0,
@@ -344,11 +354,21 @@
             ],
             "modelPath": "Assets/Model/Boss_01.fbx",
             "name": "Boss_01",
+            "outline": {
+                "color": [
+                    1.0,
+                    0.7283468842506409,
+                    0.46619218587875366,
+                    1.0
+                ],
+                "enabled": true,
+                "width": 8
+            },
             "transform": {
                 "position": [
                     0.0,
-                    0.20000000298023224,
-                    6.25
+                    0.5,
+                    7.0
                 ],
                 "rotation": [
                     0.0,
@@ -373,6 +393,16 @@
             "components": [],
             "modelPath": "Assets/Model/Floor_03.fbx",
             "name": "Floor_03",
+            "outline": {
+                "color": [
+                    0.24911034107208252,
+                    0.002659538295120001,
+                    0.002659538295120001,
+                    1.0
+                ],
+                "enabled": false,
+                "width": 8
+            },
             "transform": {
                 "position": [
                     0.0,
@@ -431,6 +461,16 @@
             ],
             "modelPath": "Assets/Model/enemy_Subdivision.fbx",
             "name": "enemy_Subdivision",
+            "outline": {
+                "color": [
+                    1.0,
+                    0.4555160403251648,
+                    0.4555160403251648,
+                    1.0
+                ],
+                "enabled": true,
+                "width": 3
+            },
             "transform": {
                 "position": [
                     0.0,
@@ -446,6 +486,269 @@
                     0.4000000059604645,
                     0.4000000059604645,
                     0.4000000059604645
+                ]
+            },
+            "type": "Fbx"
+        },
+        {
+            "color": [
+                1.0,
+                1.0,
+                1.0,
+                1.0
+            ],
+            "components": [
+                {
+                    "enabled": true,
+                    "halfExtent": [
+                        0.5,
+                        0.5
+                    ],
+                    "radius": 0.699999988079071,
+                    "restitution": 1.0,
+                    "role": 1,
+                    "shape": 0,
+                    "type": "Collider"
+                },
+                {
+                    "deceleration": 15.0,
+                    "enabled": true,
+                    "maxSpeed": 100.0,
+                    "stopSpeed": 0.05000000074505806,
+                    "type": "BallMotion"
+                },
+                {
+                    "enabled": true,
+                    "type": "ReflectionCounter"
+                },
+                {
+                    "enabled": true,
+                    "maxHP": 1000,
+                    "type": "Health"
+                }
+            ],
+            "modelPath": "Assets/Model/enemy_lowPolygon.fbx",
+            "name": "enemy_lowPolygon",
+            "outline": {
+                "color": [
+                    1.0,
+                    0.4804270267486572,
+                    0.4804270267486572,
+                    1.0
+                ],
+                "enabled": true,
+                "width": 3
+            },
+            "transform": {
+                "position": [
+                    -2.299999952316284,
+                    0.10000000149011612,
+                    -2.450000047683716
+                ],
+                "rotation": [
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "scale": [
+                    0.4000000059604645,
+                    0.4000000059604645,
+                    0.4000000059604645
+                ]
+            },
+            "type": "Fbx"
+        },
+        {
+            "color": [
+                1.0,
+                1.0,
+                1.0,
+                1.0
+            ],
+            "components": [],
+            "modelPath": "Assets/Model/enemy_lowPolygon.fbx",
+            "name": "enemy_lowPolygon_1",
+            "outline": {
+                "color": [
+                    1.0,
+                    0.7900355458259583,
+                    0.0,
+                    1.0
+                ],
+                "enabled": true,
+                "width": 3
+            },
+            "transform": {
+                "position": [
+                    5.150000095367432,
+                    0.0,
+                    -0.5
+                ],
+                "rotation": [
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "scale": [
+                    0.5,
+                    0.5,
+                    0.5
+                ]
+            },
+            "type": "Fbx"
+        },
+        {
+            "color": [
+                1.0,
+                1.0,
+                1.0,
+                1.0
+            ],
+            "components": [],
+            "modelPath": "Assets/Model/enemy_lowPolygon.fbx",
+            "name": "enemy_lowPolygon_1_Copy",
+            "outline": {
+                "color": [
+                    0.01423501968383789,
+                    1.0,
+                    0.0,
+                    1.0
+                ],
+                "enabled": true,
+                "width": 3
+            },
+            "transform": {
+                "position": [
+                    1.4500000476837158,
+                    -0.6000000238418579,
+                    -2.450000047683716
+                ],
+                "rotation": [
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "scale": [
+                    0.5,
+                    0.5,
+                    0.5
+                ]
+            },
+            "type": "Fbx"
+        },
+        {
+            "color": [
+                1.0,
+                1.0,
+                1.0,
+                1.0
+            ],
+            "components": [],
+            "modelPath": "Assets/Model/enemy_lowPolygon.fbx",
+            "name": "enemy_lowPolygon_1_Copy_Copy",
+            "outline": {
+                "color": [
+                    1.0,
+                    0.27758002281188965,
+                    0.0,
+                    1.0
+                ],
+                "enabled": true,
+                "width": 3
+            },
+            "transform": {
+                "position": [
+                    7.150000095367432,
+                    0.0,
+                    -4.599999904632568
+                ],
+                "rotation": [
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "scale": [
+                    0.5,
+                    0.5,
+                    0.5
+                ]
+            },
+            "type": "Fbx"
+        },
+        {
+            "color": [
+                1.0,
+                1.0,
+                1.0,
+                1.0
+            ],
+            "components": [],
+            "modelPath": "Assets/Model/enemy_lowPolygon.fbx",
+            "name": "enemy_lowPolygon_1_Copy_Copy_Copy",
+            "outline": {
+                "color": [
+                    0.0,
+                    0.2500004768371582,
+                    1.0,
+                    1.0
+                ],
+                "enabled": true,
+                "width": 3
+            },
+            "transform": {
+                "position": [
+                    8.149999618530273,
+                    0.0,
+                    2.5999999046325684
+                ],
+                "rotation": [
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "scale": [
+                    0.5,
+                    0.5,
+                    0.5
+                ]
+            },
+            "type": "Fbx"
+        },
+        {
+            "color": [
+                1.0,
+                1.0,
+                1.0,
+                1.0
+            ],
+            "components": [],
+            "modelPath": "Assets/Model/enemy_lowPolygon.fbx",
+            "name": "enemy_lowPolygon_1_Copy_Copy_Copy_Copy",
+            "outline": {
+                "color": [
+                    0.9964408874511719,
+                    0.0,
+                    1.0,
+                    1.0
+                ],
+                "enabled": true,
+                "width": 3
+            },
+            "transform": {
+                "position": [
+                    -3.299999952316284,
+                    0.0,
+                    0.5
+                ],
+                "rotation": [
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "scale": [
+                    0.5,
+                    0.5,
+                    0.5
                 ]
             },
             "type": "Fbx"

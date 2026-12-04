@@ -31,15 +31,48 @@ public:
 		const DirectX::XMFLOAT4X4& projection
 	);
 
+	// 輪郭線の有効・無効
 	void SetOutlineEnabled(bool enabled)
 	{
 		m_outlineEnabled = enabled;
 	}
-
 	bool IsOutlineEnabled() const
 	{
 		return m_outlineEnabled;
 	}
+
+	// 輪郭線の色
+	const DirectX::XMFLOAT4 GetOutlineColor() const
+	{
+		return m_outlineColor;
+	}
+	int GetOutlineWidth() const
+	{
+		return m_outlineWidth;
+	}
+	void SetOutlineColor(const DirectX::XMFLOAT4& color)
+	{
+		m_outlineColor = color;
+		m_outlineColor.w = 1.0f;
+	}
+	void SetOutlineWidth(int pixels)
+	{
+		if (pixels < 1) pixels = 1;
+		if (pixels > 8) pixels = 8;
+
+		m_outlineWidth = pixels;
+	}
+
+	void DrawSilhouetteMask() const;
+
+	// カメラから見たモデル外接矩形をスクリーン座標で取得
+	// 画面外ならfalse。手前のクリップ面をまたぐ場合は
+	// 画面全体を返して安全側に倒す。
+	bool GetOutlineScreenRect(
+		D3D11_RECT& result,
+		UINT screenWidth,
+		UINT screenHeight,
+		int marginPixels) const;
 
 private:
 	// モデルファイルの場所
@@ -52,5 +85,13 @@ private:
 	static DirectX::XMFLOAT4X4 s_view;
 	static DirectX::XMFLOAT4X4 s_projection;
 
-	bool m_outlineEnabled = true;
+	// オブジェクトに輪郭線を付けるか
+	bool m_outlineEnabled = false;
+
+	// オブジェクト専用の輪郭色
+	DirectX::XMFLOAT4 m_outlineColor =
+		DirectX::XMFLOAT4(0.08f, 0.10f, 0.16f, 1.0f);
+
+	// 輪郭の線幅
+	int m_outlineWidth = 3;
 };
