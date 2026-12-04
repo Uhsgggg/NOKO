@@ -5,20 +5,20 @@
 
 class ReflectionCounterComponent : public Component {
 public:
-    explicit ReflectionCounterComponent(GameObject* owner);
+    explicit ReflectionCounterComponent(GameObject *pOwner);
 
-    const char* GetTypeId() const override
+    const char *GetTypeId() const override
     { 
         return "ReflectionCounter";
     }
 
-    const char* GetTypeName() const override
+    const char *GetTypeName() const override
     { 
-        return "ReflectionCounter";
+        return "”½Ë‰ñ”ƒJƒEƒ“ƒ^[";
     }
 
     std::unique_ptr<Component> Clone(
-        GameObject* pNewOwner) const override;
+        GameObject *pNewOwner) const override;
 
 #ifdef _DEBUG
     void DrawDebugInspector() override;
@@ -28,6 +28,14 @@ public:
     void Increment();
     int GetCount() const;
 
+    // ”½Ë‚ğ1‰ñ‹L˜^‚µ‚ÄAUŒ‚‹­‰»’l‚à‰ÁZ
+    void RecordReflection(int attackLevelGain);
+    // Œ»İ‚ÌUŒ‚‹­‰»’l‚ğæ“¾
+    int GetAttackLevel() const;
+
 private:
-    int m_count = 0;
+    // ÀÛ‚É‰½‰ñ”½Ë‚µ‚½‚©
+    int m_reflectionCount = 0;
+    // UŒ‚—Í‚ğ‰ÁZ‚·‚é‚½‚ß‚Ì‹­‰»’l
+    int m_attackLevel = 0;
 };

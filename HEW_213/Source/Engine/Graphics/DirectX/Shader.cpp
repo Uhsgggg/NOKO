@@ -12,11 +12,15 @@ Shader::Shader(Kind kind)
 }
 Shader::~Shader()
 {
-	std::vector<ID3D11Buffer*>::iterator it = m_pBuffers.begin();
-	while (it != m_pBuffers.end())
+	for (auto* pBuffer : m_pBuffers)
 	{
-		SAFE_RELEASE((*it));
-		++it;
+		SAFE_RELEASE(pBuffer);
+	}
+
+	// Shaderが保持しているテクスチャ参照も解放
+	for (auto* pTexture : m_pTextures)
+	{
+		SAFE_RELEASE(pTexture);
 	}
 }
 HRESULT Shader::Load(const char* pFileName)
@@ -76,13 +80,42 @@ void Shader::WriteBuffer(UINT slot, void* pData)
 }
 void Shader::SetTexture(UINT slot, Texture* tex)
 {
-	if (!tex || slot >= m_pTextures.size()) { return; }
-	ID3D11ShaderResourceView* pTex = tex->GetResource();
-	m_pTextures[slot] = pTex;
+	// 指定されたスロットが範囲外なら終了
+	if (slot >= m_pTextures.size())
+	{
+		return;
+	}
+
+	// テクスチャがなければnullptrを設定
+	ID3D11ShaderResourceView* pNewResource =
+		tex ? tex->GetResource() : nullptr;
+
+	// 新しいリソースを保持する
+	if (pNewResource)
+	{
+		pNewResource->AddRef();
+	}
+
+	// 前回保持していたリソースを解放
+	SAFE_RELEASE(m_pTextures[slot]);
+
+	// 新しいリソースを登録
+	m_pTextures[slot] = pNewResource;
+
+	// シェーダーへ反映
 	switch (m_kind)
 	{
-	case Vertex:	GetContext()->VSSetShaderResources(slot, 1, &pTex); break;
-	case Pixel:		GetContext()->PSSetShaderResources(slot, 1, &pTex); break;
+	case Vertex:
+		GetContext()->VSSetShaderResources(
+			slot, 1, &m_pTextures[slot]
+		);
+		break;
+
+	case Pixel:
+		GetContext()->PSSetShaderResources(
+			slot, 1, &m_pTextures[slot]
+		);
+		break;
 	}
 }
 
