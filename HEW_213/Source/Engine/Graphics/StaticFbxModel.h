@@ -19,9 +19,38 @@ public:
 		const DirectX::XMFLOAT4X4& view,
 		const DirectX::XMFLOAT4X4& projection,
 		const DirectX::XMFLOAT4& tint = 
-			DirectX::XMFLOAT4(1.0f, 1.0f, 1.0f, 1.0f));
+			DirectX::XMFLOAT4(1.0f, 1.0f, 1.0f, 1.0f),
+		bool drawOutline = false,
+		const DirectX::XMFLOAT4& outlineColor =
+			DirectX::XMFLOAT4(0.08f, 0.10f, 0.16f, 1.0f)
+	);
+
+	// シルエット輪郭の描画範囲を画面上で求めるためのローカルAABB
+	bool HasLocalBounds() const
+	{
+		return m_hasLocalBounds;
+	}
+	const DirectX::XMFLOAT3 GetLocalBoundsMin() const
+	{
+		return m_boundsMin;
+	}
+	const DirectX::XMFLOAT3 GetLocalBoundsMax() const
+	{
+		return m_boundsMax;
+	}
+
+	void DrawSilhouetteMask(
+		const DirectX::XMFLOAT4X4& world,
+		const DirectX::XMFLOAT4X4& view,
+		const DirectX::XMFLOAT4X4& projection
+	);
 
 private:
+	// 読み込んだFBX全体を囲むローカル座標のAABB
+	DirectX::XMFLOAT3 m_boundsMin = {};
+	DirectX::XMFLOAT3 m_boundsMax = {};
+	bool m_hasLocalBounds = false;
+
 	// メッシュ
 	std::vector<std::unique_ptr<MeshBuffer>> m_meshes;
 

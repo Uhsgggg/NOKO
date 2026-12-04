@@ -145,6 +145,24 @@
     <Filter Include="ヘッダー ファイル\Game\Input">
       <UniqueIdentifier>{721b619a-09f0-47dd-bfde-270690bb96fc}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Assets">
+      <UniqueIdentifier>{51c9f2f2-309a-4e61-aade-dd2eba995598}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Assets\Shaders">
+      <UniqueIdentifier>{2afe5ad3-4870-4136-97d7-9f56311d83e4}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Assets\Shaders\HLSL">
+      <UniqueIdentifier>{3acc92fa-e11e-473c-a07a-d0ac6a89923d}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Assets\Shaders\HLSLI">
+      <UniqueIdentifier>{eb9b7bfc-3119-4696-abd4-8d491e19ad08}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="ソース ファイル\Game\Rendering">
+      <UniqueIdentifier>{6c8c4e73-bdf4-4cbd-937d-9e99fa11cdcb}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="ヘッダー ファイル\Game\Renderer">
+      <UniqueIdentifier>{2f325a94-794f-4645-97cf-bd5c6e53f0cf}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Source\App\Main.cpp">
@@ -285,9 +303,9 @@
     <ClCompile Include="Source\Game\Components\ReflectionCounterComponent.cpp">
       <Filter>ソース ファイル\Game\Components</Filter>
     </ClCompile>
-	  <ClCompile Include="Source\Game\Systems\CollisionSystem.cpp">
-		  <Filter>ソース ファイル\Game\Systems</Filter>
-	  </ClCompile>
+    <ClCompile Include="Source\Game\Systems\CollisionSystem.cpp">
+      <Filter>ソース ファイル\Game\Systems</Filter>
+    </ClCompile>
     <ClCompile Include="Source\Game\Systems\TurnSystem.cpp">
       <Filter>ソース ファイル\Game\Systems</Filter>
     </ClCompile>
@@ -308,6 +326,9 @@
     </ClCompile>
     <ClCompile Include="Source\Game\Scenes\SceneGameplay.cpp">
       <Filter>ソース ファイル\Game\Scenes</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Game\Rendering\SilhouetteOutlineRenderer.cpp">
+      <Filter>ソース ファイル\Game\Rendering</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -488,5 +509,54 @@
     <ClInclude Include="Source\Game\Input\BoardPointer.h">
       <Filter>ヘッダー ファイル\Game\Input</Filter>
     </ClInclude>
+    <ClInclude Include="Assets\Shaders\SilhouetteOutlineRenderer.h">
+      <Filter>ヘッダー ファイル\Game\Renderer</Filter>
+    </ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <FxCompile Include="Assets\Shaders\AnimeVS.hlsl">
+      <Filter>Assets\Shaders\HLSL</Filter>
+    </FxCompile>
+    <FxCompile Include="Assets\Shaders\FogPS.hlsl">
+      <Filter>Assets\Shaders\HLSL</Filter>
+    </FxCompile>
+    <FxCompile Include="Assets\Shaders\LambertPS.hlsl">
+      <Filter>Assets\Shaders\HLSL</Filter>
+    </FxCompile>
+    <FxCompile Include="Assets\Shaders\SpecularPS.hlsl">
+      <Filter>Assets\Shaders\HLSL</Filter>
+    </FxCompile>
+    <FxCompile Include="Assets\Shaders\ToonPS.hlsl">
+      <Filter>Assets\Shaders\HLSL</Filter>
+    </FxCompile>
+    <FxCompile Include="Assets\Shaders\WorldVS.hlsl">
+      <Filter>Assets\Shaders\HLSL</Filter>
+    </FxCompile>
+    <FxCompile Include="Assets\Shaders\OutlineVS.hlsl">
+      <Filter>Assets\Shaders\HLSL</Filter>
+    </FxCompile>
+    <FxCompile Include="Assets\Shaders\OutlinePS.hlsl">
+      <Filter>Assets\Shaders\HLSL</Filter>
+    </FxCompile>
+    <FxCompile Include="Assets\Shaders\SilhouetteFullscreenVS.hlsl">
+      <Filter>Assets\Shaders\HLSL</Filter>
+    </FxCompile>
+    <FxCompile Include="Assets\Shaders\SilhouetteCompositePS.hlsl">
+      <Filter>Assets\Shaders\HLSL</Filter>
+    </FxCompile>
+    <FxCompile Include="Assets\Shaders\SilhouetteMaskPS.hlsl">
+      <Filter>Assets\Shaders\HLSL</Filter>
+    </FxCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Assets\Shaders\CommonVS.hlsli">
+      <Filter>Assets\Shaders\HLSLI</Filter>
+    </None>
+    <None Include="Assets\Shaders\CommonPS.hlsli">
+      <Filter>Assets\Shaders\HLSLI</Filter>
+    </None>
+    <None Include="Assets\Shaders\Camera.hlsli">
+      <Filter>Assets\Shaders\HLSLI</Filter>
+    </None>
   </ItemGroup>
 </Project>

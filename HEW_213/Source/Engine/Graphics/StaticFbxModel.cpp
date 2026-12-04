@@ -1,5 +1,6 @@
 #include "StaticFbxModel.h"
 
+#include "Engine/Graphics/DirectX/DirectX.h"
 #include "Engine/Graphics/DirectX/ShaderList.h"
 #include "Engine/Graphics/DirectX/Texture.h"
 
@@ -13,6 +14,7 @@
 #include <string>
 
 using namespace DirectX;
+using namespace std;
 
 namespace
 {
@@ -25,7 +27,7 @@ namespace
 		XMFLOAT4 color;		// 頂点カラー
 	};
 
-	void ShowFbxError(const std::string& message)
+	void ShowFbxError(const string& message)
 	{
 		MessageBoxA
 		(
@@ -46,6 +48,10 @@ bool StaticFbxModel::Load(const char* pFilePath)
 	m_materialSpecularColors.clear();
 	m_meshMaterialIndices.clear();
 
+	// モデル読み込みのたびに外接AABBを初期化
+	m_boundsMin = XMFLOAT3(FLT_MAX, FLT_MAX, FLT_MAX);
+	m_boundsMax = XMFLOAT3(-FLT_MAX, -FLT_MAX, -FLT_MAX);
+
 	Assimp::Importer importer;
 
 	const unsigned int flags =
@@ -63,13 +69,12 @@ bool StaticFbxModel::Load(const char* pFilePath)
 	}
 
 	// FBXの読み込み
-	const aiScene* pScene =
-		importer.ReadFile(pFilePath, flags);
+	const aiScene* pScene = importer.ReadFile(pFilePath, flags);
 
 	// 読み込み失敗
 	if (!pScene)
 	{
-		std::string message = "FBX Load Failed.\n\n";
+		string message = "FBX Load Failed.\n\n";
 
 		message += pFilePath;
 		message += "\n\n";
@@ -92,9 +97,7 @@ bool StaticFbxModel::Load(const char* pFilePath)
 	//========================================
 	m_materialTextures.resize(pScene->mNumMaterials);
 
-	for (unsigned int i = 0;
-		i < pScene->mNumMaterials;
-		++i)
+	for (unsigned int i = 0; i < pScene->mNumMaterials; ++i)
 	{
 		const aiMaterial* pMaterial =
 			pScene->mMaterials[i];
@@ -118,16 +121,13 @@ bool StaticFbxModel::Load(const char* pFilePath)
 			);
 		}
 
-		if (result != AI_SUCCESS)
-			continue;
+		if (result != AI_SUCCESS) continue;
 
-		std::unique_ptr<Texture> pTexture(new Texture());
+		unique_ptr<Texture> pTexture(new Texture());
 
 		// FBX内に埋め込まれた画像を探す
 		const aiTexture* pEmbedded =
-			pScene->GetEmbeddedTexture(
-				texturePath.C_Str()
-			);
+			pScene->GetEmbeddedTexture(texturePath.C_Str());
 
 		HRESULT hr = E_FAIL;
 
@@ -144,20 +144,20 @@ bool StaticFbxModel::Load(const char* pFilePath)
 		}
 		else
 		{
-			std::string fileName = texturePath.C_Str();
+			string fileName = texturePath.C_Str();
 
 			// FBXファイルが保存されているフォルダー
-			std::string fbxPath = pFilePath;
+			string fbxPath = pFilePath;
 
 			size_t folderPos = fbxPath.find_last_of("/\\");
 
-			std::string folder =
-				folderPos == std::string::npos
+			string folder =
+				folderPos == string::npos
 				? ""
 				: fbxPath.substr(0, folderPos + 1);
 
 			// まずFBXと同じフォルダーから探す
-			std::string path = folder + fileName;
+			string path = folder + fileName;
 
 			hr = pTexture->Create(path.c_str());
 
@@ -169,7 +169,7 @@ bool StaticFbxModel::Load(const char* pFilePath)
 			}
 		}
 
-		m_materialTextures[i] = std::move(pTexture);
+		m_materialTextures[i] = move(pTexture);
 	}
 
 	//========================================
@@ -249,16 +249,14 @@ bool StaticFbxModel::Load(const char* pFilePath)
 	//========================================
 	// メッシュ変換処理
 	//========================================
-	for (unsigned int meshIndex = 0;
-		meshIndex < pScene->mNumMeshes;
-		++meshIndex)
+	for (unsigned int meshIndex = 0; 
+		meshIndex < pScene->mNumMeshes; ++meshIndex)
 	{
-		const aiMesh* pMesh =
-			pScene->mMeshes[meshIndex];
+		const aiMesh* pMesh = pScene->mMeshes[meshIndex];
 
 		if (!pMesh || !pMesh->HasPositions()) continue;
 
-		std::vector<FbxVertex> vertices(pMesh->mNumVertices);
+		vector<FbxVertex> vertices(pMesh->mNumVertices);
 
 		// メッシュをひとつずつ取り出す処理
 		for (unsigned int i = 0; i < pMesh->mNumVertices; ++i)
@@ -268,6 +266,15 @@ bool StaticFbxModel::Load(const char* pFilePath)
 			FbxVertex& vertex = vertices[i];
 
 			vertex.pos = XMFLOAT3(pos.x, pos.y, pos.z);
+
+			// 画面上の輪郭処理範囲を絞り込むため、全頂点の範囲を記録
+			m_boundsMin.x = (min)(m_boundsMin.x, pos.x);
+			m_boundsMin.y = (min)(m_boundsMin.y, pos.y);
+			m_boundsMin.z = (min)(m_boundsMin.z, pos.z);
+			m_boundsMax.x = (max)(m_boundsMax.x, pos.x);
+			m_boundsMax.y = (max)(m_boundsMax.y, pos.y);
+			m_boundsMax.z = (max)(m_boundsMax.z, pos.z);
+			m_hasLocalBounds = true;
 
 			// 法線
 			if (pMesh->HasNormals())
@@ -296,7 +303,7 @@ bool StaticFbxModel::Load(const char* pFilePath)
 		}
 
 		// インデックス取得処理を追加
-		std::vector<unsigned int> indices;
+		vector<unsigned int> indices;
 
 		for (unsigned int i = 0; i < pMesh->mNumFaces; ++i)
 		{
@@ -328,7 +335,7 @@ bool StaticFbxModel::Load(const char* pFilePath)
 		desc.topology = D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST; // 描画形式
 
 		// GPUバッファを生成する
-		std::unique_ptr<MeshBuffer> pBuffer(new MeshBuffer());
+		unique_ptr<MeshBuffer> pBuffer(new MeshBuffer());
 
 		HRESULT hr = pBuffer->Create(desc);
 		if (FAILED(hr))
@@ -338,7 +345,7 @@ bool StaticFbxModel::Load(const char* pFilePath)
 			return false;
 		}
 
-		m_meshes.push_back(std::move(pBuffer));
+		m_meshes.push_back(move(pBuffer));
 		m_meshMaterialIndices.push_back(pMesh->mMaterialIndex);
 	}
 
@@ -353,7 +360,9 @@ void StaticFbxModel::Draw(
 	const XMFLOAT4X4& world,
 	const XMFLOAT4X4& view,
 	const XMFLOAT4X4& projection,
-	const XMFLOAT4& tint)
+	const XMFLOAT4& tint,
+	bool drawOutline,
+	const XMFLOAT4& outlineColor)
 {
 	if (m_meshes.empty()) return;
 
@@ -387,11 +396,46 @@ void StaticFbxModel::Draw(
 	//========================================
 	// シェーダーを設定
 	//========================================
+
+	//========================================
+	// 通常のモデル描画
+	//========================================
 	VertexShader* pVS = ShaderList::GetVS(ShaderList::VS_WORLD);
-	PixelShader* pPS = ShaderList::GetPS(ShaderList::PS_LAMBERT);
+	PixelShader* pPS = ShaderList::GetPS(ShaderList::PS_TOON);
 
 	pVS->Bind();
 	pPS->Bind();
+
+	//========================================
+	// ランプテクスチャの読み込み
+	//========================================
+	
+	// 全FBXモデルで1つの画像を共有する
+	static Texture toonRampTexture;
+
+	static bool loadAttempted = false;
+	static bool rampLoaded = false;
+
+	// 最初の1回だけ読み込む
+	if (!loadAttempted)
+	{
+		loadAttempted = true;
+
+		HRESULT hr = toonRampTexture.Create(
+			"Assets/Shaders/ToonRamp.png"
+		);
+
+		rampLoaded = SUCCEEDED(hr);
+
+		if (!rampLoaded)
+		{
+			MessageBox(NULL, "ToonRamp.png の読み込みに失敗しました。",
+				"Toom Ramp Error", MB_OK | MB_ICONERROR);
+		}
+	}
+
+	// 読み込めなければ描画しない
+	if (!rampLoaded) return;
 
 	//========================================
 	// メッシュごとに描画
@@ -453,7 +497,53 @@ void StaticFbxModel::Draw(
 		// Mayaのマテリアル・テクスチャを使って描画
 		ShaderList::SetMaterial(material);
 
+		//========================================
+		// ランプテクスチャをt1に登録
+		//========================================
+
+		ID3D11ShaderResourceView* rampResource = 
+			toonRampTexture.GetResource();
+		GetContext()->PSSetShaderResources(1, 1, &rampResource);
+
 		// メッシュを描画
 		m_meshes[i]->Draw();
+	}
+
+	// 他の描画処理にt1が残らないよう解除
+	ID3D11ShaderResourceView* nullResource = nullptr;
+	GetContext()->PSSetShaderResources(1, 1, &nullResource);
+}
+
+void StaticFbxModel::DrawSilhouetteMask(
+	const DirectX::XMFLOAT4X4& world,
+	const DirectX::XMFLOAT4X4& view,
+	const DirectX::XMFLOAT4X4& projection)
+{
+	if (m_meshes.empty()) return;
+
+	// 既存のWVP定数バッファを利用
+	XMFLOAT4X4 matrices[3] =
+	{
+		world,
+		view,
+		projection
+	};
+
+	ShaderList::SetWVP(matrices);
+
+	// 通常のWorldVSをそのまま使用
+	VertexShader* pVS = ShaderList::GetVS(ShaderList::VS_WORLD);
+	
+	if (!pVS) return;
+
+	pVS->Bind();
+
+	// 全メッシュを同じマスクへ描く
+	for (const auto& mesh : m_meshes)
+	{
+		if (mesh)
+		{
+			mesh->Draw();
+		}
 	}
 }

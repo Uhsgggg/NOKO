@@ -13,6 +13,7 @@
 #include "Engine/Input/Input.h"
 #include "ThirdParty/nlohmann/json.hpp"
 
+#include "Engine/Graphics/DirectX/DirectX.h"
 #include "Engine/Graphics/DirectX/ShaderList.h"
 #include "Engine/Graphics/Geometory.h"
 
@@ -20,14 +21,10 @@
 #include "Engine/Camera/CameraPlay.h"
 
 #include "Game/Serialization/SceneSerializer.h"
-
 #include "Game/Objects/Ground.h"
 #include "Game/Objects/Goal.h"
 #include "Game/Objects/PrimitiveObject.h"
 #include "Game/Objects/FbxObject.h"
-
-#include "Engine/Graphics/DirectX/DirectX.h"
-
 #include "Game/Components/BallMotionComponent.h"
 #include "Game/Components/ColliderComponent.h"
 #include "Game/Components/HealthComponent.h"
@@ -35,9 +32,8 @@
 #include "Game/Components/PlayerInputComponent.h"
 #include "Game/Components/PlayerLaunchComponent.h"
 #include "Game/Components/ReflectionCounterComponent.h"
-
+#include "Game/Rendering/SilhouetteOutlineRenderer.h"
 #include "Game/Systems/DamageFormula.h"
-
 #include "Game/UI/HudPresenter.h"
 
 #include <Windows.h>
@@ -266,8 +262,10 @@ void SceneGame::Draw()
 	// ライティング設定
 	//========================================
 	ShaderList::SetLight(
-		XMFLOAT4(1.2f, 1.2f, 1.2f, 1.0f),
-		XMFLOAT3(0.0f, -1.0f, 0.0f)
+		// 白いライト
+		XMFLOAT4(1.0f, 1.0f, 1.0f, 1.0f),
+		// ライトの方向
+		XMFLOAT3(0.5f, -1.0f, 0.0f)
 	);
 
 	//========================================
@@ -307,6 +305,23 @@ void SceneGame::Draw()
 		{
 			pObject->Draw();
 		}
+	}
+
+	//========================================
+	// シルエットアウトライン描画
+	//========================================
+	for (const auto& pObject : m_objects)
+	{
+		if (!pObject || !pObject->IsActive()) continue;
+
+		const FbxObject* pFbx =
+			dynamic_cast<const FbxObject*>(pObject.get());
+
+		if (!pFbx) continue;
+		if (!pFbx->IsOutlineEnabled()) continue;
+
+		// モデルごとの設定で外周を描画
+		SilhouetteOutlineRenderer::Draw(*pFbx);
 	}
 
 	//========================================
