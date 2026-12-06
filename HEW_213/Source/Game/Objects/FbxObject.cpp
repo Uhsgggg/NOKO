@@ -307,6 +307,35 @@ bool FbxObject::GetOutlineScreenRect(
     result.right = static_cast<LONG>(right);
     result.bottom = static_cast<LONG>(bottom);
 
+    //========================================
+    // アニメーションモデル用の暫定的な範囲拡張
+    //========================================
+    if (m_skinnedModel)
+    {
+        // 現在の矩形の大きさ
+        const LONG rectWidth =
+            result.right - result.left;
+
+        const LONG rectHeight =
+            result.bottom - result.top;
+
+        // 元の矩形幅・高さの分だけ、
+        // 4方向へ余裕を持たせる
+        const LONG paddingX = rectWidth;
+        const LONG paddingY = rectHeight;
+
+        result.left = (max)(0L,result.left - paddingX);
+        result.top = (max)(0L,result.top - paddingY);
+        result.right = (min)(
+            static_cast<LONG>(screenWidth),
+            result.right + paddingX
+            );
+        result.bottom = (min)(
+            static_cast<LONG>(screenHeight),
+            result.bottom + paddingY
+            );
+    }
+
     // 完全に画面外なら合成描画自体を省略できる。
     return result.left < result.right && result.top < result.bottom;
 }
