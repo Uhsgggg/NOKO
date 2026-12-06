@@ -203,6 +203,7 @@ copy /Y "$(ProjectDir)External\Assimp\bin\assimp-vc143-mt.dll" "$(TargetDir)assi
     <ClCompile Include="Source\Engine\Graphics\Geometory.cpp" />
     <ClCompile Include="Source\Engine\Graphics\Model.cpp" />
     <ClCompile Include="Source\Engine\Graphics\ModelManager.cpp" />
+    <ClCompile Include="Source\Engine\Graphics\SkinnedFbxModel.cpp" />
     <ClCompile Include="Source\Engine\Graphics\Sprite.cpp" />
     <ClCompile Include="Source\Engine\Graphics\StaticFbxModel.cpp" />
     <ClCompile Include="Source\Engine\Graphics\_geometory.cpp" />
@@ -296,6 +297,7 @@ copy /Y "$(ProjectDir)External\Assimp\bin\assimp-vc143-mt.dll" "$(TargetDir)assi
     <ClInclude Include="Source\Engine\Graphics\Model.h" />
     <ClInclude Include="Source\Engine\Graphics\ModelManager.h" />
     <ClInclude Include="Source\Engine\Graphics\PrimitiveShape.h" />
+    <ClInclude Include="Source\Engine\Graphics\SkinnedFbxModel.h" />
     <ClInclude Include="Source\Engine\Graphics\Sprite.h" />
     <ClInclude Include="Source\Engine\Graphics\StaticFbxModel.h" />
     <ClInclude Include="Source\Engine\Input\Input.h" />

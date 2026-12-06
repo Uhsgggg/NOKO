@@ -156,6 +156,52 @@ SceneGame::SceneGame()
 			);
 		}
 	}
+
+	//========================================
+	// ボスの待機アニメーション再生テスト
+	//========================================
+
+	for (auto& object : m_objects)
+	{
+		if (!object || object->GetName() != "Boss_01")
+		{
+			continue;
+		}
+
+		// 既存のボスオブジェクトを取得
+		FbxObject* boss =
+			dynamic_cast<FbxObject*>(object.get());
+
+		if (!boss) break;
+
+		// ボーンとアニメーションが入ったFBXへ変更
+		if (!boss->SetModelPath(
+			"Assets/Model/Boss_Idle.fbx"))
+		{
+			MessageBoxA(
+				nullptr,
+				"ボスのFBX読み込みに失敗しました。",
+				"Animation Error",
+				MB_OK | MB_ICONERROR
+			);
+			break;
+		}
+
+		// 待機モーションを登録
+		if (!boss->AddAnimationClip(
+			"Idle",
+			"Assets/Model/Boss_Idle.fbx"))
+		{
+			MessageBox(NULL, "待機アニメーションの登録に失敗しました。",
+				"Animation Error", MB_OK | MB_ICONERROR);
+			break;
+		}
+
+		// 待機モーションのループ再生を開始
+		boss->SetDefaultAnimation("Idle");
+
+		break;
+	}
 }
 
 
@@ -228,6 +274,19 @@ void SceneGame::Update()
 #endif
 		}
 		UpdateGameplay(deltaTime);
+
+		// 通常のGameObject::Update()はComponentだけを更新する
+		// ボーンアニメーションの再生時間は、Play中にここで1回だけ進める
+		for (auto& object : m_objects)
+		{
+			if (!object || !object->IsActive()) continue;
+
+			FbxObject* fbx = dynamic_cast<FbxObject*>(object.get());
+			if (fbx)
+			{
+				fbx->UpdateAnimation(deltaTime);
+			}
+		}
 	}
 
 	//========================================
@@ -374,26 +433,26 @@ void SceneGame::DrawEditor()
 	if (DebugEditor::TryGetSceneClick(
 		mouseX,
 		mouseY,
+		viewportWidth,
+		viewportHeight))
+	{
+		// Raycastでオブジェクトを探す
+		int selectedIndex = SceneRayPicker::Pick(
+			m_objects,
+			*m_pCamera,
+			mouseX,
+			mouseY,
 			viewportWidth,
-			viewportHeight))
-			{
-				// Raycastでオブジェクトを探す
-				int selectedIndex = SceneRayPicker::Pick(
-					m_objects,
-					*m_pCamera,
-					mouseX,
-					mouseY,
-					viewportWidth,
-					viewportHeight
-				);
+			viewportHeight
+		);
 
-				// オブジェクトに当たった場合だけ選択
-				if (selectedIndex >= 0)
-				{
-					DebugEditor::SetSelectedObjectIndex(
-						selectedIndex
-					);
-				}
+		// オブジェクトに当たった場合だけ選択
+		if (selectedIndex >= 0)
+		{
+			DebugEditor::SetSelectedObjectIndex(
+				selectedIndex
+			);
+		}
 	}
 
 	//========================================
@@ -519,6 +578,7 @@ void SceneGame::DrawColliderDebug()
 	for (auto& pObject : m_objects)
 	{
 		if (!pObject || !pObject->IsActive()) continue;
+
 		auto* pCollider = pObject->GetComponent<ColliderComponent>();
 		if (pCollider)
 		{
@@ -530,9 +590,13 @@ void SceneGame::DrawColliderDebug()
 	GetContext()->OMSetDepthStencilState(pDepth, stencil);
 	GetContext()->OMSetBlendState(pBlend, blendFactor, sampleMask);
 	if (pDepth)
+	{
 		pDepth->Release();
+	}
 	if (pBlend)
+	{
 		pBlend->Release();
+	}
 }
 #endif
 
