@@ -232,6 +232,17 @@ namespace
 			// 線幅
 			data["outline"]["width"] =
 				pFbx->GetOutlineWidth();
+
+			// アニメーション：待機などの名前とFBXパスを保存
+			if (!pFbx->GetAnimationClips().empty())
+			{
+				data["animation"]["default"] = pFbx->GetDefaultAnimation();
+				data["animation"]["clips"] = json::object();
+				for (const auto& entry : pFbx->GetAnimationClips())
+				{
+					data["animation"]["clips"][entry.first] = entry.second;
+				}
+			}
 		}
 
 		//========================================
@@ -332,6 +343,29 @@ namespace
 				pFbx->SetOutlineWidth(
 					outlineData.value("width", 3)
 				);
+			}
+
+			// 以前のJSONはanimationがないため、そのまま読み込める。
+			if (data.contains("animation"))
+			{
+				const json& anim = data.at("animation");
+				const json& clips = anim.at("clips");
+
+				if (!clips.is_object())
+				{
+					throw runtime_error("animation.clips must be an object.");
+				}
+
+				for (auto it = clips.begin(); it != clips.end(); ++it)
+				{
+					if (!pFbx->AddAnimationClip(
+						it.key(), it.value().get<string>()))
+					{
+						throw runtime_error("Animation load failed: " + it.key());
+					}
+				}
+
+				pFbx->SetDefaultAnimation(anim.value("default", string("")));
 			}
 		}
 	

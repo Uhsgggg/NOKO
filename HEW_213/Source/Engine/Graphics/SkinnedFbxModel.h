@@ -1,8 +1,12 @@
-#pragma once
-
 // ボーン付きFBXの描画データとアニメーションデータ
 // シーン内で同じモデルを使う複数オブジェクトが
-// 共有してよいデータを保持する
+// 共有してよいデータを保持する。
+
+#pragma once
+
+#include "Engine/Graphics/Model.h"
+#include "Engine/Graphics/DirectX/MeshBuffer.h"
+#include "Engine/Graphics/DirectX/Texture.h"
 
 #include <DirectXMath.h>
 #include <memory>
@@ -10,39 +14,33 @@
 #include <unordered_map>
 #include <vector>
 
-#include "Engine/Graphics/Model.h"
-#include "Engine/Graphics/DirectX/MeshBuffer.h"
-#include "Engine/Graphics/DirectX/Texture.h"
-
 struct SkinnedPose
 {
-	// 各ノードのモデル空間での姿勢（行ベクトル用、転置前）
-	std::vector<DirectX::XMFLOAT4X4> globalMatrices;
+    // 各ノードのモデル空間での姿勢（行ベクトル用、転置前）
+    std::vector<DirectX::XMFLOAT4X4> globalMatrices;
 };
 
 class SkinnedFbxModel
 {
 public:
-	static constexpr unsigned int MaxBonesPerMesh = 200;
+    static constexpr unsigned int MaxBonesPerMesh = 200;
 
-	// ボーン・スキニング情報を残してメッシュを読み込む。
-	bool Load(const std::string& fbxPath);
+    // ボーン・スキニング情報を残してメッシュを読み込む
+    bool Load(const std::string& fbxPath);
 
-	// 同じ骨格のFBXからアニメーションを追加する
-	// 例：AddClip("Idle", "Assets/Model/Boss_Idle.fbx");
-	bool AddClip(const std::string& clipName,
-				 const std::string& fbxPath,
-				 unsigned int animationIndex = 0);
+    // 同じ骨格のFBXからアニメーションを追加する
+    // 例：AddClip("Idle", "Assets/Model/Boss_Idle.fbx");
+    bool AddClip(const std::string& clipName,
+                 const std::string& fbxPath,
+                 unsigned int animationIndex = 0);
 
     bool HasClip(const std::string& clipName) const;
-
     float GetDuration(const std::string& clipName) const;
-    
     void Evaluate(const std::string& clipName,
                   float timeSeconds,
                   SkinnedPose& outPose) const;
 
-    // 通常の4段階ToonPSで描画する。
+    // 通常の4段階ToonPSで描画する
     void Draw(const SkinnedPose& pose,
               const DirectX::XMFLOAT4X4& world,
               const DirectX::XMFLOAT4X4& view,
@@ -87,13 +85,13 @@ private:
 
     struct VecKey
     {
-        float time = 0;
+        float time = 0.0f;
         DirectX::XMFLOAT3 value = {};
     };
 
     struct RotKey
     {
-        float time = 0;
+        float time = 0.0f;
         DirectX::XMFLOAT4 value = { 0, 0, 0, 1 };
     };
 
@@ -107,7 +105,7 @@ private:
 
     struct Clip
     {
-        float duration = 0;
+        float duration = 0.0f;
         std::vector<Channel> channels;
     };
 
@@ -121,7 +119,6 @@ private:
     void BuildPalette(const Mesh& mesh,
                       const SkinnedPose& pose,
                       DirectX::XMFLOAT4X4(&outBones)[200]) const;
-
     void DrawInternal(const SkinnedPose& pose,
                       const DirectX::XMFLOAT4X4& world,
                       const DirectX::XMFLOAT4X4& view,
@@ -129,38 +126,41 @@ private:
                       const DirectX::XMFLOAT4* tint) const;
 };
 
-// 再生時間・現在のモーションはオブジェクト単位で持つ。
+// 再生時間・現在のモーションはオブジェクト単位で持つ
 // 1つのSkinnedFbxModelを共有しても、
 // 各敵は異なる姿勢で再生できる。
 class SkinnedAnimator
 {
 public:
     void SetModel(const std::shared_ptr<SkinnedFbxModel>& model);
-
     void SetDefaultClip(const std::string& clipName);
-    
-    bool Play(const std::string& clipName,
-              bool loop,
-              float speed = 1.0f,
-              bool restart = false);
-
+    // モーションを再生する
+    bool Play(const std::string& clipName, bool loop,
+        float speed = 1.0f, bool restart = false);
+    // 再生時間を進める
     void Update(float deltaTime);
-    
     const SkinnedPose& GetPose() const 
     {
         return m_pose;
     }
-    const std::string& GetCurrentClip() const
+    const std::string& GetCurrentClip() const 
     {
         return m_currentClip;
     }
 
 private:
+    // 再生するモデル・モーションデータ
     std::shared_ptr<SkinnedFbxModel> m_model;
+    // 現在の各ボーンの姿勢
     SkinnedPose m_pose;
+    // 現在再生しているモーション名
     std::string m_currentClip;
+    // 待機など、戻り先のモーション名
     std::string m_defaultClip;
-    float m_time = 0;
-    float m_speed = 1;
+    // 現在の再生時間
+    float m_time = 0.0f;
+    // 再生速度
+    float m_speed = 1.0f;
+    // ループ再生するか
     bool m_loop = true;
 };

@@ -6,6 +6,7 @@
 #include <algorithm>
 #include <cmath>
 #include <limits>
+#include <unordered_map>
 
 using namespace DirectX;
 using namespace std;
@@ -13,6 +14,28 @@ using namespace std;
 // staticメンバの実体
 XMFLOAT4X4 FbxObject::s_view = {};
 XMFLOAT4X4 FbxObject::s_projection = {};
+
+// スキニングモデルのキャッシュ。再生時間はこのキャッシュへ入れない
+namespace
+{
+    shared_ptr<SkinnedFbxModel> LoadSkinnedShared(const string& file)
+    {
+        static unordered_map<string, weak_ptr<SkinnedFbxModel>> cache;
+        const auto it = cache.find(file);
+        if (it != cache.end())
+        {
+            auto existing = it->second.lock();
+            if (existing) return existing;
+        }
+
+        auto model = make_shared<SkinnedFbxModel>();
+        if (!model->Load(file)) return nullptr;
+
+        cache[file] = model;
+
+        return model;
+    }
+}
 
 //========================================
 // コンストラクタ
@@ -42,16 +65,77 @@ bool FbxObject::SetModelPath(const string& filePath)
 	shared_ptr<StaticFbxModel> pLoaded =
 		ModelManager::GetInstance().Load(filePath);
 
+    // 読み込み失敗時は以前のモデルを維持
 	if (!pLoaded)
-	{// 読み込み失敗時は以前のモデルを維持
+	{
 		return false;
 	}
 
 	// 読み込み成功後に切り替える
 	m_model = move(pLoaded);
 	m_modelPath = filePath;
+    m_skinnedModel.reset();
+    m_animator.SetModel(nullptr);
+    m_animationFiles.clear();
+    m_defaultAnimation.clear();
 
 	return true;
+}
+
+//========================================
+// ボーンアニメーションの設定
+//========================================
+bool FbxObject::AddAnimationClip(
+    const string& name,
+    const string& animationFbxPath)
+{
+    if (name.empty() ||
+        animationFbxPath.empty() ||
+        m_modelPath.empty())
+    {
+        return false;
+    }
+    // クリップが読み込めることを確認してから、
+    // アニメーション描画に切り替える
+    auto candidate = m_skinnedModel 
+                     ? m_skinnedModel 
+                     : LoadSkinnedShared(m_modelPath);
+    if (!candidate) return false;
+    if (!candidate->AddClip(name, animationFbxPath)) return false;
+    if (!m_skinnedModel)
+    {
+        m_skinnedModel = candidate;
+        m_animator.SetModel(candidate);
+    }
+
+    m_animationFiles[name] = animationFbxPath;
+    if (m_defaultAnimation.empty())
+    {
+        SetDefaultAnimation(name);
+    }
+    return true;
+}
+
+void FbxObject::SetDefaultAnimation(const string& name)
+{
+    if (!m_skinnedModel || !m_skinnedModel->HasClip(name)) return;
+    m_defaultAnimation = name;
+    m_animator.SetDefaultClip(name);
+    m_animator.Play(name, true, 1.0f, true);
+}
+
+bool FbxObject::PlayAnimation(
+    const string& name,
+    bool loop,
+    float speed,
+    bool restart)
+{
+    return m_animator.Play(name, loop, speed, restart);
+}
+
+void FbxObject::UpdateAnimation(float deltaTime)
+{
+    m_animator.Update(deltaTime);
 }
 
 //========================================
@@ -61,7 +145,6 @@ const string& FbxObject::GetModelPath() const
 {
 	return m_modelPath;
 }
-
 
 //========================================
 // カメラ行列設定
@@ -90,6 +173,19 @@ void FbxObject::Draw()
 	XMFLOAT4X4 worldMatrix;
 	XMStoreFloat4x4(&worldMatrix, world);
 
+    // ボーンモデルならアニメーション対応の描画経路を使う
+    if (m_skinnedModel)
+    {
+        m_skinnedModel->Draw(
+            m_animator.GetPose(),
+            worldMatrix,
+            s_view,
+            s_projection,
+            GetColor()
+        );
+        return;
+    }
+
 	// StaticFbxModelで描画
 	m_model->Draw(
 		worldMatrix,
@@ -111,6 +207,16 @@ void FbxObject::DrawSilhouetteMask() const
 	
 	XMFLOAT4X4 worldMatrix;
 	XMStoreFloat4x4(&worldMatrix, world);
+
+    if (m_skinnedModel)
+    {
+        m_skinnedModel->DrawMask(
+            m_animator.GetPose(),
+            worldMatrix,
+            s_view,
+            s_projection);
+        return;
+    }
 
 	m_model->DrawSilhouetteMask(
 		worldMatrix,
@@ -215,9 +321,15 @@ unique_ptr<GameObject> FbxObject::Clone() const
 	// モデルを再読み込みせず共有
 	pCopy->m_modelPath = m_modelPath;
 	pCopy->m_model = m_model;
+    // 輪郭線の設定をコピー
 	pCopy->m_outlineEnabled = m_outlineEnabled;
 	pCopy->m_outlineColor = m_outlineColor;
 	pCopy->m_outlineWidth = m_outlineWidth;
+    // アニメーション情報をコピー
+    pCopy->m_skinnedModel = m_skinnedModel;
+    pCopy->m_animator = m_animator;
+    pCopy->m_animationFiles = m_animationFiles;
+    pCopy->m_defaultAnimation = m_defaultAnimation;
 
 	// 名前・Transform・色・Componentをコピー
 	CopyCommonStateTo(*pCopy);
