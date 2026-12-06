@@ -11,10 +11,10 @@ Camera::Camera()
 	,m_fovY(XMConvertToRadians(60.0f))
 	,m_aspect(16.0f / 9.0f)
 #ifdef _DEBUG
-	,m_near(CMETER(0.1f))
+	,m_near(CMETER(5.0f))
 	,m_farZ(METER(100.0f))
 #else
-	, m_near(CMETER(0.1f))
+	, m_near(CMETER(5.0f))
 	, m_farZ(METER(25.0f))
 #endif
 {

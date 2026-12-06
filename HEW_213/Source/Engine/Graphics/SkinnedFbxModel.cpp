@@ -11,6 +11,7 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <cfloat>
 #include <functional>
 #include <utility>
 
@@ -83,7 +84,7 @@ namespace
 
     template <typename VecKeyType>
     XMVECTOR SampleVector(
-        const vector<VecKeyType> keys,
+        const vector<VecKeyType>& keys,
         float t, FXMVECTOR fallback)
     {
         if (keys.empty()) return fallback;
@@ -395,6 +396,74 @@ bool SkinnedFbxModel::Load(const string& fbxPath)
 
         if (indices.empty()) continue;
         
+        // ========================================
+        // ボーン別AABBを作成する
+        //
+        // FBX読み込み時に1回だけ実行。
+        // 毎フレーム全頂点を調べないための前処理。
+        // ========================================
+        
+        // ボーンの数だけAABBを用意
+        mesh.influenceBounds.resize(mesh.bones.size());
+
+        // すべての頂点を確認する
+        for (const SkinVertex& vertex : vertices)
+        {
+            // NOKOのスキニングは最大4ボーン
+            for (int slot = 0; slot < 4; ++slot)
+            {
+                // このボーンから影響を受けない頂点は除外
+                if (vertex.weights[slot] <= 0.0f) continue;
+
+                // 頂点に設定されたボーン番号
+                const unsigned int boneIndex =
+                    vertex.indices[slot];
+
+                // 不正なボーン番号がないか確認
+                if (boneIndex >= mesh.influenceBounds.size())
+                {
+                    ShowError(
+                        "ボーン別AABBの生成に失敗しました。\n"
+                        "頂点のボーン番号が不正です。"
+                    );
+
+                    return false;
+                }
+
+                BoneBounds& bound =
+                    mesh.influenceBounds[boneIndex];
+
+                const XMFLOAT3& position =
+                    vertex.position;
+
+                // 最初の頂点なら最小・最大を同じ位置にする
+                if (!bound.valid)
+                {
+                    bound.min = position;
+                    bound.max = position;
+                    bound.valid = true;
+
+                    continue;
+                }
+
+                //====================================
+                // 各軸の最小座標を更新
+                //====================================
+
+                bound.min.x = (min)(bound.min.x, position.x);
+                bound.min.y = (min)(bound.min.y, position.y);
+                bound.min.z = (min)(bound.min.z, position.z);
+
+                //====================================
+                // 各軸の最大座標を更新
+                //====================================
+
+                bound.max.x = (max)(bound.max.x, position.x);
+                bound.max.y = (max)(bound.max.y, position.y);
+                bound.max.z = (max)(bound.max.z, position.z);
+            }
+        }
+
         MeshBuffer::Description desc = {};
         desc.pVtx = vertices.data();
         desc.vtxSize = sizeof(SkinVertex);
@@ -580,6 +649,160 @@ void SkinnedFbxModel::Evaluate(
 
         XMStoreFloat4x4(&outPose.globalMatrices[i], local * parent);
     }
+}
+
+//========================================
+// アニメーション後のモデル全体のAABBを計算
+//
+// 各ボーンに影響される頂点範囲を
+// 現在のスキニング行列で変換し、
+// 全メッシュ・全ボーンの範囲を合成する。
+//========================================
+bool SkinnedFbxModel::GetAnimatedLocalBounds(
+    const SkinnedPose& pose,
+    XMFLOAT3& outMin,
+    XMFLOAT3& outMax) const
+{
+    // ボーン姿勢の数が正しくない場合
+    if (pose.globalMatrices.size() != m_nodes.size())
+    {
+        return false;
+    }
+
+    // AABBの初期値
+    XMFLOAT3 boundsMin(FLT_MAX, FLT_MAX, FLT_MAX);
+    XMFLOAT3 boundsMax(-FLT_MAX, -FLT_MAX, -FLT_MAX);
+
+    // 1つでも有効なAABBを計算できたか
+    bool hasBounds = false;
+
+    // モデルのルート変換を除去する行列
+    const XMMATRIX rootInverse =
+        XMLoadFloat4x4(&m_inverseRoot);
+
+    //========================================
+    // メッシュごとに処理する
+    //========================================
+
+    for (const Mesh& mesh : m_meshes)
+    {
+        // 配列の対応が壊れていないか確認
+        if (mesh.bones.size() !=
+            mesh.influenceBounds.size())
+        {
+            return false;
+        }
+
+        //====================================
+        // ボーンごとに処理する
+        //====================================
+
+        for (size_t i = 0; i < mesh.bones.size(); ++i)
+        {
+            const BoneBounds& bound =
+                mesh.influenceBounds[i];
+
+            // 影響を受ける頂点がないボーンは除外
+            if (!bound.valid) continue;
+
+            const Bone& bone = mesh.bones[i];
+
+            if (bone.nodeIndex >=
+                pose.globalMatrices.size())
+            {
+                return false;
+            }
+
+            //====================================
+            // 現在のスキニング行列を計算
+            //====================================
+
+            // バインド姿勢へ戻す行列
+            const XMMATRIX offset =
+                XMLoadFloat4x4(&bone.offset);
+
+            // 現在のボーン姿勢
+            const XMMATRIX global =
+                XMLoadFloat4x4(
+                    &pose.globalMatrices[bone.nodeIndex]
+                );
+
+            // AnimeVSと同じ変換
+            // 行ベクトル：offset × global × rootInverse
+            const XMMATRIX skinMatrix =
+                offset * global * rootInverse;
+
+            //====================================
+            // ボーン別AABBの8隅を変換
+            //====================================
+
+            for (int corner = 0; corner < 8; ++corner)
+            {
+                // 0～7のビットを使い
+                // min/maxから8隅を組み立てる
+                const float x = (corner & 1)
+                    ? bound.max.x : bound.min.x;
+
+                const float y = (corner & 2)
+                    ? bound.max.y : bound.min.y;
+
+                const float z = (corner & 4)
+                    ? bound.max.z : bound.min.z;
+
+                const XMVECTOR position =
+                    XMVectorSet(x, y, z, 1.0f);
+
+                // 現在のボーン変形を適用
+                const XMVECTOR transformed =
+                    XMVector3TransformCoord(
+                        position,
+                        skinMatrix
+                    );
+
+                const float px = XMVectorGetX(transformed);
+                const float py = XMVectorGetY(transformed);
+                const float pz = XMVectorGetZ(transformed);
+
+                // 異常値の場合は計算失敗
+                if (!isfinite(px) ||
+                    !isfinite(py) ||
+                    !isfinite(pz))
+                {
+                    return false;
+                }
+
+                //=================================
+                // モデル全体の最小値を更新
+                //=================================
+
+                boundsMin.x = (min)(boundsMin.x, px);
+                boundsMin.y = (min)(boundsMin.y, py);
+                boundsMin.z = (min)(boundsMin.z, pz);
+
+                //=================================
+                // モデル全体の最大値を更新
+                //=================================
+
+                boundsMax.x = (max)(boundsMax.x, px);
+                boundsMax.y = (max)(boundsMax.y, py);
+                boundsMax.z = (max)(boundsMax.z, pz);
+
+                hasBounds = true;
+            }
+        }
+    }
+
+    // 正常な範囲が1つもなかった場合
+    if (!hasBounds)
+    {
+        return false;
+    }
+
+    // 計算結果を呼び出し元へ渡す
+    outMin = boundsMin;
+    outMax = boundsMax;
+
+    return true;
 }
 
 // ボーン行列をGPUへ送る形式に変換

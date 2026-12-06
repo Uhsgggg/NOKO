@@ -9,9 +9,12 @@
 
 #define MAX_OUTLINE_OBJECTS 128
 
+// モデルIDマスク
 Texture2D<float> objectIds : register(t0);
+// シーン全体の深度
 Texture2D<float> sceneDepth : register(t1);
 
+// モデルごとの輪郭設定
 cbuffer BatchPalette : register(b0)
 {
 	// モデルごとの輪郭色
@@ -36,7 +39,7 @@ struct PSInput
 	nointerpolation float radius : TEXCOORD0;
 };
 
-// R8_UNORMの値を整数のモデルIDに戻す
+// IDマスクからモデル番号を取得する
 uint ReadObjectId(int2 pixel)
 {
 	return (uint) round(
@@ -46,6 +49,10 @@ uint ReadObjectId(int2 pixel)
 
 float4 main(PSInput input) : SV_TARGET
 {
+	//========================================
+	// 現在のピクセル情報
+	//========================================
+	
     // 現在処理している画面のピクセル座標
 	int2 pixel = int2(input.position.xy);
 	int2 screenSize = int2(renderSize);
@@ -59,11 +66,9 @@ float4 main(PSInput input) : SV_TARGET
 		discard;
 	}
 
-    // モデル本体の内側には輪郭を描かない
-	if (ReadObjectId(pixel) != 0u)
-	{
-		discard;
-	}
+	// 現在のモデルIDを取得する
+	// 0なら背景、それ以外はモデル
+	uint currentId = ReadObjectId(pixel);
 
     // 現在のピクセルにあるシーンの深度
 	float currentDepth = sceneDepth.Load(int3(pixel, 0));
@@ -83,7 +88,7 @@ float4 main(PSInput input) : SV_TARGET
 		{
 			int distanceSquared = dx * dx + dy * dy;
 
-            // 円形の探索範囲だけ使用
+            // 円形の探索範囲だけ調べる
 			if (distanceSquared > radius * radius) continue;
 
             // 調査するピクセル
@@ -99,12 +104,21 @@ float4 main(PSInput input) : SV_TARGET
 			}
 
             // 周辺ピクセルのモデルID
-			uint id = ReadObjectId(neighbor);
+			uint neighborId = ReadObjectId(neighbor);
 
-			if (id == 0u || id > objectCount) continue;
+			// 無効なIDは除外
+			if (neighborId == 0u ||
+				neighborId > objectCount)
+			{
+				continue;
+			}
 
+			// 同じモデル同士は境界ではない
+			if (neighborId == currentId) continue;
+			
             // そのモデル自身の線幅を取得
-			int objectRadius = clamp((int) outlineWidths[id - 1].x, 1, 8);
+			int objectRadius = clamp(
+				(int) outlineWidths[neighborId - 1].x, 1, 8);
 
             // モデルの線幅を超えていれば除外
 			if (distanceSquared >
@@ -113,21 +127,46 @@ float4 main(PSInput input) : SV_TARGET
 				continue;
 			}
 
-            // 周辺のモデル表面の深度
-			float sourceDepth =
+            // 周囲のモデルの深度
+			float neighborDepth =
                 sceneDepth.Load(int3(neighbor, 0));
 
-            // 手前の物体を輪郭で隠さない
-			if (sourceDepth <=
-                currentDepth + depthTolerance)
+            //====================================
+            // 背景とモデルの境界
+            //====================================
+
+			if (currentId == 0u)
 			{
-                // IDに対応する輪郭色を出力
-				return outlineColors[id - 1];
+                // 輪郭の元となるモデルが
+                // 描画先の物体より手前なら描く
+				if (neighborDepth <=
+                    currentDepth + depthTolerance)
+				{
+					return outlineColors[
+                        neighborId - 1
+                    ];
+				}
+			}
+
+            //====================================
+            // モデル同士が重なった境界
+            //====================================
+			else
+			{
+                // 異なるモデル同士の境界専用の許容誤差
+				const float overlapDepthEpsilon = 0.0001f;
+
+				// 周囲のモデルが手前にあれば、
+				// そのモデルの輪郭色を描画する
+				if (neighborDepth + overlapDepthEpsilon < currentDepth)
+				{
+					return outlineColors[neighborId - 1];
+				}
 			}
 		}
 	}
 
-    // 輪郭ではないピクセルは描画しない
+    // 輪郭に該当しない部分は描画しない
 	discard;
 
 	return float4(0, 0, 0, 0);

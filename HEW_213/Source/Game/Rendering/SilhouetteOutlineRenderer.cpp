@@ -18,7 +18,6 @@
 #pragma comment(lib, "d3dcompiler.lib")
 
 using Microsoft::WRL::ComPtr;
-using DirectX::XMFLOAT4;
 using namespace DirectX;
 using namespace std;
 
@@ -447,6 +446,14 @@ namespace
         // 共通IDマスク
         unique_ptr<RenderTarget> mask;
 
+        // タイルごとの必要探索半径
+        // 毎フレーム再利用する作業配列
+        vector<UINT> tileRadii;
+
+        // GPUへ送るタイル一覧
+        // 毎フレーム再利用する作業配列
+        vector<TileRecord> tileRecords;
+
         // 描画サイズ
         UINT width = 0;
         UINT height = 0;
@@ -553,22 +560,30 @@ namespace
     //========================================
     // 輪郭が必要なタイルを計算する
     //========================================
-    vector<TileRecord> BuildTiles(
-        const vector<SelectedObject>& objects,
-        size_t begin,
-        size_t end)
+    const vector<TileRecord>& BuildTiles(
+            const vector<SelectedObject>& objects,
+            size_t begin,
+            size_t end)
     {
-        const UINT columns =
-            g_renderer.tileColumns;
+        const UINT columns = g_renderer.tileColumns;
 
-        const UINT rows =
-            g_renderer.tileRows;
+        const UINT rows = g_renderer.tileRows;
 
-        // 各タイルに必要な最大線幅を保存
-        // 0なら描画不要
-        vector<UINT> radii(
-            columns * rows, 0
+        // Rendererが保持する配列を再利用
+        vector<UINT>& radii = g_renderer.tileRadii;
+
+        // 必要な個数を用意してすべて0で初期化
+        radii.assign(
+            static_cast<size_t>(columns) * rows,
+            0u
         );
+
+        // タイルの出力先も再利用する
+        vector<TileRecord>& result = g_renderer.tileRecords;
+
+        // 前フレームの内容は消すが、
+        // 確保済みのメモリ容量は残す
+        result.clear();
 
         //====================================
         // オブジェクトの周辺タイルを探す
@@ -630,8 +645,6 @@ namespace
         //====================================
         // タイルを描画用の矩形にまとめる
         //====================================
-
-        vector<TileRecord> result;
 
         // 画面上から1行ずつ調べる
         for (UINT y = 0; y < rows; ++y)
@@ -706,8 +719,8 @@ namespace
         const UINT count =
             static_cast<UINT>(end - begin);
 
-        // 輪郭処理が必要なタイルを計算
-        const vector<TileRecord> tiles =
+        // Rendererが持つタイル配列をコピーせず参照として受け取る
+        const vector<TileRecord>& tiles =
             BuildTiles(objects, begin, end);
 
         if (tiles.empty())
@@ -1173,6 +1186,10 @@ namespace SilhouetteOutlineRenderer
             (height + kTileSize - 1) / kTileSize;
 
         const UINT capacity = columns * rows;
+
+        // 画面内の最大タイル数を基準にCPU作業配列の容量を確保する
+        g_renderer.tileRadii.reserve(capacity);
+        g_renderer.tileRecords.reserve(capacity);
 
         if (capacity == 0 ||
             capacity > UINT_MAX / sizeof(TileRecord))

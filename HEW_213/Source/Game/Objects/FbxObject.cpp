@@ -234,8 +234,16 @@ bool FbxObject::GetOutlineScreenRect(
     UINT screenHeight,
     int marginPixels) const
 {
-    if (!m_model || !m_model->HasLocalBounds() ||
-        screenWidth == 0 || screenHeight == 0)
+    // 画面サイズが不正なら処理しない
+    if (screenWidth == 0 || screenHeight == 0)
+    {
+        return false;
+    }
+
+    // 静的モデルの場合のみ、
+    // StaticFbxModelにAABBがあるか確認する
+    if (!m_skinnedModel &&
+        (!m_model || !m_model->HasLocalBounds()))
     {
         return false;
     }
@@ -256,8 +264,47 @@ bool FbxObject::GetOutlineScreenRect(
     const XMMATRIX projection = XMMatrixTranspose(XMLoadFloat4x4(&s_projection));
     const XMMATRIX worldViewProjection = world * view * projection;
 
-    const XMFLOAT3& bmin = m_model->GetLocalBoundsMin();
-    const XMFLOAT3& bmax = m_model->GetLocalBoundsMax();
+    //========================================
+    // 静的モデルとアニメーションモデルで
+    // AABBの取得方法を切り替える
+    //========================================
+
+    // AABB
+    XMFLOAT3 bmin = {};
+    XMFLOAT3 bmax = {};
+
+    if (m_skinnedModel)
+    {
+        //====================================
+        // ボーンアニメーション付きFBX
+        //====================================
+
+        // 現在のボーン姿勢を取得
+        const SkinnedPose& pose =
+            m_animator.GetPose();
+
+        // 現在の姿勢からモデル全体のAABBを計算
+        if (!m_skinnedModel->GetAnimatedLocalBounds(
+            pose,
+            bmin,
+            bmax))
+        {
+            // 計算不能な場合は安全側に倒す
+            // 輪郭が欠けるより全画面描画を選ぶ
+            setFullScreen();
+            return true;
+        }
+    }
+    else
+    {
+        //====================================
+        // 通常の静的FBX
+        //====================================
+
+        // 従来の静的モデルAABBを使用
+        bmin = m_model->GetLocalBoundsMin();
+        bmax = m_model->GetLocalBoundsMax();
+    }
     float minX =  (numeric_limits<float>::max)();
     float minY =  (numeric_limits<float>::max)();
     float maxX = -(numeric_limits<float>::max)();

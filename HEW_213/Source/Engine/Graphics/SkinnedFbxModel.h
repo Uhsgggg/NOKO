@@ -30,28 +30,44 @@ public:
 
     // 同じ骨格のFBXからアニメーションを追加する
     // 例：AddClip("Idle", "Assets/Model/Boss_Idle.fbx");
-    bool AddClip(const std::string& clipName,
-                 const std::string& fbxPath,
-                 unsigned int animationIndex = 0);
+    bool AddClip(
+        const std::string& clipName,
+        const std::string& fbxPath,
+        unsigned int animationIndex = 0);
 
     bool HasClip(const std::string& clipName) const;
     float GetDuration(const std::string& clipName) const;
-    void Evaluate(const std::string& clipName,
-                  float timeSeconds,
-                  SkinnedPose& outPose) const;
+    void Evaluate(
+        const std::string& clipName,
+        float timeSeconds,
+        SkinnedPose& outPose) const;
+
+    // 現在のボーン姿勢を基に、
+    // アニメーション後のモデル全体を囲むAABBを計算する。
+    //
+    // outMin : AABBの最小座標
+    // outMax : AABBの最大座標
+    //
+    // 正常に計算できた場合はtrueを返す。
+    bool GetAnimatedLocalBounds(
+        const SkinnedPose& pose,
+        DirectX::XMFLOAT3& outMin,
+        DirectX::XMFLOAT3& outMax) const;
 
     // 通常の4段階ToonPSで描画する
-    void Draw(const SkinnedPose& pose,
-              const DirectX::XMFLOAT4X4& world,
-              const DirectX::XMFLOAT4X4& view,
-              const DirectX::XMFLOAT4X4& projection,
-              const DirectX::XMFLOAT4& tint) const;
+    void Draw(
+        const SkinnedPose& pose,
+        const DirectX::XMFLOAT4X4& world,
+        const DirectX::XMFLOAT4X4& view,
+        const DirectX::XMFLOAT4X4& projection,
+        const DirectX::XMFLOAT4& tint) const;
 
     // SilhouetteOutlineRendererのマスクPSが設定済みの状態で呼ぶ
-    void DrawMask(const SkinnedPose& pose,
-                  const DirectX::XMFLOAT4X4& world,
-                  const DirectX::XMFLOAT4X4& view,
-                  const DirectX::XMFLOAT4X4& projection) const;
+    void DrawMask(
+        const SkinnedPose& pose,
+        const DirectX::XMFLOAT4X4& world,
+        const DirectX::XMFLOAT4X4& view,
+        const DirectX::XMFLOAT4X4& projection) const;
 
 private:
     struct Node
@@ -70,10 +86,34 @@ private:
         DirectX::XMFLOAT4X4 offset = {};
     };
 
+    //========================================
+    // 1本のボーンが影響する頂点のAABB
+    //========================================
+    struct BoneBounds
+    {
+        // ボーンの影響を受ける頂点の最小位置
+        DirectX::XMFLOAT3 min = {};
+
+        // ボーンの影響を受ける頂点の最大位置
+        DirectX::XMFLOAT3 max = {};
+
+        // 有効な頂点が存在するか
+        bool valid = false;
+    };
+
     struct Mesh
     {
+        // メッシュの頂点・インデックスバッファ
         std::unique_ptr<MeshBuffer> buffer;
+
+        // メッシュで使用するボーン一覧
         std::vector<Bone> bones;
+
+        // 各ボーンが影響する頂点範囲
+        // bonesと同じ添字で対応する
+        std::vector<BoneBounds> influenceBounds;
+
+        // マテリアル番号
         unsigned int materialIndex = 0;
     };
 
