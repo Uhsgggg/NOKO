@@ -234,8 +234,16 @@ bool FbxObject::GetOutlineScreenRect(
     UINT screenHeight,
     int marginPixels) const
 {
-    if (!m_model || !m_model->HasLocalBounds() ||
-        screenWidth == 0 || screenHeight == 0)
+    // 画面サイズが不正なら処理しない
+    if (screenWidth == 0 || screenHeight == 0)
+    {
+        return false;
+    }
+
+    // 静的モデルの場合のみ、
+    // StaticFbxModelにAABBがあるか確認する
+    if (!m_skinnedModel &&
+        (!m_model || !m_model->HasLocalBounds()))
     {
         return false;
     }
@@ -256,8 +264,47 @@ bool FbxObject::GetOutlineScreenRect(
     const XMMATRIX projection = XMMatrixTranspose(XMLoadFloat4x4(&s_projection));
     const XMMATRIX worldViewProjection = world * view * projection;
 
-    const XMFLOAT3& bmin = m_model->GetLocalBoundsMin();
-    const XMFLOAT3& bmax = m_model->GetLocalBoundsMax();
+    //========================================
+    // 静的モデルとアニメーションモデルで
+    // AABBの取得方法を切り替える
+    //========================================
+
+    // AABB
+    XMFLOAT3 bmin = {};
+    XMFLOAT3 bmax = {};
+
+    if (m_skinnedModel)
+    {
+        //====================================
+        // ボーンアニメーション付きFBX
+        //====================================
+
+        // 現在のボーン姿勢を取得
+        const SkinnedPose& pose =
+            m_animator.GetPose();
+
+        // 現在の姿勢からモデル全体のAABBを計算
+        if (!m_skinnedModel->GetAnimatedLocalBounds(
+            pose,
+            bmin,
+            bmax))
+        {
+            // 計算不能な場合は安全側に倒す
+            // 輪郭が欠けるより全画面描画を選ぶ
+            setFullScreen();
+            return true;
+        }
+    }
+    else
+    {
+        //====================================
+        // 通常の静的FBX
+        //====================================
+
+        // 従来の静的モデルAABBを使用
+        bmin = m_model->GetLocalBoundsMin();
+        bmax = m_model->GetLocalBoundsMax();
+    }
     float minX =  (numeric_limits<float>::max)();
     float minY =  (numeric_limits<float>::max)();
     float maxX = -(numeric_limits<float>::max)();
@@ -306,6 +353,35 @@ bool FbxObject::GetOutlineScreenRect(
     result.top = static_cast<LONG>(top);
     result.right = static_cast<LONG>(right);
     result.bottom = static_cast<LONG>(bottom);
+
+    //========================================
+    // アニメーションモデル用の暫定的な範囲拡張
+    //========================================
+    if (m_skinnedModel)
+    {
+        // 現在の矩形の大きさ
+        const LONG rectWidth =
+            result.right - result.left;
+
+        const LONG rectHeight =
+            result.bottom - result.top;
+
+        // 元の矩形幅・高さの分だけ、
+        // 4方向へ余裕を持たせる
+        const LONG paddingX = rectWidth;
+        const LONG paddingY = rectHeight;
+
+        result.left = (max)(0L,result.left - paddingX);
+        result.top = (max)(0L,result.top - paddingY);
+        result.right = (min)(
+            static_cast<LONG>(screenWidth),
+            result.right + paddingX
+            );
+        result.bottom = (min)(
+            static_cast<LONG>(screenHeight),
+            result.bottom + paddingY
+            );
+    }
 
     // 完全に画面外なら合成描画自体を省略できる。
     return result.left < result.right && result.top < result.bottom;

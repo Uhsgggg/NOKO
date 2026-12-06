@@ -21,10 +21,12 @@
 #include "Engine/Camera/CameraPlay.h"
 
 #include "Game/Serialization/SceneSerializer.h"
+
 #include "Game/Objects/Ground.h"
 #include "Game/Objects/Goal.h"
 #include "Game/Objects/PrimitiveObject.h"
 #include "Game/Objects/FbxObject.h"
+
 #include "Game/Components/BallMotionComponent.h"
 #include "Game/Components/ColliderComponent.h"
 #include "Game/Components/HealthComponent.h"
@@ -32,14 +34,18 @@
 #include "Game/Components/PlayerInputComponent.h"
 #include "Game/Components/PlayerLaunchComponent.h"
 #include "Game/Components/ReflectionCounterComponent.h"
+
 #include "Game/Rendering/SilhouetteOutlineRenderer.h"
+
 #include "Game/Systems/DamageFormula.h"
+
 #include "Game/UI/HudPresenter.h"
 
 #include <Windows.h>
 #include <algorithm>
 #include <cmath>
 #include <string>
+#include <vector>
 
 #ifdef _DEBUG
 #include "Engine/Debug/DebugEditor.h"
@@ -139,7 +145,7 @@ SceneGame::SceneGame()
 	// ファイルが存在する場合だけ読み込む
 	if (attributes != INVALID_FILE_ATTRIBUTES)
 	{
-		std::string error;
+		string error;
 
 		if (!SceneSerializer::Load(
 			kStageFilePath,
@@ -367,21 +373,37 @@ void SceneGame::Draw()
 	}
 
 	//========================================
-	// シルエットアウトライン描画
+	// シルエットアウトライン一括描画
 	//========================================
+	// 輪郭を描くFBXの一覧
+	vector<const FbxObject*> outlineObjects;
+
+	// メモリの再確保を減らす
+	outlineObjects.reserve(m_objects.size());
+
+	// すべてのゲームオブジェクトを確認
 	for (const auto& pObject : m_objects)
 	{
+		// 無効なオブジェクトを除外
 		if (!pObject || !pObject->IsActive()) continue;
 
+		// FBXオブジェクトなら取得
 		const FbxObject* pFbx =
-			dynamic_cast<const FbxObject*>(pObject.get());
+			dynamic_cast<const FbxObject*>(
+				pObject.get()
+				);
 
 		if (!pFbx) continue;
+
+		// 輪郭線が無効なモデルを除外
 		if (!pFbx->IsOutlineEnabled()) continue;
 
-		// モデルごとの設定で外周を描画
-		SilhouetteOutlineRenderer::Draw(*pFbx);
+		// 一括描画する対象として登録
+		outlineObjects.push_back(pFbx);
 	}
+
+	// すべてのモデルの輪郭をまとめて描画
+	SilhouetteOutlineRenderer::DrawBatch(outlineObjects);
 
 	//========================================
 	// Edit Modeでのみグリッドを描画
