@@ -61,6 +61,12 @@ struct CollisionNotice
 	int reflectionCount = 0; // ”½Ë‰ñ”
 	int attackLevel = 0; // ‹­‰»’l
 };
+struct HitEvent
+{
+	float x = 0.0f;
+	float y = 0.0f;
+	float z = 0.0f;
+};
 struct HudInput
 {
 	int remainingShots = 0;

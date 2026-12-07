@@ -102,6 +102,12 @@ bool SceneGame::LoadGameplayStage()
 void SceneGame::ResetGamePlay()
 {
 	m_collision.Reset();
+
+	if (m_efkManager != nullptr)
+	{
+		m_efkManager->StopAllEffects();
+	}
+
 	m_turn.Reset(kShots);
 	m_boardPointer.Reset();
 	m_result = 0;
@@ -244,6 +250,16 @@ void SceneGame::UpdatePhysics(float deltaTime)
 		// 衝突を調べる。通知はすぐ消費する。入力は4回呼ばない
 		vector<CollisionNotice> notices;
 		m_collision.Step(m_objects, notices);
+
+		//壁・敵に当たった場所でヒットエフェクトを再生
+		if (m_efkManager != nullptr && m_hitEffect != nullptr)
+		{
+			for (const HitEvent& hit : m_collision.GetHitEvents())
+			{
+				m_efkManager->Play(m_hitEffect, hit.x, hit.y, hit.z);
+			}
+		}
+
 		ApplyCollisionNotices(notices);
 	}
 }

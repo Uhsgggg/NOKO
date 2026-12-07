@@ -486,6 +486,23 @@ void CollisionSystem::SolvePair(
 		{
 			RegisterReflection(objectB, attackLevelGain);
 		}
+
+		HitEvent hit;
+		if (motionA)
+		{
+			const Transform& t = objectA.GetTransform();
+			hit.x = t.position[0] - contact.normal.x * configA.radius;
+			hit.y = t.position[1];
+			hit.z = t.position[2] - contact.normal.z * configA.radius;
+		}
+		else
+		{
+			const Transform& t = objectB.GetTransform();
+			hit.x = t.position[0] + contact.normal.x * configB.radius;
+			hit.y = t.position[1];
+			hit.z = t.position[2] + contact.normal.z * configB.radius;
+		}
+		m_hitEvents.push_back(hit);
 	}
 
 	if (attackA)
@@ -506,6 +523,7 @@ void CollisionSystem::Step(
 	vector<CollisionNotice>& outNotices)
 {
 	outNotices.clear();
+	m_hitEvents.clear();
 
 	vector<HitPair> currentContacts;
 	//i‚Æj‚Ì‘g‚İ‡‚í‚¹‚ğˆê‰ñ‚¸‚Â’²‚×‚éB

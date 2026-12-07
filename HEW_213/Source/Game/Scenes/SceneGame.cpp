@@ -120,6 +120,8 @@ SceneGame::SceneGame()
 	// Play用カメラはDebug・Release共通
 	m_pPlayCamera.reset(new CameraPlay());
 
+	InitEffekseer();
+
 	LoadGameplayStage();
 	if (!m_hudRenderer.Initialize())
 	{
@@ -170,8 +172,34 @@ SceneGame::SceneGame()
 //========================================
 SceneGame::~SceneGame() = default;
 
+//========================================
+// エフェクシアの初期化
+//========================================
+void SceneGame::InitEffekseer()
+{
+	m_efkManager = Effekseer::Manager::Create(2000);
 
+	m_efkRenderer = EffekseerRendererDX11::Renderer::Create(GetDevice(), GetContext(), 2000);
+	if (m_efkRenderer == nullptr)
+	{
+		return;
+	}
 
+	m_efkManager->SetSpriteRenderer(m_efkRenderer->CreateSpriteRenderer());
+	m_efkManager->SetRibbonRenderer(m_efkRenderer->CreateRibbonRenderer());
+	m_efkManager->SetRingRenderer(m_efkRenderer->CreateRingRenderer());
+	m_efkManager->SetTrackRenderer(m_efkRenderer->CreateTrackRenderer());
+	m_efkManager->SetModelRenderer(m_efkRenderer->CreateModelRenderer());
+
+	m_efkManager->SetTextureLoader(m_efkRenderer->CreateTextureLoader());
+	m_efkManager->SetModelLoader(m_efkRenderer->CreateModelLoader());
+	m_efkManager->SetMaterialLoader(m_efkRenderer->CreateMaterialLoader());
+	m_efkManager->SetCurveLoader(Effekseer::MakeRefPtr<Effekseer::CurveLoader>());
+
+	m_efkManager->SetCoordinateSystem(Effekseer::CoordinateSystem::LH);
+
+	m_hitEffect = Effekseer::Effect::Create(m_efkManager, u"Assets/Effect/hit_eff.efkproj", 1.0f);
+}
 
 //========================================
 // 更新処理
@@ -232,6 +260,11 @@ void SceneGame::Update()
 #endif
 		}
 		UpdateGameplay(deltaTime);
+
+		if (m_efkManager != nullptr)
+		{
+			m_efkManager->Update();
+		}
 	}
 
 	//========================================
@@ -307,6 +340,40 @@ void SceneGame::Draw()
 		{
 			pObject->Draw();
 		}
+	}
+
+	//========================================
+	// エフェクトを描画
+	//========================================
+	if (m_efkRenderer != nullptr)
+	{
+		//ゲームのカメラと同じ見え方にする
+		auto toEfk = [](const XMFLOAT4X4& m)
+			{
+				Effekseer::Matrix44 r;
+				for (int i = 0; i < 4; ++i)
+					for (int j = 0; j < 4; ++j)
+						r.Values[i][j] = m.m[i][j];
+				return r;
+			};
+
+		const XMFLOAT3 camPos = pRenderCamera->GetPos();
+		Effekseer::Manager::LayerParameter layer;
+		layer.ViewerPosition = Effekseer::Vector3D(camPos.x, camPos.y, camPos.z);
+		m_efkManager->SetLayerParameter(0, layer);
+
+		m_efkRenderer->SetProjectionMatrix(toEfk(pRenderCamera->GetProjectionMatrix(false)));
+		m_efkRenderer->SetCameraMatrix(toEfk(pRenderCamera->GetViewMatrix(false)));
+
+		m_efkRenderer->BeginRendering();
+
+		Effekseer::Manager::DrawParameter drawParameter;
+		drawParameter.ZNear = 0.0f;
+		drawParameter.ZFar = 1.0f;
+		drawParameter.ViewProjectionMatrix = m_efkRenderer->GetCameraProjectionMatrix();
+		m_efkManager->Draw(drawParameter);
+
+		m_efkRenderer->EndRendering();
 	}
 
 	//========================================
@@ -706,6 +773,12 @@ void SceneGame::ExitPlayMode()
 	//========================================
 	m_boardPointer.Reset();
 	m_collision.Reset();
+
+	if (m_efkManager != nullptr)
+	{
+		m_efkManager->StopAllEffects();
+	}
+
 	m_editObjects.clear();
 	m_gameReady = false;
 

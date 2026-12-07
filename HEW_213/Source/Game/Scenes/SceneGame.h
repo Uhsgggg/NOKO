@@ -13,6 +13,8 @@
 
 #include <vector>
 #include <memory>
+#include <Effekseer.h>
+#include <EffekseerRendererDX11.h>
 
 #ifdef _DEBUG
 #include <unordered_map>
@@ -45,6 +47,7 @@ private:
 	void UpdateHUD();
 	void DrawGameplayHUD();
 	bool LoadGameplayStage();
+	void InitEffekseer();
 
 private: // main
 	// GameObject‚ğ‚Ü‚Æ‚ß‚ÄŠÇ—‚·‚é
@@ -75,6 +78,10 @@ private: // Systems
 	BoardPointer m_boardPointer;
 	bool m_gameReady = false;
 	float m_arrowY = 0.65f;
+	
+	Effekseer::ManagerRef m_efkManager;
+	EffekseerRenderer::RendererRef m_efkRenderer;
+	Effekseer::EffectRef m_hitEffect;
 
 #ifdef _DEBUG
 private: // Debug
