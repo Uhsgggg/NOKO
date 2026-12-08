@@ -472,7 +472,8 @@ bool DebugEditor::Initialize(HWND hWnd)
 	ImFont* pFont = io.Fonts->AddFontFromFileTTF(
 		"C:\\Windows\\Fonts\\meiryo.ttc",
 		20.0f,
-		nullptr,		io.Fonts->GetGlyphRangesJapanese()
+		nullptr,
+		io.Fonts->GetGlyphRangesJapanese()
 	);
 
 	// フォントの読み込みに失敗した場合
@@ -755,6 +756,11 @@ EditorCommand DebugEditor::DrawScene(
 			{
 				command.action = EditorAction::CreateEnemy;
 			}
+			// 初期設定済みのギミックを生成する
+			if (MenuItem("爆発ギミック"))
+			{
+				command.action = EditorAction::CreateGimmick;
+			}
 
 			// Assets/Modelからファイル一覧を取得
 			vector<string> files = FindFbxFiles();
@@ -868,7 +874,8 @@ EditorCommand DebugEditor::DrawScene(
 		GameObject* pObject = objects[i].get();
 
 		if (pObject == nullptr) continue;
-		PushID(pObject);
+
+		PushID(pObject);
 
 		//====================
 		// 名前を編集中の場合

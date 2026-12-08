@@ -43,6 +43,7 @@ private:
 	void UpdatePlayerInput();
 	void UpdatePhysics(float deltaTime);
 	void ApplyCollisionNotices(const std::vector<CollisionNotice>& notices);
+	void ApplyGimmickNotices(const std::vector<GimmickHitNotice>& notices);
 	bool AnyMoving() const;
 	void FinishTurn();
 	bool FindSpawnPosition(GameObject& object, SpawnPointType type);

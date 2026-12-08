@@ -9,7 +9,7 @@ public:
 	explicit ExplosionGimmickComponent(GameObject* pOwner);
 	const char* GetTypeId() const override
 	{
-		return "ExplisionGimmick";
+		return "ExplosionGimmick";
 	}
 	const char* GetTypeName() const override
 	{
@@ -17,7 +17,7 @@ public:
 	}
 	std::unique_ptr<Component> Clone(GameObject* pNewOwner) const override;
 	// ギミックに反射した後に呼び出す
-	void Exlode(
+	void Explode(
 		GameObject& hitObject,
 		BoardVec2 reflectionNormal,
 		const std::vector<std::unique_ptr<GameObject>>& objects);

@@ -21,6 +21,7 @@ enum class EditorAction
 
 	// ゲーム用オブジェクト
 	CreateEnemy,
+	CreateGimmick,
 
 	// 複製・削除
 	Duplicate,

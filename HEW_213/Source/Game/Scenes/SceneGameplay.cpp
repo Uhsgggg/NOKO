@@ -243,20 +243,32 @@ void SceneGame::UpdateGameplay(float deltaTime)
 // 物理更新
 void SceneGame::UpdatePhysics(float deltaTime)
 {
-	// 入力はここに入れない。移動と衝突を毎フレーム4回に分ける
+	// 移動と衝突を毎フレーム4回に分ける
 	for (int i = 0; i < 4; ++i)
 	{
-		for (auto& p : m_objects)
+		for (auto& pObject : m_objects)
 		{
-			if (p && p->IsActive())
-			{// 各物体をdt/4秒ずつ移動する
-				p->Update(deltaTime / 4);
+			if (pObject && pObject->IsActive())
+			{
+				pObject->Update(deltaTime / 4);
 			}
 		}
-		// 衝突を調べる。通知はすぐ消費する。入力は4回呼ばない
+
+		// 通常のダメージ通知
 		vector<CollisionNotice> notices;
-		m_collision.Step(m_objects, notices);
+
+		// ギミックの衝突通知
+		vector<GimmickHitNotice> gimmickNotices;
+
+		m_collision.Step(
+			m_objects,
+			notices,
+			gimmickNotices
+		);
+
 		ApplyCollisionNotices(notices);
+
+		ApplyGimmickNotices(gimmickNotices);
 	}
 }
 
