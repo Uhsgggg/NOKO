@@ -1,11 +1,117 @@
 #include "CommonPS.hlsli"
 
-// t0は通常のテクスチャ
-// t1にランプテクスチャを追加
+// t0：通常のテクスチャ
+// t1：ランプテクスチャ
+// t2：ノーマルマップ
 Texture2D toonRamp : register(t1);
+Texture2D normalMap : register(t2);
+
+// ノーマルマップ専用の設定
+cbuffer NormalMapSettings : register(b2)
+{
+	float normalEnabled;
+	float normalStrength;
+	float normalFlipY;
+	float normalPadding;
+};
+
+//========================================
+// ノーマルマップからワールド空間法線を求める
+//========================================
+float CalculateNormal(PS_IN_WORLD pin)
+{
+    // 既存の頂点法線
+	float3 N = normalize(pin.normal);
+
+    // ノーマルマップがなければ従来の法線を使用
+	if (normalEnabled < 0.5f)
+	{
+		return N;
+	}
+
+    // 画面上で隣接するピクセルの座標変化
+	float3 dpdx = ddx(pin.wPos.xyz);
+	float3 dpdy = ddy(pin.wPos.xyz);
+
+    // UV座標の変化
+	float2 duvdx = ddx(pin.uv);
+	float2 duvdy = ddy(pin.uv);
+
+    // UV座標とワールド座標の対応関係
+	float determinant =
+        duvdx.x * duvdy.y -
+        duvdx.y * duvdy.x;
+
+    // UVがつぶれている場所では通常の法線を使用
+	if (abs(determinant) < 0.00000001f)
+	{
+		return N;
+	}
+
+    // ====================================
+    // T : U方向の接線
+    // B : V方向の接線
+    // N : 面の法線
+    // ====================================
+
+	float3 tangent =
+        (dpdx * duvdy.y - dpdy * duvdx.y)
+        / determinant;
+
+	float3 bitangent =
+        (dpdy * duvdx.x - dpdx * duvdy.x)
+        / determinant;
+
+    // TをNと直交するように修正
+	tangent -= N * dot(N, tangent);
+
+	float tangentLengthSq =
+        dot(tangent, tangent);
+
+	if (tangentLengthSq < 0.00000001f)
+	{
+		return N;
+	}
+
+	tangent *= rsqrt(tangentLengthSq);
+
+    // Bを直交するように作り直す
+	float3 B = normalize(cross(N, tangent));
+
+    // UVの左右反転などに対応
+	if (dot(B, bitangent) < 0.0f)
+	{
+		B = -B;
+	}
+
+    // ====================================
+    // ノーマルマップを読み込む
+    // ====================================
+
+	float3 mapNormal =
+        normalMap.Sample(samp, pin.uv).rgb;
+
+    // 0～1を-1～1へ変換
+	mapNormal = mapNormal * 2.0f - 1.0f;
+
+    // DirectX/OpenGLの緑成分の違いを調整
+	mapNormal.y *= normalFlipY;
+
+    // 凹凸の強さ
+	mapNormal.xy *= normalStrength;
+
+	mapNormal = normalize(mapNormal);
+
+    // TBNの3方向を使用してワールド空間に変換
+	return normalize(
+        tangent * mapNormal.x +
+        B * mapNormal.y +
+        N * mapNormal.z
+    );
+}
 
 // 4段階のトゥーンシェーダー
-float4 main(PS_IN pin) : SV_TARGET
+float4 main(PS_IN_WORLD pin) : SV_TARGET
 {
     //========================================
     // テクスチャの色を取得
@@ -29,7 +135,7 @@ float4 main(PS_IN pin) : SV_TARGET
     // 光の当たり具合
     //========================================
     
-    float3 N = normalize(pin.normal);
+    float3 N = CalculateNormal(pin);
     float3 L = normalize(-lightDir.xyz);
     
     float lightAmount = saturate(dot(N, L));
