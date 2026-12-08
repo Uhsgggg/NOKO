@@ -75,6 +75,14 @@ private: // Systems
 	BoardPointer m_boardPointer;
 	bool m_gameReady = false;
 	float m_arrowY = 0.65f;
+	// トゥーン描画で点光源を使用するか（OFFなら従来の平行光源）
+	bool m_useToonPointLight = true;
+
+	// カメラ追従をOFFにしたときのライトのワールド座標
+	DirectX::XMFLOAT3 m_lightPosition = { -25.0f, 50.0f, 0.0f };
+
+	// カメラの前方向へ光源を移動する距離（カメラ回転時の変化も確認できる）
+	float m_cameraLightForwardOffset = 1.5f;
 
 #ifdef _DEBUG
 private: // Debug
@@ -121,6 +129,8 @@ private: // Debug
 
 	// 戦闘デバッグモニターを表示するかしないか
 	bool m_showDebugMonitor = true;
+	// エディターカメラの位置にライトを合わせるか
+	bool m_lightFollowsEditorCamera = false;
 
 #endif
 };

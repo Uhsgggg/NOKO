@@ -2,6 +2,7 @@
 
 #include "Engine/Graphics/DirectX/DirectX.h"
 #include "Engine/Graphics/DirectX/ShaderList.h"
+#include "Engine/Graphics/NormalMapLoader.h"
 
 #include <assimp/Importer.hpp>
 #include <assimp/scene.h>
@@ -215,6 +216,17 @@ bool SkinnedFbxModel::Load(const string& fbxPath)
         const aiMaterial* source = scene->mMaterials[i];
 
         MaterialEntry& target = m_materials[i];
+
+        //========================================
+        // ボーン付きモデルのノーマルマップ
+        //========================================
+
+        target.normalTexture =
+            NormalMapLoader::Load(
+                scene,
+                source,
+                fbxPath
+            );
         
         target.material.diffuse = XMFLOAT4(1, 1, 1, 1);
         target.material.ambient = XMFLOAT4(.3f, .3f, .3f, 1);
@@ -915,13 +927,46 @@ void SkinnedFbxModel::DrawInternal(
 
             ShaderList::SetMaterial(material);
 
+            //========================================
+            // ボーン付きモデルのノーマルマップ設定
+            //========================================
+
+            Texture* normalTexture = nullptr;
+
+            if (mesh.materialIndex < m_materials.size())
+            {
+                normalTexture =
+                    m_materials[mesh.materialIndex]
+                    .normalTexture.get();
+            }
+
+            // ノーマルマップの有無に合わせて専用PSを選択する
+            const bool hasNormal =
+                normalTexture && normalTexture->GetResource();
+            ps = ShaderList::GetPS(
+                hasNormal ? ShaderList::PS_TOON_NORMAL : ShaderList::PS_TOON
+            );
+            if (!ps) return;
+
+            // t2とb2を更新してから、使用するPSをバインドする
+            ShaderList::SetToonNormalMap(
+                normalTexture,
+                1.0f,
+                true
+            );
             ps->Bind();
-            
+
             ID3D11ShaderResourceView* ramp = rampTexture.GetResource();
             GetContext()->PSSetShaderResources(1, 1, &ramp);
         }
 
         mesh.buffer->Draw();
+    }
+
+    // 通常描画で使用したノーマルマップを解除
+    if (tint)
+    {
+        ShaderList::SetToonNormalMap(nullptr);
     }
 }
 

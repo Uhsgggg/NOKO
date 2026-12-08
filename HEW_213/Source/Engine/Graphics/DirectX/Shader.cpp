@@ -1,8 +1,11 @@
 #include "Shader.h"
 #include <d3dcompiler.h>
 #include <stdio.h>
+#include <algorithm>
 
 #pragma comment(lib, "d3dcompiler.lib")
+
+using namespace std;
 
 //----------
 // 基本クラス
@@ -75,8 +78,23 @@ HRESULT Shader::Compile(const char *pCode)
 
 void Shader::WriteBuffer(UINT slot, void* pData)
 {
-	if(slot < m_pBuffers.size())
-		GetContext()->UpdateSubresource(m_pBuffers[slot], 0, nullptr, pData, 0, 0);
+	// 配列範囲外なら終了
+	if (slot >= m_pBuffers.size()) return;
+
+	// 使用されていないスロットなら終了
+	if (m_pBuffers[slot] == nullptr) return;
+
+	if (pData == nullptr) return;
+
+	// 指定されたb番号のGPUバッファを更新
+	GetContext()->UpdateSubresource(
+		m_pBuffers[slot],
+		0,
+		nullptr,
+		pData,
+		0,
+		0
+	);
 }
 void Shader::SetTexture(UINT slot, Texture* tex)
 {
@@ -121,38 +139,144 @@ void Shader::SetTexture(UINT slot, Texture* tex)
 
 HRESULT Shader::Make(void* pData, UINT size)
 {
-	HRESULT hr;
 	ID3D11Device* pDevice = GetDevice();
 
-	// 解析用のリフレクション作成
-	ID3D11ShaderReflection* pReflection;
-	hr = D3DReflect(pData, size, IID_PPV_ARGS(&pReflection));
-	if (FAILED(hr)) { return hr; }
+	// シェーダーの構造を解析する
+	ID3D11ShaderReflection* pReflection = nullptr;
 
-	// 定数バッファ作成
-	D3D11_SHADER_DESC shaderDesc;
-	pReflection->GetDesc(&shaderDesc);
-	m_pBuffers.resize(shaderDesc.ConstantBuffers, nullptr);
-	for (UINT i = 0; i < shaderDesc.ConstantBuffers; ++i)
+	HRESULT hr = D3DReflect(
+		pData,
+		size,
+		IID_PPV_ARGS(&pReflection)
+	);
+
+	if (FAILED(hr)) return hr;
+
+
+	D3D11_SHADER_DESC shaderDesc = {};
+
+	hr = pReflection->GetDesc(&shaderDesc);
+
+	if (FAILED(hr))
 	{
-		// シェーダーの定数バッファの情報を取得
-		D3D11_SHADER_BUFFER_DESC shaderBufDesc;
-		ID3D11ShaderReflectionConstantBuffer* cbuf = pReflection->GetConstantBufferByIndex(i);
-		cbuf->GetDesc(&shaderBufDesc);
-
-		// 作成するバッファの情報
-		D3D11_BUFFER_DESC bufDesc = {};
-		bufDesc.ByteWidth = shaderBufDesc.Size;
-		bufDesc.Usage = D3D11_USAGE_DEFAULT;
-		bufDesc.BindFlags = D3D11_BIND_CONSTANT_BUFFER;
-
-		// バッファの作成
-		hr = pDevice->CreateBuffer(&bufDesc, nullptr, &m_pBuffers[i]);
-		if (FAILED(hr)) { return hr; }
+		SAFE_RELEASE(pReflection);
+		return hr;
 	}
-	// テクスチャ領域作成
-	m_pTextures.resize(shaderDesc.TextureNormalInstructions, nullptr);
 
+	//========================================
+	// 必要なスロット数を調べる
+	//========================================
+
+	UINT constantBufferSlots = 0;
+	UINT textureSlots = 0;
+
+	for (UINT i = 0; i < shaderDesc.BoundResources; ++i)
+	{
+		D3D11_SHADER_INPUT_BIND_DESC bindDesc = {};
+
+		if (FAILED(pReflection->GetResourceBindingDesc(
+			i, &bindDesc)))
+		{
+			continue;
+		}
+
+		const UINT slotEnd =
+			bindDesc.BindPoint + bindDesc.BindCount;
+
+		if (bindDesc.Type == D3D_SIT_CBUFFER)
+		{
+			constantBufferSlots =
+				(max)(constantBufferSlots, slotEnd);
+		}
+		else if (
+			bindDesc.Type == D3D_SIT_TEXTURE ||
+			bindDesc.Type == D3D_SIT_STRUCTURED)
+		{
+			textureSlots =
+				(max)(textureSlots, slotEnd);
+		}
+	}
+
+	// b0～b3が必要なら4要素を確保する
+	m_pBuffers.resize(constantBufferSlots, nullptr);
+
+	// t0～t2が必要なら3要素を確保する
+	m_pTextures.resize(textureSlots, nullptr);
+
+	//========================================
+	// 実際のb番号に対応するバッファを作る
+	//========================================
+
+	for (UINT i = 0; i < shaderDesc.BoundResources; ++i)
+	{
+		D3D11_SHADER_INPUT_BIND_DESC bindDesc = {};
+
+		if (FAILED(pReflection->GetResourceBindingDesc(
+			i, &bindDesc)))
+		{
+			continue;
+		}
+
+		if (bindDesc.Type != D3D_SIT_CBUFFER) continue;
+
+
+		// NOKOでは1つのcbufferにつき
+		// 1つのスロットを使用する
+		if (bindDesc.BindCount != 1)
+		{
+			SAFE_RELEASE(pReflection);
+			return E_NOTIMPL;
+		}
+
+		ID3D11ShaderReflectionConstantBuffer* cbuf =
+			pReflection->GetConstantBufferByName(
+				bindDesc.Name
+			);
+
+		if (!cbuf)
+		{
+			SAFE_RELEASE(pReflection);
+			return E_FAIL;
+		}
+
+		D3D11_SHADER_BUFFER_DESC bufferDesc = {};
+
+		hr = cbuf->GetDesc(&bufferDesc);
+
+		if (FAILED(hr))
+		{
+			SAFE_RELEASE(pReflection);
+			return hr;
+		}
+
+		D3D11_BUFFER_DESC desc = {};
+		desc.ByteWidth = bufferDesc.Size;
+		desc.Usage = D3D11_USAGE_DEFAULT;
+		desc.BindFlags = D3D11_BIND_CONSTANT_BUFFER;
+
+		// ループ番号iではなくBindPointを使用
+		const UINT slot = bindDesc.BindPoint;
+
+		hr = pDevice->CreateBuffer(
+			&desc,
+			nullptr,
+			&m_pBuffers[slot]
+		);
+
+		if (FAILED(hr))
+		{
+			SAFE_RELEASE(pReflection);
+			return hr;
+		}
+	}
+
+	//========================================
+	// 解析終了
+	//========================================
+
+	SAFE_RELEASE(pReflection);
+
+	// 頂点シェーダー / ピクセルシェーダーを作成
 	return MakeShader(pData, size);
 }
 

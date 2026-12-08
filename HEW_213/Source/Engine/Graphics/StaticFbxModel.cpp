@@ -3,6 +3,7 @@
 #include "Engine/Graphics/DirectX/DirectX.h"
 #include "Engine/Graphics/DirectX/ShaderList.h"
 #include "Engine/Graphics/DirectX/Texture.h"
+#include "Engine/Graphics/NormalMapLoader.h"
 
 #include <assimp/Importer.hpp>
 #include <assimp/scene.h>
@@ -43,6 +44,7 @@ bool StaticFbxModel::Load(const char* pFilePath)
 {
 	m_meshes.clear();
 	m_materialTextures.clear();
+	m_materialNormalMaps.clear();
 	m_materialDiffuseColors.clear();
 	m_materialAmbientColors.clear();
 	m_materialSpecularColors.clear();
@@ -96,11 +98,23 @@ bool StaticFbxModel::Load(const char* pFilePath)
 	// マテリアルから画像を取得する
 	//========================================
 	m_materialTextures.resize(pScene->mNumMaterials);
+	m_materialNormalMaps.resize(pScene->mNumMaterials);
 
 	for (unsigned int i = 0; i < pScene->mNumMaterials; ++i)
 	{
 		const aiMaterial* pMaterial =
 			pScene->mMaterials[i];
+
+		//========================================
+		// ノーマルマップを読み込む
+		//========================================
+
+		m_materialNormalMaps[i] =
+			NormalMapLoader::Load(
+				pScene,
+				pMaterial,
+				pFilePath
+			);
 
 		aiString texturePath;
 
@@ -167,9 +181,59 @@ bool StaticFbxModel::Load(const char* pFilePath)
 
 				hr = pTexture->Create(path.c_str());
 			}
+
+			if (FAILED(hr))
+			{
+				// FBXに保存されたフルパスから
+				// ファイル名だけを取得する
+				const size_t slash =
+					fileName.find_last_of("/\\");
+
+				const std::string shortName =
+					(slash == std::string::npos)
+					? fileName
+					: fileName.substr(slash + 1);
+
+				// FBXと同じフォルダーを探す
+				std::string candidate =
+					folder + shortName;
+
+				hr = pTexture->Create(candidate.c_str());
+
+				// 共通モデルフォルダーも探す
+				if (FAILED(hr))
+				{
+					candidate =
+						"Assets/Model/" + shortName;
+
+					hr = pTexture->Create(candidate.c_str());
+				}
+			}
 		}
 
-		m_materialTextures[i] = move(pTexture);
+		// 読み込みが成功し、
+		// GPUのShaderResourceViewが存在するときだけ保存
+		if (SUCCEEDED(hr) && pTexture->GetResource())
+		{
+			m_materialTextures[i] = move(pTexture);
+		}
+		else
+		{
+			// 読み込みに失敗した画像は使用しない
+			m_materialTextures[i].reset();
+
+			std::string message =
+				"Color texture load failed:\n";
+
+			message += texturePath.C_Str();
+
+			MessageBoxA(
+				nullptr,
+				message.c_str(),
+				"FBX Texture Error",
+				MB_OK | MB_ICONWARNING
+			);
+		}
 	}
 
 	//========================================
@@ -401,10 +465,9 @@ void StaticFbxModel::Draw(
 	// 通常のモデル描画
 	//========================================
 	VertexShader* pVS = ShaderList::GetVS(ShaderList::VS_WORLD);
-	PixelShader* pPS = ShaderList::GetPS(ShaderList::PS_TOON);
+	if (!pVS) return;
 
 	pVS->Bind();
-	pPS->Bind();
 
 	//========================================
 	// ランプテクスチャの読み込み
@@ -498,6 +561,35 @@ void StaticFbxModel::Draw(
 		ShaderList::SetMaterial(material);
 
 		//========================================
+		// ノーマルマップを設定する
+		//========================================
+
+		// 使用するノーマルマップ
+		Texture* normalTexture = nullptr;
+
+		if (materialIndex < m_materialNormalMaps.size())
+		{
+			normalTexture =
+				m_materialNormalMaps[materialIndex].get();
+		}
+
+		// ノーマルマップがあるメッシュだけ専用PSを使う
+		const bool hasNormal =
+			normalTexture && normalTexture->GetResource();
+		PixelShader* pPS = ShaderList::GetPS(
+			hasNormal ? ShaderList::PS_TOON_NORMAL : ShaderList::PS_TOON
+		);
+		if (!pPS) continue;
+
+		// t2へ画像、b2へ有効状態と強さを送信する
+		ShaderList::SetToonNormalMap(
+			normalTexture,
+			1.0f,
+			false
+		);
+		pPS->Bind();
+
+		//========================================
 		// ランプテクスチャをt1に登録
 		//========================================
 
@@ -512,6 +604,9 @@ void StaticFbxModel::Draw(
 	// 他の描画処理にt1が残らないよう解除
 	ID3D11ShaderResourceView* nullResource = nullptr;
 	GetContext()->PSSetShaderResources(1, 1, &nullResource);
+
+	// ノーマルマップも解除して、次の描画に残さない
+	ShaderList::SetToonNormalMap(nullptr);
 }
 
 void StaticFbxModel::DrawSilhouetteMask(

@@ -340,12 +340,55 @@ void SceneGame::Draw()
 	Camera* pRenderCamera = m_pPlayCamera.get();
 
 #ifdef _DEBUG
-	// Edit Modeの場合だけDebugカメラを使用
 	if (m_isEditMode)
 	{
 		pRenderCamera = m_pCamera.get();
 	}
 #endif
+
+	//========================================
+	// トゥーン用の点光源を描画カメラへ追従させる
+	//========================================
+	// 平行光源は従来どおりSetLight()で設定されているため、
+	// 点光源をOFFにすると旧トゥーン描画へ戻る
+	XMFLOAT3 toonLightPosition = m_lightPosition;
+	bool followCamera = true;
+
+#ifdef _DEBUG
+	// Edit Modeでは編集カメラ、Play Modeではプレイカメラを使用する
+	followCamera = m_lightFollowsEditorCamera;
+#endif
+
+	if (followCamera)
+	{
+		const XMFLOAT3 cameraPosition = pRenderCamera->GetPos();
+		const XMFLOAT3 cameraLook = pRenderCamera->GetLook();
+
+		// カメラが見ている前方向を求める
+		XMVECTOR forward = XMVectorSubtract(
+			XMLoadFloat3(&cameraLook),
+			XMLoadFloat3(&cameraPosition)
+		);
+
+		if (XMVectorGetX(XMVector3LengthSq(forward)) > 0.000001f)
+		{
+			forward = XMVector3Normalize(forward);
+		}
+		else
+		{
+			forward = XMVectorSet(0.0f, 0.0f, 1.0f, 0.0f);
+		}
+
+		// カメラ前方へ少しずらし、回転時にも光源位置が変化するようにする
+		const XMVECTOR position = XMVectorAdd(
+			XMLoadFloat3(&cameraPosition),
+			XMVectorScale(forward, m_cameraLightForwardOffset)
+		);
+		XMStoreFloat3(&toonLightPosition, position);
+	}
+
+	// 通常トゥーンとノーマルマップ用の両方に同じ光源を送る
+	ShaderList::SetToonPointLight(toonLightPosition, m_useToonPointLight);
 
 	//========================================
 	// カメラ行列の設定
@@ -571,6 +614,38 @@ void SceneGame::DrawColliderDebugPanel()
 		SameLine();
 		TextColored(ImVec4(1.0f, 0.85f, 0.15f, 1.0f), "Wall");
 		TextUnformatted("White = Hit (9 frames)");
+	}
+	End();
+
+	//========================================
+	// ライト調整用のデバッグウィンドウ
+	//========================================
+	if (Begin("Light Settings"))
+	{
+		// OFFにすると従来の平行光源の描画へ戻る
+		Checkbox("Use Toon Point Light", &m_useToonPointLight);
+
+		if (m_useToonPointLight)
+		{
+			// 現在描画に使用しているカメラへ光源を追従させる
+			Checkbox("Follow Active Camera", &m_lightFollowsEditorCamera);
+
+			if (m_lightFollowsEditorCamera)
+			{
+				// 前方オフセットを増減すると、カメラ回転でも光源の位置が変わる
+				DragFloat("Forward Offset", &m_cameraLightForwardOffset, 0.05f, 0.0f, 20.0f);
+				TextUnformatted("Edit: editor camera / Play: play camera");
+			}
+			else
+			{
+				// カメラ追従をOFFにした場合は手動でワールド座標を指定する
+				DragFloat3("Light Position", &m_lightPosition.x, 0.05f);
+			}
+		}
+		else
+		{
+			TextUnformatted("Directional light (previous Toon lighting)");
+		}
 	}
 	End();
 }

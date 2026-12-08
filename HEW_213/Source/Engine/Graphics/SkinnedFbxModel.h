@@ -119,8 +119,14 @@ private:
 
     struct MaterialEntry
     {
+        // 既存のマテリアル
         Model::Material material = {};
+
+        // カラーテクスチャ
         std::unique_ptr<Texture> texture;
+
+        // ノーマルマップ
+        std::unique_ptr<Texture> normalTexture;
     };
 
     struct VecKey
