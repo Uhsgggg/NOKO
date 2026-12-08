@@ -107,6 +107,7 @@ void SceneGame::ResetGamePlay()
 	m_result = 0;
 	m_completedShots = 0;
 	m_spawnSerial = 0;
+	m_gimmickSpawnSerial = 0;
 	m_hasBoss = false;
 	m_hadEnemies = false;
 #ifdef _DEBUG
@@ -362,7 +363,10 @@ void SceneGame::FinishTurn()
 	// 〇手ごとに敵追加（プロトでは 3 手）
 	else if (m_completedShots % kWaveInterval == 0)
 	{
-		SpawnEnemy();
+		if (SpawnEnemy())
+		{
+			SpawnGimmick();
+		}
 	}
 }
 
