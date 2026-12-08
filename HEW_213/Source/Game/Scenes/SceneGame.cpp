@@ -198,7 +198,9 @@ void SceneGame::InitEffekseer()
 
 	m_efkManager->SetCoordinateSystem(Effekseer::CoordinateSystem::LH);
 
-	m_hitEffect = Effekseer::Effect::Create(m_efkManager, u"Assets/Effect/hit_eff.efkproj", 1.0f);
+	m_hitEffect = Effekseer::Effect::Create(m_efkManager, u"Assets/Effect/HitEfc.efkefc", 0.3f);
+	m_chargeEffect = Effekseer::Effect::Create(m_efkManager, u"Assets/Effect/PlayerCharge.efkefc", 0.45f);
+	m_shotEffect = Effekseer::Effect::Create(m_efkManager, u"Assets/Effect/PlayerShot.efkefc", 0.45f);
 }
 
 //========================================

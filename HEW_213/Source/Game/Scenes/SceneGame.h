@@ -48,6 +48,7 @@ private:
 	void DrawGameplayHUD();
 	bool LoadGameplayStage();
 	void InitEffekseer();
+	void UpdateChargeEffekt();
 
 private: // main
 	// GameObject‚ğ‚Ü‚Æ‚ß‚ÄŠÇ—‚·‚é
@@ -82,6 +83,9 @@ private: // Systems
 	Effekseer::ManagerRef m_efkManager;
 	EffekseerRenderer::RendererRef m_efkRenderer;
 	Effekseer::EffectRef m_hitEffect;
+	Effekseer::EffectRef m_chargeEffect;
+	Effekseer::EffectRef m_shotEffect;
+	Effekseer::Handle m_chargeHandle = -1;
 
 #ifdef _DEBUG
 private: // Debug
