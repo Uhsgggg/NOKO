@@ -13,6 +13,7 @@
 #include "Engine/Input/Input.h"
 #include "ThirdParty/nlohmann/json.hpp"
 
+#include "Engine/Graphics/DirectX/DirectX.h"
 #include "Engine/Graphics/DirectX/ShaderList.h"
 #include "Engine/Graphics/Geometory.h"
 
@@ -26,8 +27,6 @@
 #include "Game/Objects/PrimitiveObject.h"
 #include "Game/Objects/FbxObject.h"
 
-#include "Engine/Graphics/DirectX/DirectX.h"
-
 #include "Game/Components/BallMotionComponent.h"
 #include "Game/Components/ColliderComponent.h"
 #include "Game/Components/HealthComponent.h"
@@ -35,6 +34,8 @@
 #include "Game/Components/PlayerInputComponent.h"
 #include "Game/Components/PlayerLaunchComponent.h"
 #include "Game/Components/ReflectionCounterComponent.h"
+
+#include "Game/Rendering/SilhouetteOutlineRenderer.h"
 
 #include "Game/Systems/DamageFormula.h"
 
@@ -44,6 +45,7 @@
 #include <algorithm>
 #include <cmath>
 #include <string>
+#include <vector>
 
 #ifdef _DEBUG
 #include "Engine/Debug/DebugEditor.h"
@@ -143,7 +145,7 @@ SceneGame::SceneGame()
 	// ファイルが存在する場合だけ読み込む
 	if (attributes != INVALID_FILE_ATTRIBUTES)
 	{
-		std::string error;
+		string error;
 
 		if (!SceneSerializer::Load(
 			kStageFilePath,
@@ -159,6 +161,52 @@ SceneGame::SceneGame()
 				MB_OK | MB_ICONERROR
 			);
 		}
+	}
+
+	//========================================
+	// ボスの待機アニメーション再生テスト
+	//========================================
+
+	for (auto& object : m_objects)
+	{
+		if (!object || object->GetName() != "Boss_01")
+		{
+			continue;
+		}
+
+		// 既存のボスオブジェクトを取得
+		FbxObject* boss =
+			dynamic_cast<FbxObject*>(object.get());
+
+		if (!boss) break;
+
+		// ボーンとアニメーションが入ったFBXへ変更
+		if (!boss->SetModelPath(
+			"Assets/Model/Boss_Idle.fbx"))
+		{
+			MessageBoxA(
+				nullptr,
+				"ボスのFBX読み込みに失敗しました。",
+				"Animation Error",
+				MB_OK | MB_ICONERROR
+			);
+			break;
+		}
+
+		// 待機モーションを登録
+		if (!boss->AddAnimationClip(
+			"Idle",
+			"Assets/Model/Boss_Idle.fbx"))
+		{
+			MessageBox(NULL, "待機アニメーションの登録に失敗しました。",
+				"Animation Error", MB_OK | MB_ICONERROR);
+			break;
+		}
+
+		// 待機モーションのループ再生を開始
+		boss->SetDefaultAnimation("Idle");
+
+		break;
 	}
 }
 
@@ -232,6 +280,19 @@ void SceneGame::Update()
 #endif
 		}
 		UpdateGameplay(deltaTime);
+
+		// 通常のGameObject::Update()はComponentだけを更新する
+		// ボーンアニメーションの再生時間は、Play中にここで1回だけ進める
+		for (auto& object : m_objects)
+		{
+			if (!object || !object->IsActive()) continue;
+
+			FbxObject* fbx = dynamic_cast<FbxObject*>(object.get());
+			if (fbx)
+			{
+				fbx->UpdateAnimation(deltaTime);
+			}
+		}
 	}
 
 	//========================================
@@ -266,8 +327,10 @@ void SceneGame::Draw()
 	// ライティング設定
 	//========================================
 	ShaderList::SetLight(
-		XMFLOAT4(1.2f, 1.2f, 1.2f, 1.0f),
-		XMFLOAT3(0.0f, -1.0f, 0.0f)
+		// 白いライト
+		XMFLOAT4(1.0f, 1.0f, 1.0f, 1.0f),
+		// ライトの方向
+		XMFLOAT3(0.5f, -1.0f, 0.0f)
 	);
 
 	//========================================
@@ -308,6 +371,39 @@ void SceneGame::Draw()
 			pObject->Draw();
 		}
 	}
+
+	//========================================
+	// シルエットアウトライン一括描画
+	//========================================
+	// 輪郭を描くFBXの一覧
+	vector<const FbxObject*> outlineObjects;
+
+	// メモリの再確保を減らす
+	outlineObjects.reserve(m_objects.size());
+
+	// すべてのゲームオブジェクトを確認
+	for (const auto& pObject : m_objects)
+	{
+		// 無効なオブジェクトを除外
+		if (!pObject || !pObject->IsActive()) continue;
+
+		// FBXオブジェクトなら取得
+		const FbxObject* pFbx =
+			dynamic_cast<const FbxObject*>(
+				pObject.get()
+				);
+
+		if (!pFbx) continue;
+
+		// 輪郭線が無効なモデルを除外
+		if (!pFbx->IsOutlineEnabled()) continue;
+
+		// 一括描画する対象として登録
+		outlineObjects.push_back(pFbx);
+	}
+
+	// すべてのモデルの輪郭をまとめて描画
+	SilhouetteOutlineRenderer::DrawBatch(outlineObjects);
 
 	//========================================
 	// Edit Modeでのみグリッドを描画
@@ -359,26 +455,26 @@ void SceneGame::DrawEditor()
 	if (DebugEditor::TryGetSceneClick(
 		mouseX,
 		mouseY,
+		viewportWidth,
+		viewportHeight))
+	{
+		// Raycastでオブジェクトを探す
+		int selectedIndex = SceneRayPicker::Pick(
+			m_objects,
+			*m_pCamera,
+			mouseX,
+			mouseY,
 			viewportWidth,
-			viewportHeight))
-			{
-				// Raycastでオブジェクトを探す
-				int selectedIndex = SceneRayPicker::Pick(
-					m_objects,
-					*m_pCamera,
-					mouseX,
-					mouseY,
-					viewportWidth,
-					viewportHeight
-				);
+			viewportHeight
+		);
 
-				// オブジェクトに当たった場合だけ選択
-				if (selectedIndex >= 0)
-				{
-					DebugEditor::SetSelectedObjectIndex(
-						selectedIndex
-					);
-				}
+		// オブジェクトに当たった場合だけ選択
+		if (selectedIndex >= 0)
+		{
+			DebugEditor::SetSelectedObjectIndex(
+				selectedIndex
+			);
+		}
 	}
 
 	//========================================
@@ -504,6 +600,7 @@ void SceneGame::DrawColliderDebug()
 	for (auto& pObject : m_objects)
 	{
 		if (!pObject || !pObject->IsActive()) continue;
+
 		auto* pCollider = pObject->GetComponent<ColliderComponent>();
 		if (pCollider)
 		{
@@ -515,9 +612,13 @@ void SceneGame::DrawColliderDebug()
 	GetContext()->OMSetDepthStencilState(pDepth, stencil);
 	GetContext()->OMSetBlendState(pBlend, blendFactor, sampleMask);
 	if (pDepth)
+	{
 		pDepth->Release();
+	}
 	if (pBlend)
+	{
 		pBlend->Release();
+	}
 }
 #endif
 

@@ -3,6 +3,10 @@
 #include "Engine/Graphics/ModelManager.h"
 
 #include <utility>
+#include <algorithm>
+#include <cmath>
+#include <limits>
+#include <unordered_map>
 
 using namespace DirectX;
 using namespace std;
@@ -10,6 +14,28 @@ using namespace std;
 // staticメンバの実体
 XMFLOAT4X4 FbxObject::s_view = {};
 XMFLOAT4X4 FbxObject::s_projection = {};
+
+// スキニングモデルのキャッシュ。再生時間はこのキャッシュへ入れない
+namespace
+{
+    shared_ptr<SkinnedFbxModel> LoadSkinnedShared(const string& file)
+    {
+        static unordered_map<string, weak_ptr<SkinnedFbxModel>> cache;
+        const auto it = cache.find(file);
+        if (it != cache.end())
+        {
+            auto existing = it->second.lock();
+            if (existing) return existing;
+        }
+
+        auto model = make_shared<SkinnedFbxModel>();
+        if (!model->Load(file)) return nullptr;
+
+        cache[file] = model;
+
+        return model;
+    }
+}
 
 //========================================
 // コンストラクタ
@@ -39,16 +65,77 @@ bool FbxObject::SetModelPath(const string& filePath)
 	shared_ptr<StaticFbxModel> pLoaded =
 		ModelManager::GetInstance().Load(filePath);
 
+    // 読み込み失敗時は以前のモデルを維持
 	if (!pLoaded)
-	{// 読み込み失敗時は以前のモデルを維持
+	{
 		return false;
 	}
 
 	// 読み込み成功後に切り替える
 	m_model = move(pLoaded);
 	m_modelPath = filePath;
+    m_skinnedModel.reset();
+    m_animator.SetModel(nullptr);
+    m_animationFiles.clear();
+    m_defaultAnimation.clear();
 
 	return true;
+}
+
+//========================================
+// ボーンアニメーションの設定
+//========================================
+bool FbxObject::AddAnimationClip(
+    const string& name,
+    const string& animationFbxPath)
+{
+    if (name.empty() ||
+        animationFbxPath.empty() ||
+        m_modelPath.empty())
+    {
+        return false;
+    }
+    // クリップが読み込めることを確認してから、
+    // アニメーション描画に切り替える
+    auto candidate = m_skinnedModel 
+                     ? m_skinnedModel 
+                     : LoadSkinnedShared(m_modelPath);
+    if (!candidate) return false;
+    if (!candidate->AddClip(name, animationFbxPath)) return false;
+    if (!m_skinnedModel)
+    {
+        m_skinnedModel = candidate;
+        m_animator.SetModel(candidate);
+    }
+
+    m_animationFiles[name] = animationFbxPath;
+    if (m_defaultAnimation.empty())
+    {
+        SetDefaultAnimation(name);
+    }
+    return true;
+}
+
+void FbxObject::SetDefaultAnimation(const string& name)
+{
+    if (!m_skinnedModel || !m_skinnedModel->HasClip(name)) return;
+    m_defaultAnimation = name;
+    m_animator.SetDefaultClip(name);
+    m_animator.Play(name, true, 1.0f, true);
+}
+
+bool FbxObject::PlayAnimation(
+    const string& name,
+    bool loop,
+    float speed,
+    bool restart)
+{
+    return m_animator.Play(name, loop, speed, restart);
+}
+
+void FbxObject::UpdateAnimation(float deltaTime)
+{
+    m_animator.Update(deltaTime);
 }
 
 //========================================
@@ -58,7 +145,6 @@ const string& FbxObject::GetModelPath() const
 {
 	return m_modelPath;
 }
-
 
 //========================================
 // カメラ行列設定
@@ -79,8 +165,7 @@ void FbxObject::Draw()
 	if (!m_model) return;
 
 	// TransformからWorld行列を作成
-	XMMATRIX world =
-		GetTransform().GetWorldMatrix();
+	XMMATRIX world = GetTransform().GetWorldMatrix();
 
 	// シェーダーへ渡すために転置
 	world = XMMatrixTranspose(world);
@@ -88,13 +173,218 @@ void FbxObject::Draw()
 	XMFLOAT4X4 worldMatrix;
 	XMStoreFloat4x4(&worldMatrix, world);
 
+    // ボーンモデルならアニメーション対応の描画経路を使う
+    if (m_skinnedModel)
+    {
+        m_skinnedModel->Draw(
+            m_animator.GetPose(),
+            worldMatrix,
+            s_view,
+            s_projection,
+            GetColor()
+        );
+        return;
+    }
+
 	// StaticFbxModelで描画
 	m_model->Draw(
 		worldMatrix,
 		s_view,
 		s_projection,
-		GetColor()
+		GetColor(),
+		m_outlineEnabled,
+		m_outlineColor
 	);
+}
+
+void FbxObject::DrawSilhouetteMask() const
+{
+	if (!m_model) return;
+
+	XMMATRIX world = GetTransform().GetWorldMatrix();
+
+	world = XMMatrixTranspose(world);
+	
+	XMFLOAT4X4 worldMatrix;
+	XMStoreFloat4x4(&worldMatrix, world);
+
+    if (m_skinnedModel)
+    {
+        m_skinnedModel->DrawMask(
+            m_animator.GetPose(),
+            worldMatrix,
+            s_view,
+            s_projection);
+        return;
+    }
+
+	m_model->DrawSilhouetteMask(
+		worldMatrix,
+		s_view,
+		s_projection
+	);
+}
+
+//========================================
+// 画面上で輪郭処理が必要な領域を計算する
+//========================================
+bool FbxObject::GetOutlineScreenRect(
+    D3D11_RECT& result,
+    UINT screenWidth,
+    UINT screenHeight,
+    int marginPixels) const
+{
+    // 画面サイズが不正なら処理しない
+    if (screenWidth == 0 || screenHeight == 0)
+    {
+        return false;
+    }
+
+    // 静的モデルの場合のみ、
+    // StaticFbxModelにAABBがあるか確認する
+    if (!m_skinnedModel &&
+        (!m_model || !m_model->HasLocalBounds()))
+    {
+        return false;
+    }
+
+    // カメラの手前にある頂点などを処理できない場合は、
+    // 輪郭が欠けないよう安全に画面全体を使用する。
+    const auto setFullScreen = [&]()
+        {
+            result.left = 0;
+            result.top = 0;
+            result.right = static_cast<LONG>(screenWidth);
+            result.bottom = static_cast<LONG>(screenHeight);
+        };
+
+    // NOKOのカメラ行列は転置して保存されているため戻す。
+    const XMMATRIX world = GetTransform().GetWorldMatrix();
+    const XMMATRIX view = XMMatrixTranspose(XMLoadFloat4x4(&s_view));
+    const XMMATRIX projection = XMMatrixTranspose(XMLoadFloat4x4(&s_projection));
+    const XMMATRIX worldViewProjection = world * view * projection;
+
+    //========================================
+    // 静的モデルとアニメーションモデルで
+    // AABBの取得方法を切り替える
+    //========================================
+
+    // AABB
+    XMFLOAT3 bmin = {};
+    XMFLOAT3 bmax = {};
+
+    if (m_skinnedModel)
+    {
+        //====================================
+        // ボーンアニメーション付きFBX
+        //====================================
+
+        // 現在のボーン姿勢を取得
+        const SkinnedPose& pose =
+            m_animator.GetPose();
+
+        // 現在の姿勢からモデル全体のAABBを計算
+        if (!m_skinnedModel->GetAnimatedLocalBounds(
+            pose,
+            bmin,
+            bmax))
+        {
+            // 計算不能な場合は安全側に倒す
+            // 輪郭が欠けるより全画面描画を選ぶ
+            setFullScreen();
+            return true;
+        }
+    }
+    else
+    {
+        //====================================
+        // 通常の静的FBX
+        //====================================
+
+        // 従来の静的モデルAABBを使用
+        bmin = m_model->GetLocalBoundsMin();
+        bmax = m_model->GetLocalBoundsMax();
+    }
+    float minX =  (numeric_limits<float>::max)();
+    float minY =  (numeric_limits<float>::max)();
+    float maxX = -(numeric_limits<float>::max)();
+    float maxY = -(numeric_limits<float>::max)();
+
+    // AABBの8隅をスクリーン座標へ射影する。
+    for (int i = 0; i < 8; ++i)
+    {
+        const float x = (i & 1) ? bmax.x : bmin.x;
+        const float y = (i & 2) ? bmax.y : bmin.y;
+        const float z = (i & 4) ? bmax.z : bmin.z;
+        const XMVECTOR pos = XMVectorSet(x, y, z, 1.0f);
+        const XMVECTOR clip = XMVector4Transform(pos, worldViewProjection);
+        const float w = XMVectorGetW(clip);
+
+        // 近クリップ面をまたぐ場合は射影AABBが不正確になるため全画面へ。
+        const float clipZ = XMVectorGetZ(clip);
+        if (w <= 0.0001f || clipZ < 0.0f || !isfinite(w))
+        {
+            setFullScreen();
+            return true;
+        }
+
+        const float screenX = (XMVectorGetX(clip) / w * 0.5f + 0.5f) * screenWidth;
+        const float screenY = (0.5f - XMVectorGetY(clip) / w * 0.5f) * screenHeight;
+        if (!isfinite(screenX) || !isfinite(screenY))
+        {
+            setFullScreen();
+            return true;
+        }
+
+        minX = (min)(minX, screenX);
+        minY = (min)(minY, screenY);
+        maxX = (max)(maxX, screenX);
+        maxY = (max)(maxY, screenY);
+    }
+
+    // 影が画面外に出ないよう、輪郭線の太さと余白を足す。
+    const float margin = static_cast<float>((max)(1, marginPixels) + 2);
+    const float left = (max)(0.0f, (min)(float(screenWidth), floor(minX - margin)));
+    const float top = (max)(0.0f, (min)(float(screenHeight), floor(minY - margin)));
+    const float right = (max)(0.0f, (min)(float(screenWidth), ceil(maxX + margin)));
+    const float bottom = (max)(0.0f, (min)(float(screenHeight), ceil(maxY + margin)));
+
+    result.left = static_cast<LONG>(left);
+    result.top = static_cast<LONG>(top);
+    result.right = static_cast<LONG>(right);
+    result.bottom = static_cast<LONG>(bottom);
+
+    //========================================
+    // アニメーションモデル用の暫定的な範囲拡張
+    //========================================
+    if (m_skinnedModel)
+    {
+        // 現在の矩形の大きさ
+        const LONG rectWidth =
+            result.right - result.left;
+
+        const LONG rectHeight =
+            result.bottom - result.top;
+
+        // 元の矩形幅・高さの分だけ、
+        // 4方向へ余裕を持たせる
+        const LONG paddingX = rectWidth;
+        const LONG paddingY = rectHeight;
+
+        result.left = (max)(0L,result.left - paddingX);
+        result.top = (max)(0L,result.top - paddingY);
+        result.right = (min)(
+            static_cast<LONG>(screenWidth),
+            result.right + paddingX
+            );
+        result.bottom = (min)(
+            static_cast<LONG>(screenHeight),
+            result.bottom + paddingY
+            );
+    }
+
+    // 完全に画面外なら合成描画自体を省略できる。
+    return result.left < result.right && result.top < result.bottom;
 }
 
 //========================================
@@ -107,6 +397,15 @@ unique_ptr<GameObject> FbxObject::Clone() const
 	// モデルを再読み込みせず共有
 	pCopy->m_modelPath = m_modelPath;
 	pCopy->m_model = m_model;
+    // 輪郭線の設定をコピー
+	pCopy->m_outlineEnabled = m_outlineEnabled;
+	pCopy->m_outlineColor = m_outlineColor;
+	pCopy->m_outlineWidth = m_outlineWidth;
+    // アニメーション情報をコピー
+    pCopy->m_skinnedModel = m_skinnedModel;
+    pCopy->m_animator = m_animator;
+    pCopy->m_animationFiles = m_animationFiles;
+    pCopy->m_defaultAnimation = m_defaultAnimation;
 
 	// 名前・Transform・色・Componentをコピー
 	CopyCommonStateTo(*pCopy);

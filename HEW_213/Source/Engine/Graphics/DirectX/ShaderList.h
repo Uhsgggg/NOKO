@@ -13,6 +13,7 @@ public:
 	{
 		VS_WORLD, // SetWVP
 		VS_ANIME, // SetWVP,SetBones
+		VS_OUTLINE,
 		VS_KIND_MAX
 	};
 	enum PSKind
@@ -21,6 +22,7 @@ public:
 		PS_SPECULAR, //SetMaterial, SetLight, SetCameraPos
 		PS_TOON, // SetMaterial, SetLight
 		PS_FOG, // SetMaterial, SetLight,SetFog
+		PS_OUTLINE,
 		PS_KIND_MAX
 	};
 
@@ -43,14 +45,18 @@ public:
 	static void SetLight(DirectX::XMFLOAT4 color, DirectX::XMFLOAT3 dir);
 	static void SetCameraPos(const DirectX::XMFLOAT3 pos);
 	static void SetFog(DirectX::XMFLOAT4 color, float start, float range);
+	static void SetOutlineColor(const DirectX::XMFLOAT4& color);
 	
 private:
 	static void MakeWorldVS();
 	static void MakeAnimeVS();
+	static void MakeOutlineVS();
+
 	static void MakeLambertPS();
 	static void MakeSpecularPS();
 	static void MakeToonPS();
 	static void MakeFogPS();
+	static void MakeOutlinePS();
 
 private:
 	static VertexShader* m_pVS[VS_KIND_MAX];

@@ -206,7 +206,43 @@ namespace
 				throw runtime_error("FBX model path is empty.");
 			}
 
+			// モデルパス
 			data["modelPath"] = pFbx->GetModelPath();
+
+			// アウトライン設定
+			const XMFLOAT4& outlineColor = pFbx->GetOutlineColor();
+
+			data["outline"] =
+			{
+				{
+					"enabled",
+					pFbx->IsOutlineEnabled()
+				},
+				{
+					"color",
+					{
+						outlineColor.x,
+						outlineColor.y,
+						outlineColor.z,
+						outlineColor.w
+					}
+				}
+			};
+
+			// 線幅
+			data["outline"]["width"] =
+				pFbx->GetOutlineWidth();
+
+			// アニメーション：待機などの名前とFBXパスを保存
+			if (!pFbx->GetAnimationClips().empty())
+			{
+				data["animation"]["default"] = pFbx->GetDefaultAnimation();
+				data["animation"]["clips"] = json::object();
+				for (const auto& entry : pFbx->GetAnimationClips())
+				{
+					data["animation"]["clips"][entry.first] = entry.second;
+				}
+			}
 		}
 
 		//========================================
@@ -250,9 +286,87 @@ namespace
 	
 		if (auto* pFbx = dynamic_cast<FbxObject*>(pObject.get()))
 		{
+			//========================================
+			// FBXの読み込み
+			//========================================
 			const string path = data.at("modelPath").get<string>();
 			if (!pFbx->SetModelPath(path))
+			{
 				throw runtime_error("Failed to load FBX: " + path);
+			}
+
+			//========================================
+			// アウトラインの読み込み
+			//========================================
+			// 古いJSONにはoutlineがないため、
+			// 存在する時だけ読み込む
+			if (data.contains("outline"))
+			{
+				const json& outlineData = data.at("outline");
+
+				// 有効・無効
+				const bool enabled = outlineData.value("enabled", false);
+				pFbx->SetOutlineEnabled(enabled);
+
+				// 輪郭色
+				if (outlineData.contains("color"))
+				{
+					float rgba[4];
+
+					ReadFloatArray(
+						outlineData.at("color"),
+						rgba,
+						"outline.color"
+					);
+
+					// 0～1の範囲を確認
+					for (float value : rgba)
+					{
+						if (value < 0.0f || value > 1.0f)
+						{
+							throw runtime_error(
+								"outline color must be between 0 and 1."
+							);
+						}
+					}
+
+					pFbx->SetOutlineColor(
+						XMFLOAT4(
+							rgba[0],
+							rgba[1],
+							rgba[2],
+							rgba[3]
+						)
+					);
+				}
+
+				pFbx->SetOutlineWidth(
+					outlineData.value("width", 3)
+				);
+			}
+
+			// 以前のJSONはanimationがないため、そのまま読み込める。
+			if (data.contains("animation"))
+			{
+				const json& anim = data.at("animation");
+				const json& clips = anim.at("clips");
+
+				if (!clips.is_object())
+				{
+					throw runtime_error("animation.clips must be an object.");
+				}
+
+				for (auto it = clips.begin(); it != clips.end(); ++it)
+				{
+					if (!pFbx->AddAnimationClip(
+						it.key(), it.value().get<string>()))
+					{
+						throw runtime_error("Animation load failed: " + it.key());
+					}
+				}
+
+				pFbx->SetDefaultAnimation(anim.value("default", string("")));
+			}
 		}
 	
 		if (auto* pPrimitive = dynamic_cast<PrimitiveObject*>(pObject.get()))
