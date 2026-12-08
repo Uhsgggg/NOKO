@@ -19,6 +19,9 @@ enum class EditorAction
 	// FBXオブジェクト
 	CreateFbx,
 
+	// ゲーム用オブジェクト
+	CreateEnemy,
+
 	// 複製・削除
 	Duplicate,
 	Delete,

@@ -130,10 +130,6 @@ SceneGame::SceneGame()
 			"HUD Error", MB_OK | MB_ICONERROR);
 	}
 
-#ifndef _DEBUG
-	ResetGamePlay();
-#endif
-
 	//========================================
 	// 保存済みステージを自動読み込み
 	//========================================
@@ -208,6 +204,10 @@ SceneGame::SceneGame()
 
 		break;
 	}
+
+#ifndef _DEBUG
+	ResetGamePlay();
+#endif
 }
 
 
