@@ -6,9 +6,13 @@
 #include "Engine/Graphics/StaticFbxModel.h"
 #include "Engine/Scene/Scene.h"
 
+#include "Game/Components/SpawnPointComponent.h"
+
 #include "Game/Input/BoardPointer.h"
+
 #include "Game/Systems/CollisionSystem.h"
 #include "Game/Systems/TurnSystem.h"
+
 #include "Game/UI/HudRenderer.h"
 
 #include <vector>
@@ -41,6 +45,7 @@ private:
 	void ApplyCollisionNotices(const std::vector<CollisionNotice>& notices);
 	bool AnyMoving() const;
 	void FinishTurn();
+	bool FindSpawnPosition(GameObject& object, SpawnPointType type);
 	bool SpawnEnemy();
 	bool SpawnGimmick();
 	void UpdateHUD();

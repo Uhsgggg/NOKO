@@ -213,7 +213,7 @@
                     "type": "Health"
                 }
             ],
-            "modelPath": "Assets/Model/enemy_Subdivision.fbx",
+            "modelPath": "Assets/Model/enemy_lowPolygon.fbx",
             "name": "enemy_Subdivision",
             "outline": {
                 "color": [
@@ -308,162 +308,6 @@
                     0.4000000059604645,
                     0.4000000059604645,
                     0.4000000059604645
-                ]
-            },
-            "type": "Fbx"
-        },
-        {
-            "color": [
-                1.0,
-                1.0,
-                1.0,
-                1.0
-            ],
-            "components": [],
-            "modelPath": "Assets/Model/enemy_hatanolowPolygon.fbx",
-            "name": "enemy_lowPolygon_1",
-            "outline": {
-                "color": [
-                    1.0,
-                    0.7900355458259583,
-                    0.0,
-                    1.0
-                ],
-                "enabled": true,
-                "width": 3
-            },
-            "transform": {
-                "position": [
-                    0.20000000298023224,
-                    0.20000000298023224,
-                    -2.5999999046325684
-                ],
-                "rotation": [
-                    0.0,
-                    0.0,
-                    0.0
-                ],
-                "scale": [
-                    0.4000000059604645,
-                    0.4000000059604645,
-                    0.4000000059604645
-                ]
-            },
-            "type": "Fbx"
-        },
-        {
-            "color": [
-                1.0,
-                1.0,
-                1.0,
-                1.0
-            ],
-            "components": [],
-            "modelPath": "Assets/Model/enemy_lowPolygon.fbx",
-            "name": "enemy_lowPolygon_1_Copy_Copy",
-            "outline": {
-                "color": [
-                    1.0,
-                    0.27758002281188965,
-                    0.0,
-                    1.0
-                ],
-                "enabled": true,
-                "width": 3
-            },
-            "transform": {
-                "position": [
-                    4.699999809265137,
-                    0.20000000298023224,
-                    -1.4500000476837158
-                ],
-                "rotation": [
-                    0.0,
-                    0.0,
-                    0.0
-                ],
-                "scale": [
-                    0.5,
-                    0.5,
-                    0.5
-                ]
-            },
-            "type": "Fbx"
-        },
-        {
-            "color": [
-                1.0,
-                1.0,
-                1.0,
-                1.0
-            ],
-            "components": [],
-            "modelPath": "Assets/Model/enemy_lowPolygon.fbx",
-            "name": "enemy_lowPolygon_1_Copy_Copy_Copy",
-            "outline": {
-                "color": [
-                    0.0,
-                    0.2500004768371582,
-                    1.0,
-                    1.0
-                ],
-                "enabled": true,
-                "width": 3
-            },
-            "transform": {
-                "position": [
-                    6.150000095367432,
-                    0.20000000298023224,
-                    0.75
-                ],
-                "rotation": [
-                    0.0,
-                    0.0,
-                    0.0
-                ],
-                "scale": [
-                    0.5,
-                    0.5,
-                    0.5
-                ]
-            },
-            "type": "Fbx"
-        },
-        {
-            "color": [
-                1.0,
-                1.0,
-                1.0,
-                1.0
-            ],
-            "components": [],
-            "modelPath": "Assets/Model/enemy_lowPolygon.fbx",
-            "name": "enemy_lowPolygon_1_Copy_Copy_Copy_Copy",
-            "outline": {
-                "color": [
-                    0.9964408874511719,
-                    0.0,
-                    1.0,
-                    1.0
-                ],
-                "enabled": true,
-                "width": 3
-            },
-            "transform": {
-                "position": [
-                    4.849999904632568,
-                    0.20000000298023224,
-                    2.4000000953674316
-                ],
-                "rotation": [
-                    0.0,
-                    0.0,
-                    0.0
-                ],
-                "scale": [
-                    0.5,
-                    0.5,
-                    0.5
                 ]
             },
             "type": "Fbx"
@@ -935,6 +779,41 @@
                 ]
             },
             "type": "Fbx"
+        },
+        {
+            "color": [
+                1.0,
+                1.0,
+                1.0,
+                1.0
+            ],
+            "components": [
+                {
+                    "enabled": true,
+                    "spawnType": 0,
+                    "type": "SpawnPoint"
+                }
+            ],
+            "name": "SpawnEnemy",
+            "shape": "Box",
+            "transform": {
+                "position": [
+                    -2.549999952316284,
+                    1.0,
+                    0.0
+                ],
+                "rotation": [
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            },
+            "type": "Primitive"
         }
     ],
     "playCamera": {

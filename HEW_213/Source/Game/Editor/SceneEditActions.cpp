@@ -143,6 +143,21 @@ SceneEditResult SceneEditActions::Execute(
 	}
 
 	//========================================
+	// G‹›“G‚ÌV‹K¶¬
+	//========================================
+	case EditorAction::CreateEnemy:
+	{
+		pNewObject = GameObjectFactory::CreateEnemy();
+
+		if (!pNewObject)
+		{
+			result.error = "Failed to create Enemy.";
+		}
+
+		break;
+	}
+
+	//========================================
 	// FBXƒ‚ƒfƒ‹‚ğV‹K¶¬
 	//========================================
 	case EditorAction::CreateFbx:

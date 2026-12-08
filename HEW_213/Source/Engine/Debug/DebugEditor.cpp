@@ -750,6 +750,12 @@ EditorCommand DebugEditor::DrawScene(
 		//====================
 		if (BeginMenu("FBX Models"))
 		{
+			// ‰Šúİ’èÏ‚İ‚ÌG‹›“G‚ğ¶¬‚·‚é
+			if (MenuItem("G‹›“G"))
+			{
+				command.action = EditorAction::CreateEnemy;
+			}
+
 			// Assets/Model‚©‚çƒtƒ@ƒCƒ‹ˆê——‚ğæ“¾
 			vector<string> files = FindFbxFiles();
 

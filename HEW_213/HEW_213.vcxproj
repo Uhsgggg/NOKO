@@ -231,6 +231,7 @@ copy /Y "$(ProjectDir)External\Assimp\bin\assimp-vc143-mt.dll" "$(TargetDir)assi
     <ClCompile Include="Source\Game\Components\ReflectionCounterComponent.cpp" />
     <ClCompile Include="Source\Game\Components\PlayerInputComponent.cpp" />
     <ClCompile Include="Source\Game\Components\PlayerLaunchComponent.cpp" />
+    <ClCompile Include="Source\Game\Components\SpawnPointComponent.cpp" />
     <ClCompile Include="Source\Game\Editor\SceneEditActions.cpp" />
     <ClCompile Include="Source\Game\Input\BoardPointer.cpp" />
     <ClCompile Include="Source\Game\Objects\FbxObject.cpp" />
@@ -328,6 +329,7 @@ copy /Y "$(ProjectDir)External\Assimp\bin\assimp-vc143-mt.dll" "$(TargetDir)assi
     <ClInclude Include="Source\Game\Components\PlayerInputComponent.h" />
     <ClInclude Include="Source\Game\Components\PlayerLaunchComponent.h" />
     <ClInclude Include="Source\Game\Components\ReflectionCounterComponent.h" />
+    <ClInclude Include="Source\Game\Components\SpawnPointComponent.h" />
     <ClInclude Include="Source\Game\Editor\EditorCommand.h" />
     <ClInclude Include="Source\Game\Editor\SceneEditActions.h" />
     <ClInclude Include="Source\Game\Enemies\Enemy.h" />
