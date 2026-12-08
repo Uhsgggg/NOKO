@@ -57,6 +57,9 @@ private:
 	// マテリアルの画像テクスチャ
 	std::vector<std::unique_ptr<Texture>> m_materialTextures;
 
+	// マテリアルごとのノーマルマップ
+	std::vector<std::unique_ptr<Texture>> m_materialNormalMaps;
+
 	// マテリアルの拡散色
 	std::vector<DirectX::XMFLOAT4> m_materialDiffuseColors;
 

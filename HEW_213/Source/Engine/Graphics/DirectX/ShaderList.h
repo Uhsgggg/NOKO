@@ -23,6 +23,7 @@ public:
 		PS_TOON, // SetMaterial, SetLight
 		PS_FOG, // SetMaterial, SetLight,SetFog
 		PS_OUTLINE,
+		PS_TOON_NORMAL, // Normal-map materials only
 		PS_KIND_MAX
 	};
 
@@ -42,7 +43,12 @@ public:
 	static void SetWVP(DirectX::XMFLOAT4X4* wvp);
 	static void SetBones(DirectX::XMFLOAT4X4* bones200);
 	static void SetMaterial(const Model::Material& material);
+	static void SetToonNormalMap(
+		Texture* normalTexture,
+		float strength = 1.0f,
+		bool flipGreen = false);
 	static void SetLight(DirectX::XMFLOAT4 color, DirectX::XMFLOAT3 dir);
+	static void SetToonPointLight(const DirectX::XMFLOAT3& position, bool enabled);
 	static void SetCameraPos(const DirectX::XMFLOAT3 pos);
 	static void SetFog(DirectX::XMFLOAT4 color, float start, float range);
 	static void SetOutlineColor(const DirectX::XMFLOAT4& color);
@@ -55,6 +61,7 @@ private:
 	static void MakeLambertPS();
 	static void MakeSpecularPS();
 	static void MakeToonPS();
+	static void MakeToonNormalPS();
 	static void MakeFogPS();
 	static void MakeOutlinePS();
 

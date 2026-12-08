@@ -19,11 +19,23 @@ namespace
 		XMFLOAT4 direction;
 	};
 
+	// ToonPS.hlslのNormalMapSettings(b2)と対応するデータ
+	struct alignas(16) NormalMapBufferData
+	{
+		float enabled;
+		float strength;
+		float flipY;
+		float padding;
+	};
+
+
 	// HLSLの定数バッファとサイズが一致しているか確認
 	static_assert(sizeof(MaterialBufferData) == 48,
 		"MaterialBufferData must be 48 bytes.");
 	static_assert(sizeof(LightBufferData) == 32,
 		"LightBufferData must be 32 bytes.");
+	static_assert(sizeof(NormalMapBufferData) == 16,
+		"NormalMapBufferData must be 16 bytes.");
 }
 
 VertexShader* ShaderList::m_pVS[VS_KIND_MAX];
@@ -44,6 +56,7 @@ void ShaderList::Init()
 	MakeLambertPS();
 	MakeSpecularPS();
 	MakeToonPS();
+	MakeToonNormalPS();
 	MakeFogPS();
 	MakeOutlinePS();
 
@@ -65,6 +78,8 @@ void ShaderList::Init()
 	SetLight(XMFLOAT4(1.0f, 1.0f, 1.0f, 1.0f), XMFLOAT3(-1.0f, -1.0f, -1.0f));
 	SetCameraPos(XMFLOAT3(0.0f, 1.0f, -2.0f));
 	SetFog(XMFLOAT4(1.0f, 1.0f, 1.0f, 1.0f), 50.0f, 50.0f);
+	SetToonNormalMap(nullptr);
+	SetToonPointLight(XMFLOAT3(-25.0f, 50.0f, 0.0f), false);
 }
 
 void ShaderList::Uninit()
@@ -173,6 +188,37 @@ void ShaderList::SetMaterial(const Model::Material& material)
 		m_pPS[i]->WriteBuffer(0, &buffer);
 	}
 }
+void ShaderList::SetToonNormalMap(
+	Texture* normalTexture,
+	float strength,
+	bool flipGreen)
+{
+	PixelShader* toonPS = m_pPS[PS_TOON];
+
+	if (!toonPS) return;
+
+	// GPUリソースが存在する場合だけ有効にする
+	const bool isValid =
+		normalTexture != nullptr &&
+		normalTexture->GetResource() != nullptr;
+
+	NormalMapBufferData data = {};
+
+
+	data.enabled = isValid ? 1.0f : 0.0f;
+	data.strength = strength;
+	data.flipY = flipGreen ? -1.0f : 1.0f;
+
+	// b2へ設定
+	toonPS->WriteBuffer(2, &data);
+
+	// t2へ設定
+	// Shaderクラス側にも登録状態を保持する
+	toonPS->SetTexture(
+		2,
+		isValid ? normalTexture : nullptr
+	);
+}
 void ShaderList::SetLight(XMFLOAT4 color, XMFLOAT3 dir)
 {
 	// GPUへ送るライト情報
@@ -207,6 +253,31 @@ void ShaderList::SetLight(XMFLOAT4 color, XMFLOAT3 dir)
 
 		// Lightはb1
 		m_pPS[i]->WriteBuffer(1, &buffer);
+	}
+}
+void ShaderList::SetToonPointLight(const DirectX::XMFLOAT3& position, bool enabled)
+{
+	// 通常トゥーンとノーマルマップ対応トゥーンの両方へ同じ設定を送る
+	// HLSLのToonPointLight(b3)に対応する16バイトのデータ
+	DirectX::XMFLOAT4 data(
+		position.x,
+		position.y,
+		position.z,
+		enabled ? 1.0f : 0.0f
+	);
+
+	PixelShader* toonShaders[] =
+	{
+		m_pPS[PS_TOON],
+		m_pPS[PS_TOON_NORMAL]
+	};
+
+	for (PixelShader* shader : toonShaders)
+	{
+		if (shader)
+		{
+			shader->WriteBuffer(3, &data);
+		}
 	}
 }
 void ShaderList::SetCameraPos(const XMFLOAT3 pos)
@@ -317,6 +388,21 @@ void ShaderList::MakeToonPS()
 			"Shader Error", MB_OK | MB_ICONERROR);
 	}
 }
+void ShaderList::MakeToonNormalPS()
+{
+	// 通常トゥーンとは別にノーマルマップ対応版を読み込む
+	m_pPS[PS_TOON_NORMAL] = new PixelShader();
+	HRESULT hr = m_pPS[PS_TOON_NORMAL]->Load(
+		"Assets/Shaders/Compiled/ToonNormalPS.cso"
+	);
+
+	if (FAILED(hr))
+	{
+		MessageBox(NULL, "ToonNormalPS.cso の読み込みに失敗しました。",
+			"Shader Error", MB_OK | MB_ICONERROR);
+	}
+}
+
 void ShaderList::MakeFogPS()
 {
 	m_pPS[PS_FOG] = new PixelShader();
