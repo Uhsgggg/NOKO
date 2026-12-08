@@ -5,6 +5,7 @@
 #include "Game/Components/AutoRotateComponent.h"
 #include "Game/Components/BallMotionComponent.h"
 #include "Game/Components/ColliderComponent.h"
+#include "Game/Components/ExplosionGimmickComponent.h"
 #include "Game/Components/HealthComponent.h"
 #include "Game/Components/MoveComponent.h"
 #include "Game/Components/PlayerInputComponent.h"
@@ -439,6 +440,26 @@ ComponentRegistry::GetEntries()
 				spawnPoint.SetSpawnType(
 					static_cast<SpawnPointType>(type));
 			}
+		},
+
+		//========================================
+		// ExplosionGimmick
+		//========================================
+		{
+			"ExplosionGimmick",
+			"爆発ギミック",
+
+			// 生成
+			[](GameObject* pOwner)->unique_ptr<Component>
+			{
+				return make_unique<ExplosionGimmickComponent>(pOwner);
+			},
+
+			// 保存
+			[](const Component&, json&) {},
+
+			// 読み込み
+			[](Component&, const json&) {}
 		}
 	};
 

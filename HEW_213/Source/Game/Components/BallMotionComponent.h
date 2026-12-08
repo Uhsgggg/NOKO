@@ -2,7 +2,7 @@
 
 #include "Engine/Scene/Component.h"
 #include "Game/Systems/GameTypes.h"
-//
+
 class BallMotionComponent : public Component
 {
 public:
@@ -35,6 +35,9 @@ public:
 	float GetStopSpeed() const;
 	float GetMaxSpeed() const;
 
+	// ギミックによる一時的な最高速度の引き上げ
+	void SetBoostedVelocity(BoardVec2 velocity, float maxSpeedMultiplier);
+
 private:
 	// 現在の速度
 	BoardVec2 m_velocity;
@@ -42,4 +45,7 @@ private:
 	float m_deceleration = 15.0f;
 	float m_stopSpeed = 0.05f;
 	float m_maxSpeed = 200.0f;
+
+	// ギミック発動中の一時的な最高速度
+	float m_boostedMaxSpeed = 0.0f;
 };

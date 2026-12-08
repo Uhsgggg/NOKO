@@ -11,6 +11,7 @@
 #include "Game/Components/BallMotionComponent.h"
 #include "Game/Components/HealthComponent.h"
 #include "Game/Components/ReflectionCounterComponent.h"
+#include "Game/Components/ExplosionGimmickComponent.h"
 
 #include <memory>
 
@@ -176,6 +177,72 @@ unique_ptr<GameObject> GameObjectFactory::CreateEnemy()
 	pEnemy->SaveInitialTransform();
 
 	return pEnemy;
+}
+
+//========================================
+// ギミックの生成
+//========================================
+unique_ptr<GameObject> GameObjectFactory::CreateGimmick()
+{
+	constexpr float kGimmickSize = 1.0f;
+	constexpr float kGimmickHeight = 1.0f;
+
+	// 仮の箱モデルを生成する
+	auto pGimmick =
+		make_unique<PrimitiveObject>(PrimitiveShape::Box);
+
+	//====================================
+	// 当たり判定の初期設定
+	//====================================
+
+	ColliderConfig config;
+
+	config.role = GameRole::Wall;
+	config.shape = ColliderShape::Box;
+
+	config.halfExtent =
+	{
+		kGimmickSize * 0.5f,
+		kGimmickSize * 0.5f
+	};
+
+	auto pCollider =
+		make_unique<ColliderComponent>(pGimmick.get());
+
+	pCollider->Configure(config);
+
+	pGimmick->AddComponent(move(pCollider));
+
+	//====================================
+	// 爆発ギミックの機能を追加する
+	//====================================
+
+	pGimmick->AddComponent(
+		make_unique<ExplosionGimmickComponent>(
+			pGimmick.get()
+		)
+	);
+
+	//====================================
+	// Transformの初期設定
+	//====================================
+
+	auto& transform = pGimmick->GetTransform();
+
+	transform.position[1] = kGimmickHeight * 0.5f;
+
+	transform.scale[0] = kGimmickSize;
+	transform.scale[1] = kGimmickHeight;
+	transform.scale[2] = kGimmickSize;
+
+	pGimmick->SetName("Gimmick");
+
+	pGimmick->SetColor(
+		XMFLOAT4(1.0f, 0.45f, 0.1f, 1.0f));
+
+	pGimmick->SaveInitialTransform();
+
+	return pGimmick;
 }
 
 #ifdef _DEBUG

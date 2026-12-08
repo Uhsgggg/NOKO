@@ -25,7 +25,7 @@ unique_ptr<Component>
 	return pCopy;
 }
 
-void ExplosionGimmickComponent::Exlode(
+void ExplosionGimmickComponent::Explode(
 	GameObject& hitObject,
 	BoardVec2 reflectionNormal,
 	const std::vector<std::unique_ptr<GameObject>>& objects)

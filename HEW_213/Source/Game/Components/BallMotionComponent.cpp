@@ -31,6 +31,9 @@ void BallMotionComponent::Configure(
 	m_deceleration = deceleration;
 	m_stopSpeed    = stopSpeed;
 	m_maxSpeed     = maxSpeed;
+
+	m_boostedMaxSpeed = 0.0f;
+
 	SetVelocity(m_velocity);
 }
 
@@ -39,17 +42,32 @@ void BallMotionComponent::SetVelocity(BoardVec2 velocity)
 	float speed = 
 		sqrt(velocity.x * velocity.x +
 			 velocity.z * velocity.z);
+
 	if (!isfinite(speed)) return;
+	
 	if (speed <= m_stopSpeed)
 	{
 		Stop();
 		return;
 	}
+
+	// 通常の最高速度と一時的な最高速度を比較する
+	const float maxSpeed =
+		(m_boostedMaxSpeed > m_maxSpeed)
+		? m_boostedMaxSpeed
+		: m_maxSpeed;
+
 	if (speed > m_maxSpeed)
 	{
 		velocity.x = velocity.x / speed * m_maxSpeed;
 		velocity.z = velocity.z / speed * m_maxSpeed;
 	}
+
+	if (speed <= m_maxSpeed)
+	{
+		m_boostedMaxSpeed = 0.0f;
+	}
+
 	m_velocity = velocity;
 }
 
@@ -66,6 +84,7 @@ bool BallMotionComponent::IsMoving() const
 void BallMotionComponent::Stop()
 {
 	m_velocity = {};
+	m_boostedMaxSpeed = 0.0f;
 }
 
 float BallMotionComponent::GetDeceleration() const
@@ -81,6 +100,35 @@ float BallMotionComponent::GetStopSpeed() const
 float BallMotionComponent::GetMaxSpeed() const
 {
 	return m_maxSpeed;
+}
+
+void BallMotionComponent::SetBoostedVelocity(
+	BoardVec2 velocity, float maxSpeedMultiplier)
+{
+	if (!isfinite(velocity.x) ||
+		!isfinite(velocity.z) ||
+		!isfinite(maxSpeedMultiplier) ||
+		maxSpeedMultiplier < 1.0f)
+	{
+		return;
+	}
+
+	const float boostedMaxSpeed =
+		m_maxSpeed * maxSpeedMultiplier;
+
+	if (!isfinite(boostedMaxSpeed) ||
+		!isfinite(velocity.x * velocity.x +
+			velocity.z * velocity.z))
+	{
+		return;
+	}
+
+	if (boostedMaxSpeed > m_boostedMaxSpeed)
+	{
+		m_boostedMaxSpeed = boostedMaxSpeed;
+	}
+
+	SetVelocity(velocity);
 }
 
 // 位置を決める → 速さだけを小さくする → 停止判定
@@ -110,6 +158,12 @@ void BallMotionComponent::Update(float deltaTime)
 	// 向きを変えずに速さだけ減らす
 	m_velocity.x = m_velocity.x / Speed * nextSpeed;
 	m_velocity.z = m_velocity.z / Speed * nextSpeed;
+
+	// 通常の最高速度以下まで減速したら解除する
+	if (nextSpeed <= m_maxSpeed)
+	{
+		m_boostedMaxSpeed = 0.0f;
+	}
 }
 
 unique_ptr<Component> BallMotionComponent::Clone(GameObject* pNewOwner) const
@@ -126,9 +180,13 @@ void BallMotionComponent::DrawDebugInspector()
 	float d = m_deceleration;
 	float s = m_stopSpeed;
 	float m = m_maxSpeed;
-	DragFloat("減速度", &d,  0.1f, 0.01f, 100.0f);
-	DragFloat("停止速度", &s, 0.01f,  0.0f,  10.0f);
-	DragFloat("最高速度", &m,  0.1f,  0.0f, 100.0f);
+	bool changed = DragFloat("減速度", &d,  0.1f, 0.01f, 100.0f);
+	changed |= DragFloat("停止速度", &s, 0.01f,  0.0f,  10.0f);
+	changed |= DragFloat("最高速度", &m,  0.1f,  0.0f, 100.0f);
+	if (changed)
+	{
+		Configure(d, s, m);
+	}
 	Configure(d, s, m);
 	Text("現在の速度: %.2f, %.2f", m_velocity.x, m_velocity.z);
 	Text("減速度: 1秒あたりに減らす速さ");

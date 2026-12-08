@@ -3,7 +3,7 @@
 #include "Game/Components/ColliderComponent.h"
 #include "Game/Components/ExplosionGimmickComponent.h"
 
-#include "Game/Objects/PrimitiveObject.h"
+#include "Game/Objects/GameObjectFactory.h"
 
 #include <cmath>
 #include <string>
@@ -13,10 +13,6 @@ using namespace std;
 
 namespace
 {
-    // ギミック壁の大きさ
-    constexpr float kGimmickSize = 1.0f;
-    constexpr float kGimmickHeight = 1.0f;
-
     // 生成時に他の物体と重なっていないか確認する
     bool OverlapsForSpawn(
         GameObject& object,
@@ -145,48 +141,13 @@ bool SceneGame::FindSpawnPosition(
 //========================================
 bool SceneGame::SpawnGimmick()
 {
-    // 仮の箱モデルを生成する（モデルが完成したら置き換える）
-    auto pGimmick =
-        make_unique<PrimitiveObject>(PrimitiveShape::Box);
+    auto pGimmick = GameObjectFactory::CreateGimmick();
 
-    // 当たり判定の設定
-    ColliderConfig config;
-    // 当たり判定は通常の壁と同じ
-    config.role = GameRole::Wall;
-    config.shape = ColliderShape::Box;
-
-    config.halfExtent =
-    {
-        kGimmickSize * 0.5f,
-        kGimmickSize * 0.5f
-    };
-
-    // 当たり判定を追加する
-    auto pCollider =
-        make_unique<ColliderComponent>(pGimmick.get());
-
-    pCollider->Configure(config);
-
-    pGimmick->AddComponent(move(pCollider));
-
-    // 爆発ギミックの機能を追加する
-    pGimmick->AddComponent(
-        make_unique<ExplosionGimmickComponent>(
-            pGimmick.get()
-        )
-    );
-
-    // 位置と大きさを設定する
-    auto& transform = pGimmick->GetTransform();
-
-    transform.position[1] = kGimmickHeight * 0.5f;
-
-    transform.scale[0] = kGimmickSize;
-    transform.scale[1] = kGimmickHeight;
-    transform.scale[2] = kGimmickSize;
+    if (!pGimmick) return false;
 
     // Editorで登録したギミック用の生成地点を利用する
-    if (!FindSpawnPosition(*pGimmick, SpawnPointType::Gimmick))
+    if (!FindSpawnPosition(
+        *pGimmick, SpawnPointType::Gimmick))
     {
         return false;
     }
@@ -206,6 +167,7 @@ bool SceneGame::SpawnGimmick()
             if (object && object->GetName() == name)
             {
                 exists = true;
+                break;
             }
         }
 
@@ -213,12 +175,44 @@ bool SceneGame::SpawnGimmick()
 
     pGimmick->SetName(name);
 
-    pGimmick->SetColor(
-        XMFLOAT4(1.0f, 0.45f, 0.1f, 1.0f));
-
     pGimmick->SaveInitialTransform();
 
     m_objects.push_back(move(pGimmick));
 
     return true;
+}
+
+//========================================
+// ギミックの反射通知を消費する
+//========================================
+void SceneGame::ApplyGimmickNotices(
+    const vector<GimmickHitNotice>& notices)
+{
+    for (const auto& notice : notices)
+    {
+        if (!notice.hitObject || !notice.gimmick)
+        {
+            continue;
+        }
+
+        if (!notice.hitObject->IsActive() ||
+            !notice.gimmick->IsActive())
+        {
+            continue;
+        }
+
+        auto* pGimmick = 
+            notice.gimmick->GetComponent<ExplosionGimmickComponent>();
+
+        if (!pGimmick || !pGimmick->IsEnabled())
+        {
+            continue;
+        }
+
+        pGimmick->Explode(
+            *notice.hitObject,
+            notice.reflectionNormal,
+            m_objects
+        );
+    }
 }

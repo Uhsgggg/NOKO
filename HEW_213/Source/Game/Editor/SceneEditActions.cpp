@@ -156,6 +156,20 @@ SceneEditResult SceneEditActions::Execute(
 
 		break;
 	}
+	//========================================
+	// G‹›“G‚ÌV‹K¶¬
+	//========================================
+	case EditorAction::CreateGimmick:
+	{
+		pNewObject = GameObjectFactory::CreateGimmick();
+
+		if (!pNewObject)
+		{
+			result.error = "Failed to create Gimmick.";
+		}
+
+		break;
+	}
 
 	//========================================
 	// FBXƒ‚ƒfƒ‹‚ğV‹K¶¬
