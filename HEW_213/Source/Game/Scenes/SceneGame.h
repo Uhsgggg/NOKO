@@ -42,6 +42,7 @@ private:
 	bool AnyMoving() const;
 	void FinishTurn();
 	bool SpawnEnemy();
+	bool SpawnGimmick();
 	void UpdateHUD();
 	void DrawGameplayHUD();
 	bool LoadGameplayStage();
@@ -70,6 +71,7 @@ private: // Systems
 	int m_result = 0; // 0: playing, 1: clear, 2: game over
 	int m_completedShots = 0;
 	int m_spawnSerial = 0;
+	int m_gimmickSpawnSerial = 0;
 	int m_hasBoss = false;
 	int m_hadEnemies = false;
 	BoardPointer m_boardPointer;
