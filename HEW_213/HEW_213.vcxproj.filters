@@ -330,6 +330,12 @@
     <ClCompile Include="Source\Game\Rendering\SilhouetteOutlineRenderer.cpp">
       <Filter>ソース ファイル\Game\Rendering</Filter>
     </ClCompile>
+    <ClCompile Include="Source\Engine\Graphics\SkinnedFbxModel.cpp">
+      <Filter>ソース ファイル</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Game\UI\DamagePopupManager.cpp">
+      <Filter>ソース ファイル\Game\UI</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Source\App\Defines.h">
@@ -512,6 +518,21 @@
     <ClInclude Include="Assets\Shaders\SilhouetteOutlineRenderer.h">
       <Filter>ヘッダー ファイル\Game\Renderer</Filter>
     </ClInclude>
+    <ClInclude Include="Source\Engine\Graphics\SkinnedFbxModel.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\UI\ScreenProjection.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\UI\HudLayout.h">
+      <Filter>ヘッダー ファイル\Game\UI</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\UI\ScopedSpritePass.h">
+      <Filter>ヘッダー ファイル\Game\UI</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\UI\DamagePopupManager.h">
+      <Filter>ヘッダー ファイル\Game\UI</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <FxCompile Include="Assets\Shaders\AnimeVS.hlsl">
@@ -538,15 +559,9 @@
     <FxCompile Include="Assets\Shaders\OutlinePS.hlsl">
       <Filter>Assets\Shaders\HLSL</Filter>
     </FxCompile>
-    <FxCompile Include="Assets\Shaders\SilhouetteFullscreenVS.hlsl">
-      <Filter>Assets\Shaders\HLSL</Filter>
-    </FxCompile>
-    <FxCompile Include="Assets\Shaders\SilhouetteCompositePS.hlsl">
-      <Filter>Assets\Shaders\HLSL</Filter>
-    </FxCompile>
-    <FxCompile Include="Assets\Shaders\SilhouetteMaskPS.hlsl">
-      <Filter>Assets\Shaders\HLSL</Filter>
-    </FxCompile>
+    <FxCompile Include="Assets\Shaders\SilhouetteBatchCompositePS.hlsl" />
+    <FxCompile Include="Assets\Shaders\SilhouetteBatchMaskPS.hlsl" />
+    <FxCompile Include="Assets\Shaders\SilhouetteBatchTileVS.hlsl" />
   </ItemGroup>
   <ItemGroup>
     <None Include="Assets\Shaders\CommonVS.hlsli">

@@ -10,6 +10,7 @@
 #include "Game/Systems/CollisionSystem.h"
 #include "Game/Systems/TurnSystem.h"
 #include "Game/UI/HudRenderer.h"
+#include "Game/UI/DamagePopupManager.h"
 
 #include <vector>
 #include <memory>
@@ -66,6 +67,11 @@ private: // Systems
 	CollisionSystem m_collision;
 	TurnSystem m_turn;
 	HudRenderer m_hudRenderer;
+	DamagePopupManager m_damagePopups;
+#ifndef _DEBUG
+	// 仮タイトル表示。独立したタイトルシーンを作成した場合は無効にする
+	bool m_showTemporaryTitle = HudLayout::EnableTemporaryTitle;
+#endif
 	HudView m_hud;
 	int m_result = 0; // 0: playing, 1: clear, 2: game over
 	int m_completedShots = 0;

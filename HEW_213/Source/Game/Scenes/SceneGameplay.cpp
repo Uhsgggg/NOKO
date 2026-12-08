@@ -1,6 +1,7 @@
 #include "SceneGame.h"
 
 #include "Engine/Camera/CameraPlay.h"
+#include "Engine/Debug/DebugEditor.h"
 #include "Engine/Graphics/Geometory.h"
 
 #include "Game/Serialization/SceneSerializer.h"
@@ -17,6 +18,7 @@
 #include "Game/Systems/DamageFormula.h"
 
 #include "Game/UI/HudPresenter.h"
+#include "Game/UI/ScreenProjection.h"
 
 #ifdef _DEBUG
 #include "imgui.h"
@@ -101,6 +103,8 @@ bool SceneGame::LoadGameplayStage()
 // ゲーム初期化
 void SceneGame::ResetGamePlay()
 {
+	m_damagePopups.Clear();
+
 	m_collision.Reset();
 	m_turn.Reset(kShots);
 	m_boardPointer.Reset();
@@ -288,6 +292,31 @@ void SceneGame::ApplyCollisionNotices(const vector<CollisionNotice>& notices)
 		// 実際に減少したHPを記録
 		const int actualDamage = pHP->ApplyDamage(calculatedDamage);
 
+		//========================================
+		// 雑魚敵のダメージ表示を生成する
+		//========================================
+		if (actualDamage > 0 &&
+			Role(*pTarget, GameRole::Enemy) ||
+			Role(*pTarget, GameRole::Boss))
+		{
+			// ダメージを受けた敵の座標を取得する
+			const auto& targetWorldPosition =
+				pTarget->GetTransform().position;
+
+			// ダメージ表示に使用するワールド座標を生成する
+			const XMFLOAT3 damageWorldPosition(
+				targetWorldPosition[0],
+				targetWorldPosition[1],
+				targetWorldPosition[2]
+			);
+
+			// 敵の座標と実際に受けたダメージを登録する
+			m_damagePopups.Spawn(
+				damageWorldPosition,
+				actualDamage
+			);
+		}
+
 #ifdef _DEBUG
 		// 攻撃したGameObjectの履歴を取得
 		DamageDebugStats& stats = m_damageDebugStats[notice.attacker];
@@ -463,6 +492,12 @@ void SceneGame::UpdateHUD()
 				if (auto* h = Enabled<HealthComponent>(*p))
 				{
 					enemies.push_back(p.get());
+					// 最大HPが0の場合は除算しない。
+					float healthRatio = 0.0f;
+					if (h->GetMaxHP() > 0)
+					{
+						healthRatio = float(h->GetHP()) / h->GetMaxHP();
+					}
 					data.enemyHPRatios.push_back(float(h->GetHP()) / h->GetMaxHP());
 				}
 			}
@@ -480,12 +515,13 @@ void SceneGame::UpdateHUD()
 				}
 			}
 		}
-		m_hud = HudPresenter::Build(data, maxDrag);
-		for (size_t i = 0; i < enemies.size(); ++i)
-		{
-			HudColor color = m_hud.enemyColors[i];
-			enemies[i]->SetColor(XMFLOAT4(color.r, color.g, color.b, color.a));
-		}
+	}
+
+	m_hud = HudPresenter::Build(data, maxDrag);
+	for (size_t i = 0; i < enemies.size(); ++i)
+	{
+		HudColor color = m_hud.enemyColors[i];
+		enemies[i]->SetColor(XMFLOAT4(color.r, color.g, color.b, color.a));
 	}
 }
 
@@ -494,35 +530,34 @@ void SceneGame::DrawGameplayHUD()
 {
 	if (!m_gameReady) return;
 
-	if (m_hud.showArrow)
+	HudAimScreen aimScreen{};
+	aimScreen.showMarker = m_hud.showDragMarker;
+	aimScreen.marker = m_hud.dragStartClient;
+	if (m_hud.showArrow && m_pPlayCamera)
 	{
-		BoardVec2 start = m_hud.arrowStart;
-		BoardVec2 end = m_hud.arrowEnd;
-		float x = end.x - start.x;
-		float z = end.z - start.z;
-		float length = sqrt(x * x + z * z);
-		if (length > 0)
-		{
-			XMFLOAT4X4 identity;
-			XMStoreFloat4x4(&identity, XMMatrixIdentity());
-			Geometory::SetWorld(identity);
-			XMFLOAT4 color(0.2f, 0.8f, 1.0f, 1.0f);
-			float head = length * 0.4f;
-			if (head > 0.7f) head = 0.7f;
-			float ux = x / length;
-			float uz = z / length;
-			XMFLOAT3 tip(end.x, m_arrowY, end.z);
-			XMFLOAT3 left(end.x - head * ux + head * 0.5f * uz,
-				m_arrowY, end.z - head * uz - head * 0.5f * ux);
-			XMFLOAT3 right(end.x - head * ux - head * 0.5f * uz,
-				m_arrowY, end.z - head * uz + head * 0.5f * ux);
-			Geometory::AddLine(XMFLOAT3(start.x, m_arrowY, start.z), tip, color);
-			Geometory::AddLine(tip, left, color);
-			Geometory::AddLine(tip, right, color);
-			Geometory::DrawLines();
-		}
+		const BoardVec2 & arrowStart = m_hud.arrowStart;
+		const BoardVec2 & arrowEnd = m_hud.arrowEnd;
+		const XMFLOAT3 arrowStartWorld(arrowStart.x, m_arrowY, arrowStart.z);
+		const XMFLOAT3 arrowEndWorld(arrowEnd.x, m_arrowY, arrowEnd.z);
+		const bool startProjected = ProjectToClient(*m_pPlayCamera, arrowStartWorld, aimScreen.start);
+		const bool endProjected = ProjectToClient(*m_pPlayCamera, arrowEndWorld, aimScreen.end);
+		aimScreen.showArrow = startProjected && endProjected;
 	}
-	m_hudRenderer.Draw(m_hud, m_hasBoss, m_result);
+
+	//========================================
+	// 雑魚敵のダメージ表示
+	//========================================
+	if (m_pPlayCamera)
+	{
+		// ダメージ表示に必要な画面座標と透明度を取得する
+		const std::vector<HudDamageNumber> damageNumbers =
+			m_damagePopups.BuildView(*m_pPlayCamera);
+
+		// ダメージの数字を描画する
+		m_hudRenderer.DrawDamageNumbers(damageNumbers);
+	}
+
+	m_hudRenderer.Draw(m_hud, m_hasBoss, m_result, aimScreen);
 }
 
 #ifdef _DEBUG

@@ -279,6 +279,10 @@ void SceneGame::Update()
 			}
 #endif
 		}
+		// ダメージ表示の経過時間を更新する。
+		m_damagePopups.Update(deltaTime);
+
+		// ゲームの更新処理
 		UpdateGameplay(deltaTime);
 
 		// 通常のGameObject::Update()はComponentだけを更新する
@@ -807,6 +811,7 @@ void SceneGame::ExitPlayMode()
 	//========================================
 	m_boardPointer.Reset();
 	m_collision.Reset();
+	m_damagePopups.Clear();
 	m_editObjects.clear();
 	m_gameReady = false;
 
