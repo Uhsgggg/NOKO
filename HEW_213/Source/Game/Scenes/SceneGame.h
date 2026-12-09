@@ -17,6 +17,8 @@
 
 #include <vector>
 #include <memory>
+#include <Effekseer.h>
+#include <EffekseerRendererDX11.h>
 
 #ifdef _DEBUG
 #include <unordered_map>
@@ -52,6 +54,8 @@ private:
 	void UpdateHUD();
 	void DrawGameplayHUD();
 	bool LoadGameplayStage();
+	void InitEffekseer();
+	void UpdateChargeEffekt();
 
 private: // main
 	// GameObjectをまとめて管理する
@@ -83,6 +87,14 @@ private: // Systems
 	BoardPointer m_boardPointer;
 	bool m_gameReady = false;
 	float m_arrowY = 0.65f;
+	
+	Effekseer::ManagerRef m_efkManager;
+	EffekseerRenderer::RendererRef m_efkRenderer;
+	Effekseer::EffectRef m_hitEffect;
+	Effekseer::EffectRef m_chargeEffect;
+	Effekseer::EffectRef m_shotEffect;
+	Effekseer::Handle m_chargeHandle = -1;
+
 	// トゥーン描画で点光源を使用するか（OFFなら従来の平行光源）
 	bool m_useToonPointLight = true;
 

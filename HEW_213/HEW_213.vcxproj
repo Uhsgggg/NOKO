@@ -120,12 +120,13 @@
       <PreprocessorDefinitions>_DEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <RuntimeLibrary>MultiThreadedDebug</RuntimeLibrary>
-      <AdditionalIncludeDirectories>$(ProjectDir)Source;$(ProjectDir)External\Assimp\include;$(ProjectDir)ImGui;$(ProjectDir)ImGui\backends</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(ProjectDir)Source;$(ProjectDir)External\Assimp\include;$(ProjectDir)ImGui;$(ProjectDir)ImGui\backends;$(ProjectDir)Effekseer</AdditionalIncludeDirectories>
+      <LanguageStandard>stdcpp17</LanguageStandard>
     </ClCompile>
     <Link>
       <SubSystem>Windows</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
-      <AdditionalDependencies>$(ProjectDir)External\Assimp\lib\assimp-vc143-mtd.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>$(ProjectDir)External\Assimp\lib\assimp-vc143-mtd.lib;$(ProjectDir)Effekseer/$(Configuration)/Effekseer.lib;$(ProjectDir)Effekseer/$(Configuration)/EffekseerRendererDX11.lib;$(ProjectDir)Effekseer/$(Configuration)/EffekseerRendererCommon.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
     <PostBuildEvent>
       <Command>
@@ -142,14 +143,15 @@ copy /Y "$(ProjectDir)External\Assimp\bin\assimp-vc143-mtd.dll" "$(TargetDir)ass
       <PreprocessorDefinitions>NDEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
-      <AdditionalIncludeDirectories>$(ProjectDir)Source;$(ProjectDir)External\Assimp\include;$(ProjectDir)ImGui;$(ProjectDir)ImGui\backends</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(ProjectDir)Source;$(ProjectDir)External\Assimp\include;$(ProjectDir)ImGui;$(ProjectDir)ImGui\backends;$(ProjectDir)Effekseer</AdditionalIncludeDirectories>
+      <LanguageStandard>stdcpp17</LanguageStandard>
     </ClCompile>
     <Link>
       <SubSystem>Windows</SubSystem>
       <EnableCOMDATFolding>true</EnableCOMDATFolding>
       <OptimizeReferences>true</OptimizeReferences>
       <GenerateDebugInformation>true</GenerateDebugInformation>
-      <AdditionalDependencies>$(ProjectDir)External\Assimp\lib\assimp-vc143-mt.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>$(ProjectDir)External\Assimp\lib\assimp-vc143-mt.lib;$(ProjectDir)Effekseer/$(Configuration)/Effekseer.lib;$(ProjectDir)Effekseer/$(Configuration)/EffekseerRendererDX11.lib;$(ProjectDir)Effekseer/$(Configuration)/EffekseerRendererCommon.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
     <PostBuildEvent>
       <Command>

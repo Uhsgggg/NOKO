@@ -69,6 +69,12 @@ struct GimmickHitNotice
 	// ギミックから反射した物体へ向かう法線
 	BoardVec2 reflectionNormal;
 };
+struct HitEvent
+{
+	float x = 0.0f;
+	float y = 0.0f;
+	float z = 0.0f;
+};
 struct HudInput
 {
 	int remainingShots = 0;

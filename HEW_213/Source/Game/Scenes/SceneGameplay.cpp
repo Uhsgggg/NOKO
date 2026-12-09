@@ -105,6 +105,12 @@ bool SceneGame::LoadGameplayStage()
 void SceneGame::ResetGamePlay()
 {
 	m_collision.Reset();
+
+	if (m_efkManager != nullptr)
+	{
+		m_efkManager->StopAllEffects();
+	}
+
 	m_turn.Reset(kShots);
 	m_boardPointer.Reset();
 	m_result = 0;
@@ -215,6 +221,15 @@ void SceneGame::UpdatePlayerInput()
 	}
 	pMotion->SetVelocity(v);
 	pInput->Cancel();
+	pMotion->SetVelocity(v);
+
+	//打ったらエフェクトを再生
+	if (m_efkManager != nullptr && m_shotEffect != nullptr)
+	{
+		const auto& pos = pPlayer->GetTransform().position;
+		m_efkManager->Play(m_shotEffect, pos[0], pos[1], pos[2]);
+	}
+	pInput->Cancel();
 }
 
 // 毎フレーム処理
@@ -228,6 +243,7 @@ void SceneGame::UpdateGameplay(float deltaTime)
 
 	// 発射中だけ物理更新
 	UpdatePlayerInput();
+	UpdateChargeEffekt();
 	if (m_turn.IsResolving())
 	{
 		UpdatePhysics(deltaTime);
@@ -256,6 +272,17 @@ void SceneGame::UpdatePhysics(float deltaTime)
 
 		// 通常のダメージ通知
 		vector<CollisionNotice> notices;
+		m_collision.Step(m_objects, notices);
+
+		//壁・敵に当たった場所でヒットエフェクトを再生
+		if (m_efkManager != nullptr && m_hitEffect != nullptr)
+		{
+			for (const HitEvent& hit : m_collision.GetHitEvents())
+			{
+				m_efkManager->Play(m_hitEffect, hit.x, hit.y, hit.z);
+			}
+		}
+
 
 		// ギミックの衝突通知
 		vector<GimmickHitNotice> gimmickNotices;
@@ -746,3 +773,45 @@ void SceneGame::DrawMotionMonitor()
 	End();
 }
 #endif
+
+//引っ張っている間だけためているエフェクトを再生
+void SceneGame::UpdateChargeEffekt()
+{
+	if (m_efkManager == nullptr || m_chargeEffect == nullptr)
+	{
+		return;
+	}
+
+	GameObject* pPlayer = Player(m_objects);
+	auto* pInput = pPlayer ? Enabled<PlayerInputComponent>(*pPlayer) : nullptr;
+	const bool charging = pInput && pInput->GetAim().dragging;
+	
+	//引っ張ってないなら止める
+	if (!charging)
+	{
+		if (m_chargeHandle != -1)
+		{
+			m_efkManager->StopEffect(m_chargeHandle);
+			m_chargeHandle = -1;
+		}
+		return;
+	}
+
+	const auto& pos = pPlayer->GetTransform().position;
+	const float x = pos[0];
+	const float y = pos[1];
+	const float z = pos[2];
+
+	//未再生、またはエフェクトが終わっていたら再生しなおす
+	if (m_chargeHandle == -1 || !m_efkManager->Exists(m_chargeHandle))
+	{
+		m_chargeHandle = m_efkManager->Play(m_chargeEffect, x, y, z);
+	}
+	else
+	{
+		m_efkManager->SetLocation(m_chargeHandle, x, y, z);
+	}
+
+	//引力が向かうターゲット位置をプレイヤーにする
+	m_efkManager->SetTargetLocation(m_chargeHandle, x, y, z);
+}
