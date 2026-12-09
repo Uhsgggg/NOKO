@@ -329,7 +329,7 @@ void SceneGame::Update()
 				fbx->UpdateAnimation(deltaTime);
 			}
 		}
-	}
+	
 
 	//========================================
 	// ƒJƒƒ‰XV

@@ -272,7 +272,8 @@ void SceneGame::UpdatePhysics(float deltaTime)
 
 		// 通常のダメージ通知
 		vector<CollisionNotice> notices;
-		m_collision.Step(m_objects, notices);
+		vector<GimmickHitNotice> gimmickNotices;
+		m_collision.Step(m_objects, notices, gimmickNotices);
 
 		//壁・敵に当たった場所でヒットエフェクトを再生
 		if (m_efkManager != nullptr && m_hitEffect != nullptr)
@@ -282,16 +283,6 @@ void SceneGame::UpdatePhysics(float deltaTime)
 				m_efkManager->Play(m_hitEffect, hit.x, hit.y, hit.z);
 			}
 		}
-
-
-		// ギミックの衝突通知
-		vector<GimmickHitNotice> gimmickNotices;
-
-		m_collision.Step(
-			m_objects,
-			notices,
-			gimmickNotices
-		);
 
 		ApplyCollisionNotices(notices);
 
