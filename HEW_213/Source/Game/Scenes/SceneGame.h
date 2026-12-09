@@ -6,9 +6,13 @@
 #include "Engine/Graphics/StaticFbxModel.h"
 #include "Engine/Scene/Scene.h"
 
+#include "Game/Components/SpawnPointComponent.h"
+
 #include "Game/Input/BoardPointer.h"
+
 #include "Game/Systems/CollisionSystem.h"
 #include "Game/Systems/TurnSystem.h"
+
 #include "Game/UI/HudRenderer.h"
 
 #include <vector>
@@ -41,9 +45,12 @@ private:
 	void UpdatePlayerInput();
 	void UpdatePhysics(float deltaTime);
 	void ApplyCollisionNotices(const std::vector<CollisionNotice>& notices);
+	void ApplyGimmickNotices(const std::vector<GimmickHitNotice>& notices);
 	bool AnyMoving() const;
 	void FinishTurn();
+	bool FindSpawnPosition(GameObject& object, SpawnPointType type);
 	bool SpawnEnemy();
+	bool SpawnGimmick();
 	void UpdateHUD();
 	void DrawGameplayHUD();
 	bool LoadGameplayStage();
@@ -74,6 +81,7 @@ private: // Systems
 	int m_result = 0; // 0: playing, 1: clear, 2: game over
 	int m_completedShots = 0;
 	int m_spawnSerial = 0;
+	int m_gimmickSpawnSerial = 0;
 	int m_hasBoss = false;
 	int m_hadEnemies = false;
 	BoardPointer m_boardPointer;
@@ -86,6 +94,15 @@ private: // Systems
 	Effekseer::EffectRef m_chargeEffect;
 	Effekseer::EffectRef m_shotEffect;
 	Effekseer::Handle m_chargeHandle = -1;
+
+	// トゥーン描画で点光源を使用するか（OFFなら従来の平行光源）
+	bool m_useToonPointLight = true;
+
+	// カメラ追従をOFFにしたときのライトのワールド座標
+	DirectX::XMFLOAT3 m_lightPosition = { -25.0f, 50.0f, 0.0f };
+
+	// カメラの前方向へ光源を移動する距離（カメラ回転時の変化も確認できる）
+	float m_cameraLightForwardOffset = 1.5f;
 
 #ifdef _DEBUG
 private: // Debug
@@ -132,6 +149,8 @@ private: // Debug
 
 	// 戦闘デバッグモニターを表示するかしないか
 	bool m_showDebugMonitor = true;
+	// エディターカメラの位置にライトを合わせるか
+	bool m_lightFollowsEditorCamera = false;
 
 #endif
 };

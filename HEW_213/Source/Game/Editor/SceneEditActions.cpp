@@ -143,6 +143,35 @@ SceneEditResult SceneEditActions::Execute(
 	}
 
 	//========================================
+	// G‹›“G‚ÌV‹K¶¬
+	//========================================
+	case EditorAction::CreateEnemy:
+	{
+		pNewObject = GameObjectFactory::CreateEnemy();
+
+		if (!pNewObject)
+		{
+			result.error = "Failed to create Enemy.";
+		}
+
+		break;
+	}
+	//========================================
+	// G‹›“G‚ÌV‹K¶¬
+	//========================================
+	case EditorAction::CreateGimmick:
+	{
+		pNewObject = GameObjectFactory::CreateGimmick();
+
+		if (!pNewObject)
+		{
+			result.error = "Failed to create Gimmick.";
+		}
+
+		break;
+	}
+
+	//========================================
 	// FBXƒ‚ƒfƒ‹‚ğV‹K¶¬
 	//========================================
 	case EditorAction::CreateFbx:

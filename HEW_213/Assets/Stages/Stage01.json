@@ -2,258 +2,6 @@
     "objects": [
         {
             "color": [
-                0.39145904779434204,
-                0.39145904779434204,
-                0.39145904779434204,
-                1.0
-            ],
-            "components": [
-                {
-                    "enabled": true,
-                    "halfExtent": [
-                        8.0,
-                        0.25
-                    ],
-                    "radius": 0.5,
-                    "restitution": 1.0,
-                    "role": 3,
-                    "shape": 1,
-                    "type": "Collider"
-                },
-                {
-                    "enabled": true,
-                    "type": "ReflectionCounter"
-                }
-            ],
-            "name": "Wall+Z_xRot-90",
-            "transform": {
-                "position": [
-                    0.0,
-                    0.5,
-                    5.25
-                ],
-                "rotation": [
-                    -90.0,
-                    0.0,
-                    0.0
-                ],
-                "scale": [
-                    16.0,
-                    0.5,
-                    1.0
-                ]
-            },
-            "type": "Ground"
-        },
-        {
-            "color": [
-                0.3921568691730499,
-                0.3921568691730499,
-                0.3921568691730499,
-                1.0
-            ],
-            "components": [
-                {
-                    "enabled": true,
-                    "halfExtent": [
-                        8.0,
-                        0.25
-                    ],
-                    "radius": 0.5,
-                    "restitution": 1.0,
-                    "role": 3,
-                    "shape": 1,
-                    "type": "Collider"
-                }
-            ],
-            "name": "Wall-Z_xRot+90",
-            "transform": {
-                "position": [
-                    0.0,
-                    0.5,
-                    -5.25
-                ],
-                "rotation": [
-                    90.0,
-                    0.0,
-                    0.0
-                ],
-                "scale": [
-                    16.0,
-                    0.5,
-                    1.0
-                ]
-            },
-            "type": "Ground"
-        },
-        {
-            "color": [
-                0.3921568691730499,
-                0.3921568691730499,
-                0.3921568691730499,
-                1.0
-            ],
-            "components": [
-                {
-                    "enabled": true,
-                    "halfExtent": [
-                        0.25,
-                        5.0
-                    ],
-                    "radius": 0.5,
-                    "restitution": 1.0,
-                    "role": 3,
-                    "shape": 1,
-                    "type": "Collider"
-                }
-            ],
-            "name": "Wall+X_xRot+180_zRot+90",
-            "transform": {
-                "position": [
-                    7.75,
-                    0.5,
-                    0.0
-                ],
-                "rotation": [
-                    180.0,
-                    0.0,
-                    90.0
-                ],
-                "scale": [
-                    1.0,
-                    0.5,
-                    10.0
-                ]
-            },
-            "type": "Ground"
-        },
-        {
-            "color": [
-                0.3921568691730499,
-                0.3921568691730499,
-                0.3921568691730499,
-                1.0
-            ],
-            "components": [
-                {
-                    "enabled": true,
-                    "halfExtent": [
-                        0.25,
-                        5.0
-                    ],
-                    "radius": 0.5,
-                    "restitution": 1.0,
-                    "role": 3,
-                    "shape": 1,
-                    "type": "Collider"
-                }
-            ],
-            "name": "Wall-X_xRot+180_zRot-90",
-            "transform": {
-                "position": [
-                    -7.75,
-                    0.5,
-                    0.0
-                ],
-                "rotation": [
-                    180.0,
-                    0.0,
-                    -90.0
-                ],
-                "scale": [
-                    1.0,
-                    0.5,
-                    10.0
-                ]
-            },
-            "type": "Ground"
-        },
-        {
-            "color": [
-                0.3921568691730499,
-                0.3921568691730499,
-                0.3921568691730499,
-                1.0
-            ],
-            "components": [
-                {
-                    "enabled": true,
-                    "halfExtent": [
-                        0.5,
-                        0.5
-                    ],
-                    "radius": 0.5,
-                    "restitution": 1.0,
-                    "role": 3,
-                    "shape": 1,
-                    "type": "Collider"
-                }
-            ],
-            "name": "Box",
-            "shape": "Box",
-            "transform": {
-                "position": [
-                    2.4000000953674316,
-                    0.5,
-                    -0.20000000298023224
-                ],
-                "rotation": [
-                    0.0,
-                    0.0,
-                    0.0
-                ],
-                "scale": [
-                    1.0,
-                    1.0,
-                    1.0
-                ]
-            },
-            "type": "Primitive"
-        },
-        {
-            "color": [
-                0.3921568691730499,
-                0.3921568691730499,
-                0.3921568691730499,
-                1.0
-            ],
-            "components": [
-                {
-                    "enabled": true,
-                    "halfExtent": [
-                        0.5,
-                        0.5
-                    ],
-                    "radius": 0.5,
-                    "restitution": 1.0,
-                    "role": 3,
-                    "shape": 1,
-                    "type": "Collider"
-                }
-            ],
-            "name": "Box_Copy_Copy",
-            "shape": "Box",
-            "transform": {
-                "position": [
-                    -5.800000190734863,
-                    0.5,
-                    -3.0
-                ],
-                "rotation": [
-                    0.0,
-                    0.0,
-                    0.0
-                ],
-                "scale": [
-                    1.0,
-                    1.0,
-                    1.0
-                ]
-            },
-            "type": "Primitive"
-        },
-        {
-            "color": [
                 1.0,
                 1.0,
                 1.0,
@@ -297,6 +45,16 @@
             ],
             "modelPath": "Assets/Model/MainCharacter_01.fbx",
             "name": "Player",
+            "outline": {
+                "color": [
+                    0.4626334309577942,
+                    0.7992047071456909,
+                    1.0,
+                    1.0
+                ],
+                "enabled": true,
+                "width": 3
+            },
             "transform": {
                 "position": [
                     -5.0,
@@ -317,6 +75,12 @@
             "type": "Fbx"
         },
         {
+            "animation": {
+                "clips": {
+                    "Idle": "Assets/Model/Boss_Idle.fbx"
+                },
+                "default": "Idle"
+            },
             "color": [
                 1.0,
                 1.0,
@@ -338,22 +102,32 @@
                 },
                 {
                     "enabled": true,
-                    "maxHP": 5000,
+                    "maxHP": 10000,
                     "type": "Health"
                 }
             ],
-            "modelPath": "Assets/Model/Boss_01.fbx",
+            "modelPath": "Assets/Model/Boss_Idle.fbx",
             "name": "Boss_01",
+            "outline": {
+                "color": [
+                    1.0,
+                    0.7283468842506409,
+                    0.46619218587875366,
+                    1.0
+                ],
+                "enabled": true,
+                "width": 5
+            },
             "transform": {
                 "position": [
                     0.0,
-                    0.20000000298023224,
-                    6.25
+                    0.5,
+                    7.800000190734863
                 ],
                 "rotation": [
                     0.0,
                     0.0,
-                    0.0
+                    -90.0
                 ],
                 "scale": [
                     1.0,
@@ -373,11 +147,21 @@
             "components": [],
             "modelPath": "Assets/Model/Floor_03.fbx",
             "name": "Floor_03",
+            "outline": {
+                "color": [
+                    0.24911034107208252,
+                    0.002659538295120001,
+                    0.002659538295120001,
+                    1.0
+                ],
+                "enabled": false,
+                "width": 8
+            },
             "transform": {
                 "position": [
                     0.0,
                     0.0,
-                    0.0
+                    1.600000023841858
                 ],
                 "rotation": [
                     0.0,
@@ -385,9 +169,9 @@
                     0.0
                 ],
                 "scale": [
-                    0.8999999761581421,
+                    1.100000023841858,
                     1.0,
-                    0.6000000238418579
+                    0.800000011920929
                 ]
             },
             "type": "Fbx"
@@ -429,12 +213,22 @@
                     "type": "Health"
                 }
             ],
-            "modelPath": "Assets/Model/enemy_Subdivision.fbx",
+            "modelPath": "Assets/Model/enemy_lowPolygon.fbx",
             "name": "enemy_Subdivision",
+            "outline": {
+                "color": [
+                    1.0,
+                    0.4555160403251648,
+                    0.4555160403251648,
+                    1.0
+                ],
+                "enabled": true,
+                "width": 3
+            },
             "transform": {
                 "position": [
                     0.0,
-                    0.15000000596046448,
+                    0.20000000298023224,
                     0.0
                 ],
                 "rotation": [
@@ -449,18 +243,589 @@
                 ]
             },
             "type": "Fbx"
+        },
+        {
+            "color": [
+                1.0,
+                1.0,
+                1.0,
+                1.0
+            ],
+            "components": [
+                {
+                    "enabled": true,
+                    "halfExtent": [
+                        0.5,
+                        0.5
+                    ],
+                    "radius": 0.699999988079071,
+                    "restitution": 1.0,
+                    "role": 1,
+                    "shape": 0,
+                    "type": "Collider"
+                },
+                {
+                    "deceleration": 15.0,
+                    "enabled": true,
+                    "maxSpeed": 100.0,
+                    "stopSpeed": 0.05000000074505806,
+                    "type": "BallMotion"
+                },
+                {
+                    "enabled": true,
+                    "type": "ReflectionCounter"
+                },
+                {
+                    "enabled": true,
+                    "maxHP": 1000,
+                    "type": "Health"
+                }
+            ],
+            "modelPath": "Assets/Model/enemy_LowPolygon.fbx",
+            "name": "enemy_lowPolygon",
+            "outline": {
+                "color": [
+                    1.0,
+                    0.4804270267486572,
+                    0.4804270267486572,
+                    1.0
+                ],
+                "enabled": true,
+                "width": 3
+            },
+            "transform": {
+                "position": [
+                    -2.299999952316284,
+                    0.20000000298023224,
+                    -2.450000047683716
+                ],
+                "rotation": [
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "scale": [
+                    0.4000000059604645,
+                    0.4000000059604645,
+                    0.4000000059604645
+                ]
+            },
+            "type": "Fbx"
+        },
+        {
+            "color": [
+                1.0,
+                1.0,
+                1.0,
+                1.0
+            ],
+            "components": [
+                {
+                    "enabled": true,
+                    "halfExtent": [
+                        0.5,
+                        0.5
+                    ],
+                    "radius": 0.5,
+                    "restitution": 1.0,
+                    "role": 3,
+                    "shape": 1,
+                    "type": "Collider"
+                }
+            ],
+            "modelPath": "Assets/Model/wood_box.fbx",
+            "name": "wood_box",
+            "outline": {
+                "color": [
+                    0.35231316089630127,
+                    0.12788590788841248,
+                    0.0,
+                    1.0
+                ],
+                "enabled": true,
+                "width": 3
+            },
+            "transform": {
+                "position": [
+                    2.4000000953674316,
+                    0.0,
+                    0.3499999940395355
+                ],
+                "rotation": [
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            },
+            "type": "Fbx"
+        },
+        {
+            "color": [
+                1.0,
+                1.0,
+                1.0,
+                1.0
+            ],
+            "components": [
+                {
+                    "enabled": true,
+                    "halfExtent": [
+                        10.300000190734863,
+                        0.30000001192092896
+                    ],
+                    "radius": 0.5,
+                    "restitution": 1.0,
+                    "role": 3,
+                    "shape": 1,
+                    "type": "Collider"
+                }
+            ],
+            "modelPath": "Assets/Model/stone_wall.fbx",
+            "name": "joint_wall",
+            "outline": {
+                "color": [
+                    0.07999999821186066,
+                    0.10000000149011612,
+                    0.1599999964237213,
+                    1.0
+                ],
+                "enabled": true,
+                "width": 3
+            },
+            "transform": {
+                "position": [
+                    0.0,
+                    0.0,
+                    7.800000190734863
+                ],
+                "rotation": [
+                    0.0,
+                    90.0,
+                    0.0
+                ],
+                "scale": [
+                    1.0,
+                    0.6499999761581421,
+                    1.0850000381469727
+                ]
+            },
+            "type": "Fbx"
+        },
+        {
+            "color": [
+                1.0,
+                1.0,
+                1.0,
+                1.0
+            ],
+            "components": [
+                {
+                    "enabled": true,
+                    "halfExtent": [
+                        10.300000190734863,
+                        0.30000001192092896
+                    ],
+                    "radius": 0.5,
+                    "restitution": 1.0,
+                    "role": 3,
+                    "shape": 1,
+                    "type": "Collider"
+                }
+            ],
+            "modelPath": "Assets/Model/stone_wall.fbx",
+            "name": "joint_wall_Copy",
+            "outline": {
+                "color": [
+                    0.07999999821186066,
+                    0.10000000149011612,
+                    0.1599999964237213,
+                    1.0
+                ],
+                "enabled": true,
+                "width": 3
+            },
+            "transform": {
+                "position": [
+                    0.0,
+                    0.0,
+                    -5.5
+                ],
+                "rotation": [
+                    0.0,
+                    90.0,
+                    0.0
+                ],
+                "scale": [
+                    1.0,
+                    0.6499999761581421,
+                    1.0850000381469727
+                ]
+            },
+            "type": "Fbx"
+        },
+        {
+            "color": [
+                1.0,
+                1.0,
+                1.0,
+                1.0
+            ],
+            "components": [
+                {
+                    "enabled": true,
+                    "halfExtent": [
+                        0.30000001192092896,
+                        7.0
+                    ],
+                    "radius": 0.5,
+                    "restitution": 1.0,
+                    "role": 3,
+                    "shape": 1,
+                    "type": "Collider"
+                }
+            ],
+            "modelPath": "Assets/Model/stone_wall.fbx",
+            "name": "joint_wall_Copy_Copy",
+            "outline": {
+                "color": [
+                    0.07999999821186066,
+                    0.10000000149011612,
+                    0.1599999964237213,
+                    1.0
+                ],
+                "enabled": true,
+                "width": 3
+            },
+            "transform": {
+                "position": [
+                    -9.75,
+                    0.0,
+                    1.149999976158142
+                ],
+                "rotation": [
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "scale": [
+                    1.0,
+                    0.6499999761581421,
+                    0.7350000143051147
+                ]
+            },
+            "type": "Fbx"
+        },
+        {
+            "color": [
+                1.0,
+                1.0,
+                1.0,
+                1.0
+            ],
+            "components": [
+                {
+                    "enabled": true,
+                    "halfExtent": [
+                        0.30000001192092896,
+                        7.0
+                    ],
+                    "radius": 0.5,
+                    "restitution": 1.0,
+                    "role": 3,
+                    "shape": 1,
+                    "type": "Collider"
+                }
+            ],
+            "modelPath": "Assets/Model/stone_wall.fbx",
+            "name": "joint_wall_Copy_Copy_Copy",
+            "outline": {
+                "color": [
+                    0.07999999821186066,
+                    0.10000000149011612,
+                    0.1599999964237213,
+                    1.0
+                ],
+                "enabled": true,
+                "width": 3
+            },
+            "transform": {
+                "position": [
+                    9.75,
+                    0.0,
+                    1.149999976158142
+                ],
+                "rotation": [
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "scale": [
+                    1.0,
+                    0.6499999761581421,
+                    0.7350000143051147
+                ]
+            },
+            "type": "Fbx"
+        },
+        {
+            "color": [
+                1.0,
+                1.0,
+                1.0,
+                1.0
+            ],
+            "components": [],
+            "modelPath": "Assets/Model/joint_wall.fbx",
+            "name": "joint_wall_1",
+            "outline": {
+                "color": [
+                    0.07999999821186066,
+                    0.10000000149011612,
+                    0.1599999964237213,
+                    1.0
+                ],
+                "enabled": true,
+                "width": 3
+            },
+            "transform": {
+                "position": [
+                    -9.75,
+                    0.0,
+                    -5.5
+                ],
+                "rotation": [
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            },
+            "type": "Fbx"
+        },
+        {
+            "color": [
+                1.0,
+                1.0,
+                1.0,
+                1.0
+            ],
+            "components": [],
+            "modelPath": "Assets/Model/joint_wall.fbx",
+            "name": "joint_wall_1_Copy",
+            "outline": {
+                "color": [
+                    0.07999999821186066,
+                    0.10000000149011612,
+                    0.1599999964237213,
+                    1.0
+                ],
+                "enabled": true,
+                "width": 3
+            },
+            "transform": {
+                "position": [
+                    9.75,
+                    0.0,
+                    -5.5
+                ],
+                "rotation": [
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            },
+            "type": "Fbx"
+        },
+        {
+            "color": [
+                1.0,
+                1.0,
+                1.0,
+                1.0
+            ],
+            "components": [],
+            "modelPath": "Assets/Model/joint_wall.fbx",
+            "name": "joint_wall_1_Copy_1",
+            "outline": {
+                "color": [
+                    0.07999999821186066,
+                    0.10000000149011612,
+                    0.1599999964237213,
+                    1.0
+                ],
+                "enabled": true,
+                "width": 3
+            },
+            "transform": {
+                "position": [
+                    -9.75,
+                    0.0,
+                    7.800000190734863
+                ],
+                "rotation": [
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            },
+            "type": "Fbx"
+        },
+        {
+            "color": [
+                1.0,
+                1.0,
+                1.0,
+                1.0
+            ],
+            "components": [],
+            "modelPath": "Assets/Model/joint_wall.fbx",
+            "name": "joint_wall_1_Copy_1_Copy",
+            "outline": {
+                "color": [
+                    0.07999999821186066,
+                    0.10000000149011612,
+                    0.1599999964237213,
+                    1.0
+                ],
+                "enabled": true,
+                "width": 3
+            },
+            "transform": {
+                "position": [
+                    9.75,
+                    0.0,
+                    7.800000190734863
+                ],
+                "rotation": [
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            },
+            "type": "Fbx"
+        },
+        {
+            "color": [
+                1.0,
+                1.0,
+                1.0,
+                1.0
+            ],
+            "components": [
+                {
+                    "enabled": true,
+                    "halfExtent": [
+                        0.5,
+                        0.5
+                    ],
+                    "radius": 0.5,
+                    "restitution": 1.0,
+                    "role": 3,
+                    "shape": 1,
+                    "type": "Collider"
+                }
+            ],
+            "modelPath": "Assets/Model/wood_box.fbx",
+            "name": "wood_box_Copy",
+            "outline": {
+                "color": [
+                    0.35231316089630127,
+                    0.12788590788841248,
+                    0.0,
+                    1.0
+                ],
+                "enabled": true,
+                "width": 3
+            },
+            "transform": {
+                "position": [
+                    -6.099999904632568,
+                    0.0,
+                    -1.850000023841858
+                ],
+                "rotation": [
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            },
+            "type": "Fbx"
+        },
+        {
+            "color": [
+                1.0,
+                1.0,
+                1.0,
+                1.0
+            ],
+            "components": [
+                {
+                    "enabled": true,
+                    "spawnType": 0,
+                    "type": "SpawnPoint"
+                }
+            ],
+            "name": "SpawnEnemy",
+            "shape": "Box",
+            "transform": {
+                "position": [
+                    -2.549999952316284,
+                    1.0,
+                    0.0
+                ],
+                "rotation": [
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            },
+            "type": "Primitive"
         }
     ],
     "playCamera": {
         "look": [
             0.0,
-            10.984777450561523,
-            -6.526261806488037
+            14.203595161437988,
+            -7.412365913391113
         ],
         "position": [
             0.0,
-            11.772883415222168,
-            -7.141801834106445
+            14.989851951599121,
+            -8.030265808105469
         ]
     },
     "version": 1

@@ -13,6 +13,7 @@
 #include "Engine/Input/Input.h"
 #include "ThirdParty/nlohmann/json.hpp"
 
+#include "Engine/Graphics/DirectX/DirectX.h"
 #include "Engine/Graphics/DirectX/ShaderList.h"
 #include "Engine/Graphics/Geometory.h"
 
@@ -26,8 +27,6 @@
 #include "Game/Objects/PrimitiveObject.h"
 #include "Game/Objects/FbxObject.h"
 
-#include "Engine/Graphics/DirectX/DirectX.h"
-
 #include "Game/Components/BallMotionComponent.h"
 #include "Game/Components/ColliderComponent.h"
 #include "Game/Components/HealthComponent.h"
@@ -35,6 +34,8 @@
 #include "Game/Components/PlayerInputComponent.h"
 #include "Game/Components/PlayerLaunchComponent.h"
 #include "Game/Components/ReflectionCounterComponent.h"
+
+#include "Game/Rendering/SilhouetteOutlineRenderer.h"
 
 #include "Game/Systems/DamageFormula.h"
 
@@ -44,6 +45,7 @@
 #include <algorithm>
 #include <cmath>
 #include <string>
+#include <vector>
 
 #ifdef _DEBUG
 #include "Engine/Debug/DebugEditor.h"
@@ -130,10 +132,6 @@ SceneGame::SceneGame()
 			"HUD Error", MB_OK | MB_ICONERROR);
 	}
 
-#ifndef _DEBUG
-	ResetGamePlay();
-#endif
-
 	//========================================
 	// 保存済みステージを自動読み込み
 	//========================================
@@ -145,7 +143,7 @@ SceneGame::SceneGame()
 	// ファイルが存在する場合だけ読み込む
 	if (attributes != INVALID_FILE_ATTRIBUTES)
 	{
-		std::string error;
+		string error;
 
 		if (!SceneSerializer::Load(
 			kStageFilePath,
@@ -162,6 +160,56 @@ SceneGame::SceneGame()
 			);
 		}
 	}
+
+	//========================================
+	// ボスの待機アニメーション再生テスト
+	//========================================
+
+	for (auto& object : m_objects)
+	{
+		if (!object || object->GetName() != "Boss_01")
+		{
+			continue;
+		}
+
+		// 既存のボスオブジェクトを取得
+		FbxObject* boss =
+			dynamic_cast<FbxObject*>(object.get());
+
+		if (!boss) break;
+
+		// ボーンとアニメーションが入ったFBXへ変更
+		if (!boss->SetModelPath(
+			"Assets/Model/Boss_Idle.fbx"))
+		{
+			MessageBoxA(
+				nullptr,
+				"ボスのFBX読み込みに失敗しました。",
+				"Animation Error",
+				MB_OK | MB_ICONERROR
+			);
+			break;
+		}
+
+		// 待機モーションを登録
+		if (!boss->AddAnimationClip(
+			"Idle",
+			"Assets/Model/Boss_Idle.fbx"))
+		{
+			MessageBox(NULL, "待機アニメーションの登録に失敗しました。",
+				"Animation Error", MB_OK | MB_ICONERROR);
+			break;
+		}
+
+		// 待機モーションのループ再生を開始
+		boss->SetDefaultAnimation("Idle");
+
+		break;
+	}
+
+#ifndef _DEBUG
+	ResetGamePlay();
+#endif
 }
 
 
@@ -269,6 +317,20 @@ void SceneGame::Update()
 		}
 	}
 
+		// 通常のGameObject::Update()はComponentだけを更新する
+		// ボーンアニメーションの再生時間は、Play中にここで1回だけ進める
+		for (auto& object : m_objects)
+		{
+			if (!object || !object->IsActive()) continue;
+
+			FbxObject* fbx = dynamic_cast<FbxObject*>(object.get());
+			if (fbx)
+			{
+				fbx->UpdateAnimation(deltaTime);
+			}
+		}
+	}
+
 	//========================================
 	// カメラ更新
 	//========================================
@@ -301,8 +363,10 @@ void SceneGame::Draw()
 	// ライティング設定
 	//========================================
 	ShaderList::SetLight(
-		XMFLOAT4(1.2f, 1.2f, 1.2f, 1.0f),
-		XMFLOAT3(0.0f, -1.0f, 0.0f)
+		// 白いライト
+		XMFLOAT4(1.0f, 1.0f, 1.0f, 1.0f),
+		// ライトの方向
+		XMFLOAT3(0.5f, -1.0f, 0.0f)
 	);
 
 	//========================================
@@ -312,12 +376,55 @@ void SceneGame::Draw()
 	Camera* pRenderCamera = m_pPlayCamera.get();
 
 #ifdef _DEBUG
-	// Edit Modeの場合だけDebugカメラを使用
 	if (m_isEditMode)
 	{
 		pRenderCamera = m_pCamera.get();
 	}
 #endif
+
+	//========================================
+	// トゥーン用の点光源を描画カメラへ追従させる
+	//========================================
+	// 平行光源は従来どおりSetLight()で設定されているため、
+	// 点光源をOFFにすると旧トゥーン描画へ戻る
+	XMFLOAT3 toonLightPosition = m_lightPosition;
+	bool followCamera = true;
+
+#ifdef _DEBUG
+	// Edit Modeでは編集カメラ、Play Modeではプレイカメラを使用する
+	followCamera = m_lightFollowsEditorCamera;
+#endif
+
+	if (followCamera)
+	{
+		const XMFLOAT3 cameraPosition = pRenderCamera->GetPos();
+		const XMFLOAT3 cameraLook = pRenderCamera->GetLook();
+
+		// カメラが見ている前方向を求める
+		XMVECTOR forward = XMVectorSubtract(
+			XMLoadFloat3(&cameraLook),
+			XMLoadFloat3(&cameraPosition)
+		);
+
+		if (XMVectorGetX(XMVector3LengthSq(forward)) > 0.000001f)
+		{
+			forward = XMVector3Normalize(forward);
+		}
+		else
+		{
+			forward = XMVectorSet(0.0f, 0.0f, 1.0f, 0.0f);
+		}
+
+		// カメラ前方へ少しずらし、回転時にも光源位置が変化するようにする
+		const XMVECTOR position = XMVectorAdd(
+			XMLoadFloat3(&cameraPosition),
+			XMVectorScale(forward, m_cameraLightForwardOffset)
+		);
+		XMStoreFloat3(&toonLightPosition, position);
+	}
+
+	// 通常トゥーンとノーマルマップ用の両方に同じ光源を送る
+	ShaderList::SetToonPointLight(toonLightPosition, m_useToonPointLight);
 
 	//========================================
 	// カメラ行列の設定
@@ -343,6 +450,39 @@ void SceneGame::Draw()
 			pObject->Draw();
 		}
 	}
+
+	//========================================
+	// シルエットアウトライン一括描画
+	//========================================
+	// 輪郭を描くFBXの一覧
+	vector<const FbxObject*> outlineObjects;
+
+	// メモリの再確保を減らす
+	outlineObjects.reserve(m_objects.size());
+
+	// すべてのゲームオブジェクトを確認
+	for (const auto& pObject : m_objects)
+	{
+		// 無効なオブジェクトを除外
+		if (!pObject || !pObject->IsActive()) continue;
+
+		// FBXオブジェクトなら取得
+		const FbxObject* pFbx =
+			dynamic_cast<const FbxObject*>(
+				pObject.get()
+				);
+
+		if (!pFbx) continue;
+
+		// 輪郭線が無効なモデルを除外
+		if (!pFbx->IsOutlineEnabled()) continue;
+
+		// 一括描画する対象として登録
+		outlineObjects.push_back(pFbx);
+	}
+
+	// すべてのモデルの輪郭をまとめて描画
+	SilhouetteOutlineRenderer::DrawBatch(outlineObjects);
 
 	//========================================
 	// エフェクトを描画
@@ -428,26 +568,26 @@ void SceneGame::DrawEditor()
 	if (DebugEditor::TryGetSceneClick(
 		mouseX,
 		mouseY,
+		viewportWidth,
+		viewportHeight))
+	{
+		// Raycastでオブジェクトを探す
+		int selectedIndex = SceneRayPicker::Pick(
+			m_objects,
+			*m_pCamera,
+			mouseX,
+			mouseY,
 			viewportWidth,
-			viewportHeight))
-			{
-				// Raycastでオブジェクトを探す
-				int selectedIndex = SceneRayPicker::Pick(
-					m_objects,
-					*m_pCamera,
-					mouseX,
-					mouseY,
-					viewportWidth,
-					viewportHeight
-				);
+			viewportHeight
+		);
 
-				// オブジェクトに当たった場合だけ選択
-				if (selectedIndex >= 0)
-				{
-					DebugEditor::SetSelectedObjectIndex(
-						selectedIndex
-					);
-				}
+		// オブジェクトに当たった場合だけ選択
+		if (selectedIndex >= 0)
+		{
+			DebugEditor::SetSelectedObjectIndex(
+				selectedIndex
+			);
+		}
 	}
 
 	//========================================
@@ -546,6 +686,38 @@ void SceneGame::DrawColliderDebugPanel()
 		TextUnformatted("White = Hit (9 frames)");
 	}
 	End();
+
+	//========================================
+	// ライト調整用のデバッグウィンドウ
+	//========================================
+	if (Begin("Light Settings"))
+	{
+		// OFFにすると従来の平行光源の描画へ戻る
+		Checkbox("Use Toon Point Light", &m_useToonPointLight);
+
+		if (m_useToonPointLight)
+		{
+			// 現在描画に使用しているカメラへ光源を追従させる
+			Checkbox("Follow Active Camera", &m_lightFollowsEditorCamera);
+
+			if (m_lightFollowsEditorCamera)
+			{
+				// 前方オフセットを増減すると、カメラ回転でも光源の位置が変わる
+				DragFloat("Forward Offset", &m_cameraLightForwardOffset, 0.05f, 0.0f, 20.0f);
+				TextUnformatted("Edit: editor camera / Play: play camera");
+			}
+			else
+			{
+				// カメラ追従をOFFにした場合は手動でワールド座標を指定する
+				DragFloat3("Light Position", &m_lightPosition.x, 0.05f);
+			}
+		}
+		else
+		{
+			TextUnformatted("Directional light (previous Toon lighting)");
+		}
+	}
+	End();
 }
 #endif
 
@@ -573,6 +745,7 @@ void SceneGame::DrawColliderDebug()
 	for (auto& pObject : m_objects)
 	{
 		if (!pObject || !pObject->IsActive()) continue;
+
 		auto* pCollider = pObject->GetComponent<ColliderComponent>();
 		if (pCollider)
 		{
@@ -584,9 +757,13 @@ void SceneGame::DrawColliderDebug()
 	GetContext()->OMSetDepthStencilState(pDepth, stencil);
 	GetContext()->OMSetBlendState(pBlend, blendFactor, sampleMask);
 	if (pDepth)
+	{
 		pDepth->Release();
+	}
 	if (pBlend)
+	{
 		pBlend->Release();
+	}
 }
 #endif
 

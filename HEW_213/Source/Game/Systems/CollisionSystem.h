@@ -14,7 +14,8 @@ public:
 	// í ímÇÕåƒÇ—èoÇµíºå„Ç…è¡îÔÅB
 	void Step(
 		const std::vector<std::unique_ptr<GameObject>>& objects,
-		std::vector<CollisionNotice>& outNotices);
+		std::vector<CollisionNotice>& outNotices,
+		std::vector<GimmickHitNotice>& outGimmickNotices);
 
 	static bool Detect(
 		GameObject& objectA, GameObject& objectB, Contact& outContacts);
@@ -42,5 +43,6 @@ private:
 	void SolvePair(
 		GameObject& objectA, GameObject& objectB,
 		std::vector<CollisionNotice>& outNotices,
+		std::vector<GimmickHitNotice>& outGimmickNotices,
 		std::vector<HitPair>& currentContacts);
 };

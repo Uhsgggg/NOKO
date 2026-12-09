@@ -197,9 +197,7 @@ namespace
 			);
 
 			// モデル選択コンボ
-			if (BeginCombo(
-				"FBX File",
-				pFbx->GetModelPath().c_str()))
+			if (BeginCombo("FBX File", pFbx->GetModelPath().c_str()))
 			{
 				const auto files = FindFbxFiles();
 				for (const string& path : files)
@@ -220,6 +218,40 @@ namespace
 				}
 
 				EndCombo();
+			}
+
+			//========================================
+			// アウトライン設定
+			//========================================
+			Separator();
+
+			Text("アウトライン");
+
+			// 有効・無効
+			bool enabled = pFbx->IsOutlineEnabled();
+
+			if (Checkbox("輪郭線を表示", &enabled))
+			{
+				pFbx->SetOutlineEnabled(enabled);
+			}
+
+			// 色の設定
+			if (enabled)
+			{
+				XMFLOAT4 outlineColor = pFbx->GetOutlineColor();
+
+				if (ColorEdit3("輪郭線の色", &outlineColor.x))
+				{
+					pFbx->SetOutlineColor(outlineColor);
+				}
+			}
+
+			// 線幅
+			int widthPx = pFbx->GetOutlineWidth();
+
+			if (SliderInt("Outline Width (px)", &widthPx, 1, 8))
+			{
+				pFbx->SetOutlineWidth(widthPx);
 			}
 		}
 
@@ -719,6 +751,17 @@ EditorCommand DebugEditor::DrawScene(
 		//====================
 		if (BeginMenu("FBX Models"))
 		{
+			// 初期設定済みの雑魚敵を生成する
+			if (MenuItem("雑魚敵"))
+			{
+				command.action = EditorAction::CreateEnemy;
+			}
+			// 初期設定済みのギミックを生成する
+			if (MenuItem("爆発ギミック"))
+			{
+				command.action = EditorAction::CreateGimmick;
+			}
+
 			// Assets/Modelからファイル一覧を取得
 			vector<string> files = FindFbxFiles();
 
@@ -751,7 +794,7 @@ EditorCommand DebugEditor::DrawScene(
 			ImGui::EndMenu();
 		}
 
-		EndPopup();
+		ImGui::EndPopup();
 	}
 
 	//====================

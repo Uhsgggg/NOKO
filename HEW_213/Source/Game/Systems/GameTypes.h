@@ -61,6 +61,14 @@ struct CollisionNotice
 	int reflectionCount = 0; // 反射回数
 	int attackLevel = 0; // 強化値
 };
+struct GimmickHitNotice
+{
+	GameObject* hitObject = nullptr;
+	GameObject* gimmick = nullptr;
+
+	// ギミックから反射した物体へ向かう法線
+	BoardVec2 reflectionNormal;
+};
 struct HitEvent
 {
 	float x = 0.0f;
