@@ -95,8 +95,14 @@ private: // Systems
 	Effekseer::EffectRef m_shotEffect;
 	Effekseer::Handle m_chargeHandle = -1;
 
-	// トゥーン描画で点光源を使用するか（OFFなら従来の平行光源）
-	bool m_useToonPointLight = true;
+	// ワールド共通の点光源を使うかどうか
+	bool m_useWorldPointLight = true;
+
+	// ワールド共通のライト色
+	DirectX::XMFLOAT4 m_worldLightColor = { 1.0f, 1.0f, 1.0f, 1.0f };
+
+	// 平行光源の方向
+	DirectX::XMFLOAT3 m_worldLightDirection = { 0.5f, -1.0f, 0.0f };
 
 	// カメラ追従をOFFにしたときのライトのワールド座標
 	DirectX::XMFLOAT3 m_lightPosition = { -25.0f, 50.0f, 0.0f };
@@ -110,6 +116,8 @@ private: // Debug
 	void UpdateColliderDebug();
 	void DrawColliderDebug();
 	void DrawColliderDebugPanel();
+	void DrawLightingDebugPanel();
+	void DrawShaderBindingDebugPanel();
 	void DrawDamageMonitor();
 	void DrawMotionMonitor();
 	// Play Modeを開始する
