@@ -161,52 +161,6 @@ SceneGame::SceneGame()
 		}
 	}
 
-	//========================================
-	// ボスの待機アニメーション再生テスト
-	//========================================
-
-	for (auto& object : m_objects)
-	{
-		if (!object || object->GetName() != "Boss_01")
-		{
-			continue;
-		}
-
-		// 既存のボスオブジェクトを取得
-		FbxObject* boss =
-			dynamic_cast<FbxObject*>(object.get());
-
-		if (!boss) break;
-
-		// ボーンとアニメーションが入ったFBXへ変更
-		if (!boss->SetModelPath(
-			"Assets/Model/Boss_Idle.fbx"))
-		{
-			MessageBoxA(
-				nullptr,
-				"ボスのFBX読み込みに失敗しました。",
-				"Animation Error",
-				MB_OK | MB_ICONERROR
-			);
-			break;
-		}
-
-		// 待機モーションを登録
-		if (!boss->AddAnimationClip(
-			"Idle",
-			"Assets/Model/Boss_Idle.fbx"))
-		{
-			MessageBox(NULL, "待機アニメーションの登録に失敗しました。",
-				"Animation Error", MB_OK | MB_ICONERROR);
-			break;
-		}
-
-		// 待機モーションのループ再生を開始
-		boss->SetDefaultAnimation("Idle");
-
-		break;
-	}
-
 #ifndef _DEBUG
 	ResetGamePlay();
 #endif

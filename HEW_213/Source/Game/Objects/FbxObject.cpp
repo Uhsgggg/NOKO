@@ -2,6 +2,8 @@
 
 #include "Engine/Graphics/ModelManager.h"
 
+#include "Game/Animation/AnimationPresetLibrary.h"
+
 #include <utility>
 #include <algorithm>
 #include <cmath>
@@ -50,36 +52,112 @@ FbxObject::FbxObject()
 //========================================
 bool FbxObject::SetModelPath(const string& filePath)
 {
-	if (filePath.empty())
-	{
-		return false;
-	}
+    // ファイルパスが空なら読み込まない
+    if (filePath.empty())
+    {
+        return false;
+    }
 
-	// 同じモデルなら読み込み直さない
-	if (m_modelPath == filePath && m_model)
-	{
-		return true;
-	}
+    //========================================
+    // モデルに対応するアニメーション設定を探す
+    //========================================
 
-	// ModelManagerからモデルを取得
-	shared_ptr<StaticFbxModel> pLoaded =
-		ModelManager::GetInstance().Load(filePath);
+    const AnimationPresetLibrary::Preset* preset =
+        AnimationPresetLibrary::Find(filePath);
 
-    // 読み込み失敗時は以前のモデルを維持
-	if (!pLoaded)
-	{
-		return false;
-	}
+    // 設定が存在する場合はボーン付きFBXを使用する
+    const string resolvedPath =
+        preset ? preset->modelPath : filePath;
 
-	// 読み込み成功後に切り替える
-	m_model = move(pLoaded);
-	m_modelPath = filePath;
-    m_skinnedModel.reset();
-    m_animator.SetModel(nullptr);
+    // 同じモデルが設定済みなら読み込み直さない
+    if (m_modelPath == resolvedPath && m_model)
+    {
+        return true;
+    }
+
+    //========================================
+    // モデルの読み込み
+    //========================================
+
+    shared_ptr<StaticFbxModel> pLoaded =
+        ModelManager::GetInstance().Load(resolvedPath);
+
+    // 読み込みに失敗した場合は以前のモデルを維持する
+    if (!pLoaded)
+    {
+        return false;
+    }
+
+    // ボーン付きモデルの共有データ
+    shared_ptr<SkinnedFbxModel> pAnimatedModel;
+
+    //========================================
+    // アニメーションの読み込み
+    //========================================
+
+    if (preset)
+    {
+        // ボーン・スキンウェイト付きモデルを読み込む
+        pAnimatedModel = LoadSkinnedShared(resolvedPath);
+
+        if (!pAnimatedModel) return false;
+
+        // 登録されているモーションを順番に読み込む
+        for (size_t i = 0; i < preset->clipCount; ++i)
+        {
+            const auto& clip = preset->clips[i];
+
+            if (!pAnimatedModel->AddClip(
+                clip.name,
+                clip.path))
+            {
+                return false;
+            }
+        }
+
+        // デフォルトモーションが登録されているか確認する
+        if (!pAnimatedModel->HasClip(preset->defaultClip))
+        {
+            return false;
+        }
+    }
+
+    //========================================
+    // 読み込みに成功したモデルを反映する
+    //========================================
+
+    m_model = move(pLoaded);
+    m_modelPath = resolvedPath;
+
+    // ボーン付きモデルを保持する
+    m_skinnedModel = move(pAnimatedModel);
+
+    // 個別のアニメーターへモデルを設定する
+    m_animator.SetModel(m_skinnedModel);
+
+    // 以前のモーション登録情報を初期化する
     m_animationFiles.clear();
     m_defaultAnimation.clear();
 
-	return true;
+    //========================================
+    // デフォルトモーションの設定
+    //========================================
+
+    if (preset)
+    {
+        // JSON保存に使用するモーション情報を保持する
+        for (size_t i = 0; i < preset->clipCount; ++i)
+        {
+            const auto& clip = preset->clips[i];
+
+            m_animationFiles[clip.name] = clip.path;
+        }
+
+        // 初期モーションをループ再生する
+        SetDefaultAnimation(preset->defaultClip);
+    }
+
+    return true;
 }
 
 //========================================

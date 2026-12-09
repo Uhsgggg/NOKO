@@ -163,6 +163,9 @@
     <Filter Include="ヘッダー ファイル\Game\Renderer">
       <UniqueIdentifier>{2f325a94-794f-4645-97cf-bd5c6e53f0cf}</UniqueIdentifier>
     </Filter>
+    <Filter Include="ヘッダー ファイル\Game\Animation">
+      <UniqueIdentifier>{7419b712-f73d-42f9-ba0b-8d84861a0afe}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Source\App\Main.cpp">
@@ -330,17 +333,17 @@
     <ClCompile Include="Source\Game\Rendering\SilhouetteOutlineRenderer.cpp">
       <Filter>ソース ファイル\Game\Rendering</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Engine\Graphics\SkinnedFbxModel.cpp">
-      <Filter>ソース ファイル</Filter>
-    </ClCompile>
     <ClCompile Include="Source\Game\Components\ExplosionGimmickComponent.cpp">
-      <Filter>ソース ファイル</Filter>
+      <Filter>ソース ファイル\Game\Components</Filter>
     </ClCompile>
     <ClCompile Include="Source\Game\Components\SpawnPointComponent.cpp">
-      <Filter>ソース ファイル</Filter>
+      <Filter>ソース ファイル\Game\Components</Filter>
     </ClCompile>
     <ClCompile Include="Source\Game\Scenes\SceneGimmick.cpp">
-      <Filter>ソース ファイル</Filter>
+      <Filter>ソース ファイル\Game\Scenes</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Engine\Graphics\SkinnedFbxModel.cpp">
+      <Filter>ソース ファイル\Engine\Graphics</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -525,16 +528,19 @@
       <Filter>ヘッダー ファイル\Game\Renderer</Filter>
     </ClInclude>
     <ClInclude Include="Source\Engine\Graphics\NormalMapLoader.h">
-      <Filter>ヘッダー ファイル</Filter>
+      <Filter>ヘッダー ファイル\Engine\Graphics</Filter>
     </ClInclude>
     <ClInclude Include="Source\Engine\Graphics\SkinnedFbxModel.h">
-      <Filter>ヘッダー ファイル</Filter>
+      <Filter>ヘッダー ファイル\Engine\Graphics</Filter>
     </ClInclude>
     <ClInclude Include="Source\Game\Components\ExplosionGimmickComponent.h">
-      <Filter>ヘッダー ファイル</Filter>
+      <Filter>ヘッダー ファイル\Game\Components</Filter>
     </ClInclude>
     <ClInclude Include="Source\Game\Components\SpawnPointComponent.h">
-      <Filter>ヘッダー ファイル</Filter>
+      <Filter>ヘッダー ファイル\Game\Components</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\Animation\AnimationPresetLibrary.h">
+      <Filter>ヘッダー ファイル\Game\Animation</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
