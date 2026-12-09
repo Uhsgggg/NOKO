@@ -1,34 +1,9 @@
 #include "CommonPS.hlsli"
+#include "WorldLighting.hlsli"
 
 // t0：通常のカラーテクスチャ
 // t1：トゥーンランプテクスチャ
 Texture2D toonRamp : register(t1);
-
-// 点光源の位置と有効フラグを受け取る（xyz：ワールド座標、w：有効状態）
-// ノーマルマップの有無にかかわらず同じ光源を使用する
-cbuffer ToonPointLight : register(b3)
-{
-	float4 toonLightPositionEnabled;
-};
-
-// ピクセルのワールド座標からライトに向かう方向を計算する
-float3 GetToonLightDirection(float3 worldPosition)
-{
-    // 点光源を使わない場合は既存の平行光源に戻す
-	float3 direction = normalize(-lightDir.xyz);
-	if (toonLightPositionEnabled.w > 0.5f)
-	{
-		float3 toLight = toonLightPositionEnabled.xyz - worldPosition;
-		float distanceSquared = dot(toLight, toLight);
-
-        // ライトとピクセルが同じ位置の場合は0除算を避ける
-		if (distanceSquared > 0.000001f)
-		{
-			direction = toLight * rsqrt(distanceSquared);
-		}
-	}
-	return direction;
-}
 
 // ノーマルマップを使用しない従来のトゥーン描画
 // 4段階のトゥーンシェーダー
@@ -57,7 +32,7 @@ float4 main(PS_IN_WORLD pin) : SV_TARGET
     //========================================
     
 	float3 N = normalize(pin.normal);
-	float3 L = GetToonLightDirection(pin.wPos.xyz);
+	float3 L = GetWorldLightDirection(pin.wPos.xyz);
     
 	float lightAmount = saturate(dot(N, L));
     

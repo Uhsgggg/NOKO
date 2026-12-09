@@ -43,7 +43,7 @@
                     "type": "ReflectionCounter"
                 }
             ],
-            "modelPath": "Assets/Model/MainCharacter_01.fbx",
+            "modelPath": "Assets/Model/Protagonist_01.fbx",
             "name": "Player",
             "outline": {
                 "color": [
@@ -62,7 +62,7 @@
                     1.0
                 ],
                 "rotation": [
-                    0.0,
+                    35.0,
                     0.0,
                     0.0
                 ],
