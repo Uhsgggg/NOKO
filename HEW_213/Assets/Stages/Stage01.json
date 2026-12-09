@@ -814,6 +814,52 @@
                 ]
             },
             "type": "Primitive"
+        },
+        {
+            "color": [
+                1.0,
+                0.44999998807907104,
+                0.10000000149011612,
+                1.0
+            ],
+            "components": [
+                {
+                    "enabled": true,
+                    "halfExtent": [
+                        0.5,
+                        0.5
+                    ],
+                    "radius": 0.5,
+                    "restitution": 1.0,
+                    "role": 3,
+                    "shape": 1,
+                    "type": "Collider"
+                },
+                {
+                    "enabled": true,
+                    "type": "ExplosionGimmick"
+                }
+            ],
+            "name": "Gimmick",
+            "shape": "Box",
+            "transform": {
+                "position": [
+                    2.5999999046325684,
+                    1.0,
+                    -3.25
+                ],
+                "rotation": [
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            },
+            "type": "Primitive"
         }
     ],
     "playCamera": {
