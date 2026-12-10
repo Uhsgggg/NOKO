@@ -27,6 +27,7 @@ using namespace ImGui;
 #include <cmath>
 #include <string>
 #include <climits>
+#include <Engine/Debug/DebugEditor.h>
 
 using namespace DirectX;
 using namespace std;
@@ -185,7 +186,12 @@ void SceneGame::UpdatePlayerInput()
 	PointerFrame frame = m_boardPointer.BuildFrame(*m_pPlayCamera);
 
 	pInput->Sample(frame, true);
-
+	//発射速度を作る前にキャンセルを確認する
+	if (!DebugEditor::WantsKeyboard() &&
+		pInput->TryCanelDrag(m_boardPointer))
+	{
+		return;
+	}
 	// ドラッグを離したときだけ速度を作る
 	BoardVec2 v;
 	if (!pLaunch->TryBuildVelocity(pInput->GetAim(), v)) return;
