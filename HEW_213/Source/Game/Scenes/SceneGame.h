@@ -64,17 +64,19 @@ private:
 	void InitEffekseer();
 	void UpdateChargeEffekt();
 	
+	void PlayEnemyDeadEffect(const GameObject& enemy);
+	void PlayBossDeadEffect(const GameObject& boss);
 	void DrawExplosionRanges();
 
-	// ƒ^ƒCƒgƒ‹‰æ–Ê‚ğŒo—R‚·‚é‚©w’è‚µ‚ÄPlayMode‚ÖˆÚs‚·‚é
+	// ã‚¿ã‚¤ãƒˆãƒ«ç”»é¢ã‚’çµŒç”±ã™ã‚‹ã‹æŒ‡å®šã—ã¦PlayModeã¸ç§»è¡Œã™ã‚‹
 	void EnterPlayMode(bool showTitle);
 	bool RestartGameplay();
 	void RequestStart();
 	
 	void UpdateAnimations(float deltaTime);
 
-private: // \‘¢‘Ì
-	// “¯‚¶ƒXƒe[ƒWã‚Å•\¦EXV“à—e‚ğØ‚è‘Ö‚¦‚é
+private: // æ§‹é€ ä½“
+	// åŒã˜ã‚¹ãƒ†ãƒ¼ã‚¸ä¸Šã§è¡¨ç¤ºãƒ»æ›´æ–°å†…å®¹ã‚’åˆ‡ã‚Šæ›¿ãˆã‚‹
 	enum class Screen
 	{
 		Title,
@@ -83,24 +85,24 @@ private: // \‘¢‘Ì
 	};
 
 private: // main
-	// GameObject‚ğ‚Ü‚Æ‚ß‚ÄŠÇ—‚·‚é
+	// GameObjectã‚’ã¾ã¨ã‚ã¦ç®¡ç†ã™ã‚‹
 	std::vector<std::unique_ptr<GameObject>> m_objects;
 
-	// ‰Šú”z’u‚ğ•Û‚·‚éBRelease‚Å‚àÄ’§í‚É—˜—p‚·‚é
+	// åˆæœŸé…ç½®ã‚’ä¿æŒã™ã‚‹ã€‚Releaseã§ã‚‚å†æŒ‘æˆ¦æ™‚ã«åˆ©ç”¨ã™ã‚‹
 	std::vector<std::unique_ptr<GameObject>> m_editObjects;
 	bool m_isEditMode = true;
 	Screen m_screen = Screen::Title;
 	Fade m_fade;
-	// ƒQ[ƒ€ŠJn‚Ì—\–ñ‚ª‘¶İ‚·‚é‚©
+	// ã‚²ãƒ¼ãƒ é–‹å§‹ã®äºˆç´„ãŒå­˜åœ¨ã™ã‚‹ã‹
 	bool m_startRequested = false;
 
-	// •ÒWê—pƒJƒƒ‰
+	// ç·¨é›†å°‚ç”¨ã‚«ãƒ¡ãƒ©
 	std::unique_ptr<Camera> m_pCamera;
 
-	// ƒvƒŒƒCê—pƒJƒƒ‰
+	// ãƒ—ãƒ¬ã‚¤å°‚ç”¨ã‚«ãƒ¡ãƒ©
 	std::unique_ptr<CameraPlay> m_pPlayCamera;
 
-	// ƒOƒŠƒbƒh‚ğ•\¦‚·‚é‚©‚Ç‚¤‚©
+	// ã‚°ãƒªãƒƒãƒ‰ã‚’è¡¨ç¤ºã™ã‚‹ã‹ã©ã†ã‹
 	bool m_showDebugGrid;
 
 private: // Systems
@@ -124,21 +126,24 @@ private: // Systems
 	Effekseer::EffectRef m_hitEffect;
 	Effekseer::EffectRef m_chargeEffect;
 	Effekseer::EffectRef m_shotEffect;
+	Effekseer::EffectRef m_ExplosionEffect;
+	Effekseer::EffectRef m_EnemyDeadEffect;
+	Effekseer::EffectRef m_BossDeadEffect;
 	Effekseer::Handle m_chargeHandle = -1;
 
-	// ƒ[ƒ‹ƒh‹¤’Ê‚Ì“_ŒõŒ¹‚ğg‚¤‚©‚Ç‚¤‚©
+	// ãƒ¯ãƒ¼ãƒ«ãƒ‰å…±é€šã®ç‚¹å…‰æºã‚’ä½¿ã†ã‹ã©ã†ã‹
 	bool m_useWorldPointLight = true;
 
-	// ƒ[ƒ‹ƒh‹¤’Ê‚Ìƒ‰ƒCƒgF
+	// ãƒ¯ãƒ¼ãƒ«ãƒ‰å…±é€šã®ãƒ©ã‚¤ãƒˆè‰²
 	DirectX::XMFLOAT4 m_worldLightColor = { 1.0f, 1.0f, 1.0f, 1.0f };
 
-	// •½sŒõŒ¹‚Ì•ûŒü
+	// å¹³è¡Œå…‰æºã®æ–¹å‘
 	DirectX::XMFLOAT3 m_worldLightDirection = { 0.5f, -1.0f, 0.0f };
 
-	// ƒJƒƒ‰’Ç]‚ğOFF‚É‚µ‚½‚Æ‚«‚Ìƒ‰ƒCƒg‚Ìƒ[ƒ‹ƒhÀ•W
+	// ã‚«ãƒ¡ãƒ©è¿½å¾“ã‚’OFFã«ã—ãŸã¨ãã®ãƒ©ã‚¤ãƒˆã®ãƒ¯ãƒ¼ãƒ«ãƒ‰åº§æ¨™
 	DirectX::XMFLOAT3 m_lightPosition = { -25.0f, 50.0f, 0.0f };
 
-	// ƒJƒƒ‰‚Ì‘O•ûŒü‚ÖŒõŒ¹‚ğˆÚ“®‚·‚é‹——£iƒJƒƒ‰‰ñ“]‚Ì•Ï‰»‚àŠm”F‚Å‚«‚éj
+	// ã‚«ãƒ¡ãƒ©ã®å‰æ–¹å‘ã¸å…‰æºã‚’ç§»å‹•ã™ã‚‹è·é›¢ï¼ˆã‚«ãƒ¡ãƒ©å›è»¢æ™‚ã®å¤‰åŒ–ã‚‚ç¢ºèªã§ãã‚‹ï¼‰
 	float m_cameraLightForwardOffset = 1.5f;
 
 #ifdef _DEBUG
@@ -153,33 +158,33 @@ private: // Debug
 	void DrawMotionMonitor();
 	void DrawEditor();
 
-	// Play Mode‚ğI—¹‚·‚é
+	// Play Modeã‚’çµ‚äº†ã™ã‚‹
 	void ExitPlayMode();
 
-	// UŒ‚—š—ğ
+	// æ”»æ’ƒå±¥æ­´
 	struct DamageDebugStats
 	{
-		// ÅŒã‚ÉŒvZ‚³‚ê‚½ƒ_ƒ[ƒW
+		// æœ€å¾Œã«è¨ˆç®—ã•ã‚ŒãŸãƒ€ãƒ¡ãƒ¼ã‚¸
 		int lastCalculateDamage = 0;
-		// ÅŒã‚ÉÀÛ‚É—^‚¦‚½ƒ_ƒ[ƒW
+		// æœ€å¾Œã«å®Ÿéš›ã«ä¸ãˆãŸãƒ€ãƒ¡ãƒ¼ã‚¸
 		int lastAppliedDamage = 0;
-		// —İŒv‚Å—^‚¦‚½ƒ_ƒ[ƒW
+		// ç´¯è¨ˆã§ä¸ãˆãŸãƒ€ãƒ¡ãƒ¼ã‚¸
 		int lastReflectionCount = 0;
-		// UŒ‚‚µ‚½‰ñ”
+		// æ”»æ’ƒã—ãŸå›æ•°
 		int hitCount = 0;
-		// ÅŒã‚ÉUŒ‚‚µ‚½‘Šè
+		// æœ€å¾Œã«æ”»æ’ƒã—ãŸç›¸æ‰‹
 		long long totalAppliedDamage = 0;
-		// ÅŒã‚ÌUŒ‚‚Ì”½Ë‰ñ”
+		// æœ€å¾Œã®æ”»æ’ƒæ™‚ã®åå°„å›æ•°
 		std::string lastTargetName;
 	};
 
-	// ƒLƒƒƒ‰ƒNƒ^[‚²‚Æ‚É‹L˜^‚·‚é
+	// ã‚­ãƒ£ãƒ©ã‚¯ã‚¿ãƒ¼ã”ã¨ã«è¨˜éŒ²ã™ã‚‹
 	std::unordered_map<const GameObject*, DamageDebugStats> m_damageDebugStats;
 	//std::unordered_map<const GameObject*, BallMotionComponent> m_motionDebugStats;
 
-	// í“¬ƒfƒoƒbƒOƒ‚ƒjƒ^[‚ğ•\¦‚·‚é‚©‚µ‚È‚¢‚©
+	// æˆ¦é—˜ãƒ‡ãƒãƒƒã‚°ãƒ¢ãƒ‹ã‚¿ãƒ¼ã‚’è¡¨ç¤ºã™ã‚‹ã‹ã—ãªã„ã‹
 	bool m_showDebugMonitor = true;
-	// ƒGƒfƒBƒ^[ƒJƒƒ‰‚ÌˆÊ’u‚Éƒ‰ƒCƒg‚ğ‡‚í‚¹‚é‚©
+	// ã‚¨ãƒ‡ã‚£ã‚¿ãƒ¼ã‚«ãƒ¡ãƒ©ã®ä½ç½®ã«ãƒ©ã‚¤ãƒˆã‚’åˆã‚ã›ã‚‹ã‹
 	bool m_lightFollowsEditorCamera = false;
 
 #endif
