@@ -1,5 +1,7 @@
 #include "SceneGame.h"
 
+#include "Engine/Audio/AudioManager.h"
+
 #include "Engine/Camera/CameraPlay.h"
 #include "Engine/Debug/DebugEditor.h"
 #include "Engine/Graphics/Geometory.h"
@@ -204,11 +206,13 @@ void SceneGame::UpdatePlayerInput()
 {
 	// プレイヤーが存在するか確認
 	GameObject* pPlayer = Player(m_objects);
+	
 	if (!pPlayer)
 	{
 		m_boardPointer.Reset();
 		return;
 	}
+
 	// 必要なComponentが存在するか確認
 	auto* pInput = Enabled<PlayerInputComponent>(*pPlayer);
 	auto* pLaunch = Enabled<PlayerLaunchComponent>(*pPlayer);
@@ -235,6 +239,41 @@ void SceneGame::UpdatePlayerInput()
 	{
 		return;
 	}
+
+	//========================================
+	// プレイヤーを発射方向へ向ける
+	//========================================
+
+	// 現在のドラッグ情報を取得する
+	const AimState aim = pInput->GetAim();
+
+	if (aim.dragging || aim.released)
+	{
+		// ドラッグ方向とは反対の方向を求める
+		const float directionX = aim.anchor.x - aim.point.x;
+		const float directionZ = aim.anchor.z - aim.point.z;
+
+		const float directionLengthSq =
+			directionX * directionX +
+			directionZ * directionZ;
+
+		// ドラッグ量がほぼ0の場合は回転させない
+		if (isfinite(directionLengthSq) &&
+			directionLengthSq > 0.00000001f)
+		{
+			// 発射方向からY軸の回転角度を求める
+			const float angle = XMConvertToDegrees(
+				atan2(directionX, directionZ));
+
+			// モデルの正面方向を補正する角度
+			constexpr float kModelYawOffsetDegrees = 0.0f;
+
+			// プレイヤーのY軸回転を変更する
+			pPlayer->GetTransform().rotation[1] =
+				angle + kModelYawOffsetDegrees;
+		}
+	}
+
 	// ドラッグを離したときだけ速度を作る
 	BoardVec2 v;
 	if (!pLaunch->TryBuildVelocity(pInput->GetAim(), v)) return;
@@ -253,6 +292,9 @@ void SceneGame::UpdatePlayerInput()
 	pMotion->SetVelocity(v);
 	pInput->Cancel();
 	pMotion->SetVelocity(v);
+
+	// 発射音を再生する
+	AudioManager::PlaySE(SoundID::Launch);
 
 	//打ったらエフェクトを再生
 	if (m_efkManager != nullptr && m_shotEffect != nullptr)
@@ -309,6 +351,14 @@ void SceneGame::UpdatePhysics(float deltaTime)
 		vector<CollisionNotice> notices;
 		vector<GimmickHitNotice> gimmickNotices;
 		m_collision.Step(m_objects, notices, gimmickNotices);
+
+		// 衝突が発生した回数だけSEを再生する
+		for (size_t hitIndex = 0;
+			hitIndex < m_collision.GetHitEvents().size();
+			++hitIndex)
+		{
+			AudioManager::PlaySE(SoundID::Hit, 0.1f);
+		}
 
 		//壁・敵に当たった場所でヒットエフェクトを再生
 		if (m_efkManager != nullptr && m_hitEffect != nullptr)
@@ -441,11 +491,15 @@ void SceneGame::ApplyCollisionNotices(const vector<CollisionNotice>& notices)
 			//雑魚敵を倒したらその場でエフェクト再生
 			if (Role(*pTarget, GameRole::Enemy))
 			{
+				AudioManager::PlaySE(SoundID::EnemyDead);
+
 				PlayEnemyDeadEffect(*pTarget);
 			}
 
 			if (Role(*pTarget, GameRole::Boss))
 			{
+				AudioManager::PlaySE(SoundID::BossDead, 1.0f);
+
 				PlayBossDeadEffect(*pTarget);
 			}
 
@@ -660,7 +714,7 @@ void SceneGame::DrawGameplayHUD()
 	if (m_pPlayCamera)
 	{
 		// ダメージ表示に必要な画面座標と透明度を取得する
-		const std::vector<HudDamageNumber> damageNumbers =
+		const vector<HudDamageNumber> damageNumbers =
 			m_damagePopups.BuildView(*m_pPlayCamera);
 
 		// ダメージの数字を描画する

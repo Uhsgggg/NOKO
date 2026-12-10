@@ -322,7 +322,7 @@ void HudRenderer::DrawTitle()
 	DrawPart(HudLayout::StartMessage);
 }
 
-void HudRenderer::DrawResult(int result)
+void HudRenderer::DrawResult(int result, int remainingShots)
 {
 	const float screenWidth = static_cast<float>(GetRenderWidth());
 	const float screenHeight = static_cast<float>(GetRenderHeight());
@@ -336,7 +336,54 @@ void HudRenderer::DrawResult(int result)
 	{
 		return;
 	}
+	// 勝敗が決まっていない場合は描画しない
+	if (result != 1 && result != 2)
+	{
+		return;
+	}
+
+	//========================================
+	// 勝敗・再挑戦案内の描画
+	//========================================
+
 	DrawResultParts(result);
+
+	//========================================
+	// 残り手数UIの描画
+	//========================================
+
+	DrawPart(HudLayout::Shots);
+
+	// パネルの左上から数字の表示位置を計算する
+	const float remainingShotsNumberX =
+		HudLayout::Shots.destination.x +
+		HudLayout::ShotsNumberOffsetX;
+
+	const float remainingShotsNumberY =
+		HudLayout::Shots.destination.y +
+		HudLayout::ShotsNumberOffsetY;
+
+	// パネルと同じアンカーを使用して、
+	// 数字の座標を実際の画面座標へ変換する
+	const ClientPoint remainingShotsNumberPosition =
+		GetAnchoredPosition(
+			remainingShotsNumberX,
+			remainingShotsNumberY,
+			HudLayout::Shots.anchor
+		);
+
+	// 残り手数を文字列に変換する
+	const string remainingShotsText =
+		to_string(remainingShots);
+
+	// 残り手数の数字を描画する
+	DrawNumber(
+		remainingShotsText,
+		remainingShotsNumberPosition.x,
+		remainingShotsNumberPosition.y,
+		m_displayScale,
+		HudLayout::NormalNumbers
+	);
 }
 
 void HudRenderer::DrawResultParts(int result)

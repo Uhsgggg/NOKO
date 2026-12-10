@@ -73,7 +73,11 @@ private:
 	bool RestartGameplay();
 	void RequestStart();
 	
+	// アニメーションの更新
 	void UpdateAnimations(float deltaTime);
+
+	// サウンドの更新
+	void UpdateAudio();
 
 private: // 構造体
 	// 同じステージ上で表示・更新内容を切り替える
