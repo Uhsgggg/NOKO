@@ -904,4 +904,3 @@ void SceneGame::PlayBossDeadEffect(const GameObject& Boss)
 
 	m_efkManager->Play(m_BossDeadEffect, position[0], position[1] + 2.0f, position[2]);
 }
-}
