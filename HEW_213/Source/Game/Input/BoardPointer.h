@@ -6,18 +6,18 @@
 
 class Camera;
 
+// マウスの相対移動量をXZ平面のドラッグ座標に変換する
 class BoardPointer
 {
 public:
-	// Startup.cppから呼ぶRaw Inputの入口
 	static bool RegisterMouse(HWND hWnd);
 	static void ReceiveRawInput(LPARAM lParam);
 	static void CancelRawInput();
 
-	// 毎フレーム1回呼ぶ（発射可能なPlay中のみ）
+	// 発射可能なフレームで1回だけ呼ぶ
 	PointerFrame BuildFrame(Camera& camera);
 
-	// 入力状態を初期化する
+	// 発射せずに中断し、左ボタンが離されるまで再ドラッグを抑制する
 	void Reset();
 
 private:

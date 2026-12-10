@@ -1,6 +1,8 @@
 #include "CommonPS.hlsli"
+#include "WorldLighting.hlsli"
+#include "NormalMapping.hlsli"
 
-float4 main(PS_IN pin) : SV_TARGET
+float4 main(PS_IN_WORLD pin) : SV_TARGET
 {
 	// UVÀ•W‚ğæ“¾
     float2 uv = pin.uv;
@@ -27,8 +29,8 @@ float4 main(PS_IN pin) : SV_TARGET
     // Œõ‚Ì“–‚½‚è‹ï‡
     //========================================
     
-    float3 N = normalize(pin.normal);
-    float3 L = normalize(-lightDir.xyz);
+    float3 N = GetSurfaceNormal(pin);
+	float3 L = GetWorldLightDirection(pin.wPos.xyz);
 
     float lightAmount = saturate(dot(N, L));
     

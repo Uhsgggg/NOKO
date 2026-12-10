@@ -3,13 +3,16 @@
 #include <Engine/Scene/Component.h>
 
 #include "Game/Components/AutoRotateComponent.h"
-#include "Game/Components/MoveComponent.h"
-#include "Game/Components/ColliderComponent.h"
 #include "Game/Components/BallMotionComponent.h"
+#include "Game/Components/ColliderComponent.h"
+#include "Game/Components/ExplosionGimmickComponent.h"
 #include "Game/Components/HealthComponent.h"
+#include "Game/Components/MoveComponent.h"
 #include "Game/Components/PlayerInputComponent.h"
 #include "Game/Components/PlayerLaunchComponent.h"
 #include "Game/Components/ReflectionCounterComponent.h"
+#include "Game/Components/SpawnPointComponent.h"
+
 #include <Game/Systems/GameTypes.h>
 
 #include <ThirdParty/nlohmann/json.hpp>
@@ -394,6 +397,69 @@ ComponentRegistry::GetEntries()
 				colliderConfig.restitution = jsonData.at("restitution").get<float>();
 				collider.Configure(colliderConfig);
 			}
+		},
+
+		//========================================
+		// SpawnPoint
+		//========================================
+		{
+			"SpawnPoint",
+			"生成地点",
+
+			// 生成
+			[](GameObject* pOwner)->unique_ptr<Component>
+			{
+				return make_unique<SpawnPointComponent>(pOwner);
+			},
+
+			// 保存
+			[](const Component& baseComponent, json& jsonData)
+			{
+				const auto& spawnPoint =
+					dynamic_cast<const SpawnPointComponent&>(baseComponent);
+
+				jsonData["spawnType"] =
+					static_cast<int>(spawnPoint.GetSpawnType());
+			},
+
+			// 読み込み
+			[](Component& baseComponent, const json& jsonData)
+			{
+				const int type =
+					jsonData.at("spawnType").get<int>();
+
+				if (type != 0 && type != 1)
+				{
+					throw runtime_error("Invalid spawnType.");
+				}
+
+				auto& spawnPoint =
+					dynamic_cast<SpawnPointComponent&>(
+						baseComponent);
+
+				spawnPoint.SetSpawnType(
+					static_cast<SpawnPointType>(type));
+			}
+		},
+
+		//========================================
+		// ExplosionGimmick
+		//========================================
+		{
+			"ExplosionGimmick",
+			"爆発ギミック",
+
+			// 生成
+			[](GameObject* pOwner)->unique_ptr<Component>
+			{
+				return make_unique<ExplosionGimmickComponent>(pOwner);
+			},
+
+			// 保存
+			[](const Component&, json&) {},
+
+			// 読み込み
+			[](Component&, const json&) {}
 		}
 	};
 

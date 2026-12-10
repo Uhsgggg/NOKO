@@ -4,6 +4,8 @@
 #include "Game/Systems/GameTypes.h"
 #include <Game/Input/BoardPointer.h>
 
+class BoardPointer;
+
 class PlayerInputComponent : public Component
 {
 public:
