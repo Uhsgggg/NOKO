@@ -699,6 +699,11 @@ void SceneGame::DrawDamageMonitor()
 				currentDamage // Œ»İ‚ÌUŒ‚—Í
 			);
 
+			const float attackMultiplier =
+				DamageFormula::GetAttackMultiplier(
+					kBaseDamage, kReflectionMultiplier, attackLevel);
+			Text("UŒ‚”{—¦: x%.2f", attackMultiplier);
+
 			if (pStats)
 			{
 				Text(
