@@ -26,6 +26,20 @@ public:
 		return m_hasExploded;
 	}
 
+#ifdef _DEBUG
+	void DrawDebugInspector() override;
+#endif
+
+	void Configure(float explosionRadius, float blastSpeed,
+		float speedMultiplier, float explosionDamage);
+	float GetExplosionRadius() const;
+	float GetBlastSpeed() const;
+	float GetSpeedMultiplier() const;
+	int GetExplosionDamage() const;
+
+	// ”š”­”ÍˆÍ‚Ì•`‰æ
+	void DrawExplosionRange() const;
+
 private:
 	// ”š”­”ÍˆÍ
 	float m_explosionRadius = 4.0f;

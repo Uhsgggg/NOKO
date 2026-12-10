@@ -94,7 +94,7 @@
                         0.5,
                         0.5
                     ],
-                    "radius": 4.150000095367432,
+                    "radius": 4.449999809265137,
                     "restitution": 1.0,
                     "role": 2,
                     "shape": 0,
@@ -102,7 +102,7 @@
                 },
                 {
                     "enabled": true,
-                    "maxHP": 20000,
+                    "maxHP": 50000,
                     "type": "Health"
                 }
             ],
@@ -1030,7 +1030,7 @@
                 "position": [
                     4.199999809265137,
                     1.0,
-                    1.850000023841858
+                    -0.949999988079071
                 ],
                 "rotation": [
                     0.0,
@@ -1345,7 +1345,11 @@
                     "type": "Collider"
                 },
                 {
+                    "blastSpeed": 100.0,
+                    "damage": 10,
                     "enabled": true,
+                    "multSpeed": 1.5,
+                    "radius": 4.0,
                     "type": "ExplosionGimmick"
                 }
             ],
@@ -1353,9 +1357,59 @@
             "shape": "Box",
             "transform": {
                 "position": [
-                    2.5999999046325684,
+                    -2.1500000953674316,
                     1.0,
-                    -3.25
+                    0.15000000596046448
+                ],
+                "rotation": [
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            },
+            "type": "Primitive"
+        },
+        {
+            "color": [
+                1.0,
+                0.44999998807907104,
+                0.10000000149011612,
+                1.0
+            ],
+            "components": [
+                {
+                    "enabled": true,
+                    "halfExtent": [
+                        0.5,
+                        0.5
+                    ],
+                    "radius": 0.5,
+                    "restitution": 1.0,
+                    "role": 3,
+                    "shape": 1,
+                    "type": "Collider"
+                },
+                {
+                    "blastSpeed": 100.0,
+                    "damage": 10,
+                    "enabled": true,
+                    "multSpeed": 1.5,
+                    "radius": 4.0,
+                    "type": "ExplosionGimmick"
+                }
+            ],
+            "name": "Gimmick_Copy",
+            "shape": "Box",
+            "transform": {
+                "position": [
+                    3.700000047683716,
+                    1.0,
+                    2.200000047683716
                 ],
                 "rotation": [
                     0.0,
