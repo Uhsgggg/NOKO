@@ -102,7 +102,7 @@
                 },
                 {
                     "enabled": true,
-                    "maxHP": 100000,
+                    "maxHP": 70000,
                     "type": "Health"
                 }
             ],
@@ -215,7 +215,7 @@
                 },
                 {
                     "enabled": true,
-                    "maxHP": 1000,
+                    "maxHP": 700,
                     "type": "Health"
                 }
             ],
@@ -289,7 +289,7 @@
                 },
                 {
                     "enabled": true,
-                    "maxHP": 1000,
+                    "maxHP": 700,
                     "type": "Health"
                 }
             ],
@@ -866,7 +866,7 @@
                 },
                 {
                     "enabled": true,
-                    "maxHP": 1000,
+                    "maxHP": 700,
                     "type": "Health"
                 }
             ],
@@ -940,7 +940,7 @@
                 },
                 {
                     "enabled": true,
-                    "maxHP": 1000,
+                    "maxHP": 700,
                     "type": "Health"
                 }
             ],

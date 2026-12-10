@@ -15,15 +15,16 @@
 
 #include "Game/Rendering/SilhouetteOutlineRenderer.h"
 #include "Game/Scenes/SceneGame.h"
-#include "SceneTitle.h"
+
+using namespace std;
 
 //--- グローバル変数
-Scene* g_pScene = nullptr;
-Fade* g_pFade;//フェード
+unique_ptr<Scene> g_pScene;
 
 HRESULT Init(HWND hWnd, UINT width, UINT height)
 {
 	HRESULT hr;
+	
 	// DirectX初期化
 	hr = InitDirectX(hWnd, width, height, false);
 	if (FAILED(hr)) { return hr; }
@@ -40,24 +41,16 @@ HRESULT Init(HWND hWnd, UINT width, UINT height)
 	SilhouetteOutlineRenderer::Initialize();
 
 	// シーン作成
-	g_pScene = new SceneGame();
+	g_pScene = make_unique<SceneGame>();
 	g_pScene->OnResize(width, height);
-	g_pScene->SetFade(g_pFade);
-	//フェード作成
-	g_pFade = new Fade();
-	g_pFade->SetFade(1.0f, true);
-	g_pScene = new SceneTitle();
-	g_pScene->SetFade(g_pFade);
-	g_pScene->OnResize(width, height);
-	
 
 	return hr;
 }
 
 void Uninit()
 {
-	if (g_pFade) delete g_pFade;
-	if (g_pScene) delete g_pScene;
+	// DirectXを終了する前にシーンを解放する
+	g_pScene.reset();
 
 #ifdef _DEBUG
 	DebugEditor::Shutdown();
@@ -74,34 +67,11 @@ void Uninit()
 void Update()
 {
 	UpdateInput();
-	g_pScene->RootUpdate();
 
-	if (g_pFade)
+	if (g_pScene)
 	{
-		g_pFade->Update();
+		g_pScene->RootUpdate();
 	}
-	//シーン切り替えが発生していなければ以降の処理は行わない
-	if (!g_pScene->ChangeScene())
-	{
-		return;
-	}
-	//次のシーンの情報を取得
-	int scene = g_pScene->NextScene();
-	//現在のシーンを削除
-	delete g_pScene;
-	//シーンの切り替え
-	switch (scene)
-	{
-	case 0:
-		g_pScene = new SceneTitle();
-		break;
-	case 1:
-		g_pScene = new SceneGame();
-		break;
-
-	}
-	g_pFade->Start(true);
-	g_pScene->SetFade(g_pFade);
 }
 
 void Draw()
@@ -143,7 +113,6 @@ HRESULT ResizeGame(UINT width, UINT height)
 
 	if (g_pScene)
 	{
-
 		g_pScene->OnResize(width, height);
 	}
 
