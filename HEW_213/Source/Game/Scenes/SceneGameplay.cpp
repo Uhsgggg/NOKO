@@ -47,6 +47,10 @@ namespace
 	constexpr int kShots = 10;
 	// 敵が追加されるまでのターン
 	constexpr int kWaveInterval = 3;
+	// 1ウェーブごとに追加される雑魚敵の数
+	constexpr int kEnemySpawnCount = 3;
+	// 1ウェーブごとに追加されるギミックの数
+	constexpr int kGimmickSpawnCount = 2;
 	// 基礎ダメージ
 	constexpr float kBaseDamage = 10.0f;
 	// 反射倍率
@@ -415,6 +419,7 @@ void SceneGame::FinishTurn()
 	++m_completedShots;
 	bool bossAlive = false;
 	bool enemyAlive = false;
+
 	for (const auto& p : m_objects)
 	{// ボス、敵が生きているか調べる
 		if (!p || !p->IsActive()) continue;
@@ -436,12 +441,18 @@ void SceneGame::FinishTurn()
 	{
 		m_result = 2;
 	}
-	// 〇手ごとに敵追加（プロトでは 3 手）
+	// ウェーブごとに敵とギミックを追加
 	else if (m_completedShots % kWaveInterval == 0)
 	{
-		if (SpawnEnemy())
+		// 雑魚敵の生成
+		for (int i = 0; i < kEnemySpawnCount; ++i)
 		{
-			SpawnGimmick();
+			if (!SpawnEnemy()) break;
+		}
+		// ギミック生成
+		for (int i = 0; i < kGimmickSpawnCount; ++i)
+		{
+			if (!SpawnGimmick()) break;
 		}
 	}
 }

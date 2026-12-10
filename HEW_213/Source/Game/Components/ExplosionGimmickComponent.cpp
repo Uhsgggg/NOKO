@@ -279,7 +279,6 @@ void ExplosionGimmickComponent::DrawExplosionRange() const
 		);
 
 		Geometory::AddLine(start, end, color);
-		Geometory::AddLine(start, end, color);
 	}
 }
 
