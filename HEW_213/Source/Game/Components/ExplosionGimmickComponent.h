@@ -51,5 +51,8 @@ private:
 	int m_explosionDamage = 10;
 	// Šù‚É”š”­‚µ‚½‚©‚Ç‚¤‚©
 	bool m_hasExploded = false;
+
+	//”š”­‚Å“|‚µ‚½ŽG‹›“G
+	std::vector<GameObject*> m_defeatedEnemies;
 };
 

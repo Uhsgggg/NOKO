@@ -390,6 +390,17 @@ void SceneGame::ApplyCollisionNotices(const vector<CollisionNotice>& notices)
 
 		if (pHP->IsDead())
 		{
+			//雑魚敵を倒したらその場でエフェクト再生
+			if (Role(*pTarget, GameRole::Enemy))
+			{
+				PlayEnemyDeadEffect(*pTarget);
+			}
+
+			if (Role(*pTarget, GameRole::Boss))
+			{
+				PlayBossDeadEffect(*pTarget);
+			}
+
 			auto* pMotion = Enabled<BallMotionComponent>(*pTarget);
 			if (pMotion) pMotion->Stop();
 			pTarget->SetActive(false); // vectorから削除せず、無効にする
@@ -866,4 +877,31 @@ void SceneGame::UpdateChargeEffekt()
 
 	//引力が向かうターゲット位置をプレイヤーにする
 	m_efkManager->SetTargetLocation(m_chargeHandle, x, y, z);
+}
+
+//雑魚敵を倒した場所でエフェクトを再生する
+void SceneGame::PlayEnemyDeadEffect(const GameObject& enemy)
+{
+	if (m_efkManager == nullptr || m_EnemyDeadEffect == nullptr)
+	{
+		return;
+	}
+
+	const auto& position = enemy.GetTransform().position;
+
+	m_efkManager->Play(m_EnemyDeadEffect, position[0], position[1], position[2]);
+}
+
+//ボスを倒した場所でエフェクトを再生する
+void SceneGame::PlayBossDeadEffect(const GameObject& Boss)
+{
+	if (m_efkManager == nullptr || m_BossDeadEffect == nullptr)
+	{
+		return;
+	}
+
+	const auto& position = Boss.GetTransform().position;
+
+	m_efkManager->Play(m_BossDeadEffect, position[0], position[1] + 2.0f, position[2]);
+}
 }
