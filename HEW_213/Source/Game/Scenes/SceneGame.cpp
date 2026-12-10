@@ -13,6 +13,8 @@
 #include "Engine/Input/Input.h"
 #include "ThirdParty/nlohmann/json.hpp"
 
+#include "Engine/Audio/AudioManager.h"
+
 #include "Engine/Graphics/DirectX/DirectX.h"
 #include "Engine/Graphics/DirectX/ShaderList.h"
 #include "Engine/Graphics/Geometory.h"
@@ -263,6 +265,9 @@ void SceneGame::InitEffekseer()
 //========================================
 void SceneGame::Update()
 {
+	// サウンドの更新
+	UpdateAudio();
+
 	// 更新で進める時間
 	const float deltaTime = 1.0f / FPS;
 
@@ -714,7 +719,7 @@ void SceneGame::Draw()
 
 	case Screen::Result:
 
-		m_hudRenderer.DrawResult(m_result);
+		m_hudRenderer.DrawResult(m_result, m_turn.GetRemainingShots());
 
 		break;
 	}
@@ -1374,6 +1379,9 @@ void SceneGame::RequestStart()
 		return;
 	}
 
+	// 決定音を再生する
+	AudioManager::PlaySE(SoundID::Decide);
+
 	m_startRequested = true;
 
 	m_boardPointer.Reset();
@@ -1399,6 +1407,49 @@ void SceneGame::UpdateAnimations(float deltaTime)
 		{
 			fbx->UpdateAnimation(deltaTime);
 		}
+	}
+}
+
+
+
+
+//========================================
+// サウンドの更新
+//========================================
+void SceneGame::UpdateAudio()
+{
+	// Edit Modeではサウンドを再生しない
+	if (m_isEditMode)
+	{
+		AudioManager::StopAll();
+
+		return;
+	}
+
+	// 現在の画面に対応したBGMを再生する
+	switch (m_screen)
+	{
+	case Screen::Title:
+
+		AudioManager::PlayBGM(SoundID::TitleBGM, 0.7f);
+
+		break;
+
+	case Screen::Playing:
+
+		AudioManager::PlayBGM(
+			SoundID::GameplayBGM
+		);
+
+		break;
+
+	case Screen::Result:
+
+		AudioManager::PlayBGM(
+			SoundID::ResultBGM
+		);
+
+		break;
 	}
 }
 

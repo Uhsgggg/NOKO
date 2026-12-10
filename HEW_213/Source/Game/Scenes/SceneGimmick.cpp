@@ -1,5 +1,7 @@
 #include "SceneGame.h"
 
+#include "Engine/Audio/AudioManager.h"
+
 #include "Game/Components/ColliderComponent.h"
 #include "Game/Components/ExplosionGimmickComponent.h"
 
@@ -218,14 +220,32 @@ void SceneGame::ApplyGimmickNotices(
         // 爆発で倒した雑魚敵の場所でエフェクト再生
         for (const GameObject* pDefeated : pGimmick->GetDefeatedEnemies())
         {
+            // 爆発音を再生する
+            AudioManager::PlaySE(SoundID::Explosion1, 2.0f);
+
             PlayEnemyDeadEffect(*pDefeated);
         }
 
-        if (pGimmick->HasExploded() && m_efkManager != nullptr && m_ExplosionEffect != nullptr)
+        // ギミック壁が爆発した場合
+        if (pGimmick->HasExploded())
         {
-            const auto& position = notice.gimmick->GetTransform().position;
+            // 爆発音を再生する
+            AudioManager::PlaySE(SoundID::Explosion1, 2.0f);
 
-            m_efkManager->Play(m_ExplosionEffect, position[0], position[1], position[2]);
+            // 爆発エフェクトを再生する
+            if (m_efkManager != nullptr &&
+                m_ExplosionEffect != nullptr)
+            {
+                const auto& position =
+                    notice.gimmick->GetTransform().position;
+
+                m_efkManager->Play(
+                    m_ExplosionEffect,
+                    position[0],
+                    position[1],
+                    position[2]
+                );
+            }
         }
     }
 }

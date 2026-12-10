@@ -3,9 +3,12 @@
 #include <memory>
 #include <cmath>
 
+
 #ifdef _DEBUG
 #include "Engine/Debug/DebugEditor.h"
 #endif
+
+#include "Engine/Audio/AudioManager.h"
 
 #include "Engine/Graphics/DirectX/DirectX.h"
 #include "Engine/Graphics/DirectX/ShaderList.h"
@@ -40,6 +43,14 @@ HRESULT Init(HWND hWnd, UINT width, UINT height)
 	ShaderList::Init();
 	SilhouetteOutlineRenderer::Initialize();
 
+	// サウンドの初期化
+	if (!AudioManager::Initialize())
+	{
+		OutputDebugStringA(
+			"AudioManager initialization failed.\n"
+		);
+	}
+
 	// シーン作成
 	g_pScene = make_unique<SceneGame>();
 	g_pScene->OnResize(width, height);
@@ -51,6 +62,9 @@ void Uninit()
 {
 	// DirectXを終了する前にシーンを解放する
 	g_pScene.reset();
+
+	// サウンドの終了処理
+	AudioManager::Shutdown();
 
 #ifdef _DEBUG
 	DebugEditor::Shutdown();
@@ -67,6 +81,9 @@ void Uninit()
 void Update()
 {
 	UpdateInput();
+
+	// サウンドの更新
+	AudioManager::Update();
 
 	if (g_pScene)
 	{

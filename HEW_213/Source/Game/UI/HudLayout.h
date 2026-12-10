@@ -84,7 +84,7 @@ namespace HudLayout
     constexpr HudPart BossIcon =
     {
         { 415, 327, 103, 104 },
-        { 374, 8, 83, 84 },
+        { 364, 8, 83, 84 },
         HudAnchor::TopCenter
     };
 

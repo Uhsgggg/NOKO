@@ -45,8 +45,8 @@ public:
 		const HudAimScreen& aim);
 	// タイトルシーン用：ロゴと開始案内を描画する
 	void DrawTitle();
-	// リザルトシーン用：1は勝利、2は敗北。再挑戦案内も表示する
-	void DrawResult(int result);
+	// リザルトシーン用：1は勝利、2は敗北。再挑戦案内、残りの手数を表示する
+	void DrawResult(int result, int remainingShots);
 	// 来週用：投影済みのダメージ数値を描画する
 	void DrawDamageNumbers(const std::vector<HudDamageNumber>& numbers);
 
