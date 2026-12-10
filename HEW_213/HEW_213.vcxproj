@@ -120,12 +120,13 @@
       <PreprocessorDefinitions>_DEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <RuntimeLibrary>MultiThreadedDebug</RuntimeLibrary>
-      <AdditionalIncludeDirectories>$(ProjectDir)Source;$(ProjectDir)External\Assimp\include;$(ProjectDir)ImGui;$(ProjectDir)ImGui\backends</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(ProjectDir)Source;$(ProjectDir)External\Assimp\include;$(ProjectDir)ImGui;$(ProjectDir)ImGui\backends;$(ProjectDir)Effekseer</AdditionalIncludeDirectories>
+      <LanguageStandard>stdcpp17</LanguageStandard>
     </ClCompile>
     <Link>
       <SubSystem>Windows</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
-      <AdditionalDependencies>$(ProjectDir)External\Assimp\lib\assimp-vc143-mtd.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>$(ProjectDir)External\Assimp\lib\assimp-vc143-mtd.lib;$(ProjectDir)Effekseer/$(Configuration)/Effekseer.lib;$(ProjectDir)Effekseer/$(Configuration)/EffekseerRendererDX11.lib;$(ProjectDir)Effekseer/$(Configuration)/EffekseerRendererCommon.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
     <PostBuildEvent>
       <Command>
@@ -142,14 +143,15 @@ copy /Y "$(ProjectDir)External\Assimp\bin\assimp-vc143-mtd.dll" "$(TargetDir)ass
       <PreprocessorDefinitions>NDEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
-      <AdditionalIncludeDirectories>$(ProjectDir)Source;$(ProjectDir)External\Assimp\include;$(ProjectDir)ImGui;$(ProjectDir)ImGui\backends</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(ProjectDir)Source;$(ProjectDir)External\Assimp\include;$(ProjectDir)ImGui;$(ProjectDir)ImGui\backends;$(ProjectDir)Effekseer</AdditionalIncludeDirectories>
+      <LanguageStandard>stdcpp17</LanguageStandard>
     </ClCompile>
     <Link>
       <SubSystem>Windows</SubSystem>
       <EnableCOMDATFolding>true</EnableCOMDATFolding>
       <OptimizeReferences>true</OptimizeReferences>
       <GenerateDebugInformation>true</GenerateDebugInformation>
-      <AdditionalDependencies>$(ProjectDir)External\Assimp\lib\assimp-vc143-mt.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>$(ProjectDir)External\Assimp\lib\assimp-vc143-mt.lib;$(ProjectDir)Effekseer/$(Configuration)/Effekseer.lib;$(ProjectDir)Effekseer/$(Configuration)/EffekseerRendererDX11.lib;$(ProjectDir)Effekseer/$(Configuration)/EffekseerRendererCommon.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
     <PostBuildEvent>
       <Command>
@@ -222,6 +224,7 @@ copy /Y "$(ProjectDir)External\Assimp\bin\assimp-vc143-mt.dll" "$(TargetDir)assi
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">false</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">false</ExcludedFromBuild>
     </ClCompile>
+    <ClCompile Include="Source\Game\Components\ExplosionGimmickComponent.cpp" />
     <ClCompile Include="Source\Game\Components\HealthComponent.cpp" />
     <ClCompile Include="Source\Game\Components\MoveComponent.cpp">
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">false</ExcludedFromBuild>
@@ -230,6 +233,7 @@ copy /Y "$(ProjectDir)External\Assimp\bin\assimp-vc143-mt.dll" "$(TargetDir)assi
     <ClCompile Include="Source\Game\Components\ReflectionCounterComponent.cpp" />
     <ClCompile Include="Source\Game\Components\PlayerInputComponent.cpp" />
     <ClCompile Include="Source\Game\Components\PlayerLaunchComponent.cpp" />
+    <ClCompile Include="Source\Game\Components\SpawnPointComponent.cpp" />
     <ClCompile Include="Source\Game\Editor\SceneEditActions.cpp" />
     <ClCompile Include="Source\Game\Input\BoardPointer.cpp" />
     <ClCompile Include="Source\Game\Objects\FbxObject.cpp" />
@@ -240,6 +244,7 @@ copy /Y "$(ProjectDir)External\Assimp\bin\assimp-vc143-mt.dll" "$(TargetDir)assi
     <ClCompile Include="Source\Game\Rendering\SilhouetteOutlineRenderer.cpp" />
     <ClCompile Include="Source\Game\Scenes\SceneGame.cpp" />
     <ClCompile Include="Source\Game\Scenes\SceneGameplay.cpp" />
+    <ClCompile Include="Source\Game\Scenes\SceneGimmick.cpp" />
     <ClCompile Include="Source\Game\Serialization\SceneSerializer.cpp" />
     <ClCompile Include="Source\Game\Systems\CollisionSystem.cpp" />
     <ClCompile Include="Source\Game\Systems\DamageFormula.cpp" />
@@ -297,6 +302,7 @@ copy /Y "$(ProjectDir)External\Assimp\bin\assimp-vc143-mt.dll" "$(TargetDir)assi
     <ClInclude Include="Source\Engine\Graphics\Geometory.h" />
     <ClInclude Include="Source\Engine\Graphics\Model.h" />
     <ClInclude Include="Source\Engine\Graphics\ModelManager.h" />
+    <ClInclude Include="Source\Engine\Graphics\NormalMapLoader.h" />
     <ClInclude Include="Source\Engine\Graphics\PrimitiveShape.h" />
     <ClInclude Include="Source\Engine\Graphics\SkinnedFbxModel.h" />
     <ClInclude Include="Source\Engine\Graphics\Sprite.h" />
@@ -307,6 +313,7 @@ copy /Y "$(ProjectDir)External\Assimp\bin\assimp-vc143-mt.dll" "$(TargetDir)assi
     <ClInclude Include="Source\Engine\Scene\GameObject.h" />
     <ClInclude Include="Source\Engine\Scene\Scene.h" />
     <ClInclude Include="Source\Engine\Scene\SceneRayPicker.h" />
+    <ClInclude Include="Source\Game\Animation\AnimationPresetLibrary.h" />
     <ClInclude Include="Source\Game\Components\AutoRotateComponent.h">
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">false</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">false</ExcludedFromBuild>
@@ -317,6 +324,7 @@ copy /Y "$(ProjectDir)External\Assimp\bin\assimp-vc143-mt.dll" "$(TargetDir)assi
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">false</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">false</ExcludedFromBuild>
     </ClInclude>
+    <ClInclude Include="Source\Game\Components\ExplosionGimmickComponent.h" />
     <ClInclude Include="Source\Game\Components\HealthComponent.h" />
     <ClInclude Include="Source\Game\Components\MoveComponent.h">
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">false</ExcludedFromBuild>
@@ -325,6 +333,7 @@ copy /Y "$(ProjectDir)External\Assimp\bin\assimp-vc143-mt.dll" "$(TargetDir)assi
     <ClInclude Include="Source\Game\Components\PlayerInputComponent.h" />
     <ClInclude Include="Source\Game\Components\PlayerLaunchComponent.h" />
     <ClInclude Include="Source\Game\Components\ReflectionCounterComponent.h" />
+    <ClInclude Include="Source\Game\Components\SpawnPointComponent.h" />
     <ClInclude Include="Source\Game\Editor\EditorCommand.h" />
     <ClInclude Include="Source\Game\Editor\SceneEditActions.h" />
     <ClInclude Include="Source\Game\Enemies\Enemy.h" />
@@ -380,26 +389,6 @@ copy /Y "$(ProjectDir)External\Assimp\bin\assimp-vc143-mt.dll" "$(TargetDir)assi
       <ShaderModel Condition="'$(Configuration)|$(Platform)'=='Release|x64'">5.0</ShaderModel>
       <ObjectFileOutput Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(ProjectDir)Assets\Shaders\Compiled\%(Filename).cso</ObjectFileOutput>
     </FxCompile>
-    <FxCompile Include="Assets\Shaders\OutlinePS.hlsl">
-      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Pixel</ShaderType>
-      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">Pixel</ShaderType>
-      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">Pixel</ShaderType>
-      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Pixel</ShaderType>
-      <ObjectFileOutput Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">$(ProjectDir)Assets\Shaders\Compiled\%(Filename).cso</ObjectFileOutput>
-      <ObjectFileOutput Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(ProjectDir)Assets\Shaders\Compiled\%(Filename).cso</ObjectFileOutput>
-      <ShaderModel Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">5.0</ShaderModel>
-      <ShaderModel Condition="'$(Configuration)|$(Platform)'=='Release|x64'">5.0</ShaderModel>
-    </FxCompile>
-    <FxCompile Include="Assets\Shaders\OutlineVS.hlsl">
-      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Vertex</ShaderType>
-      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">Vertex</ShaderType>
-      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">Vertex</ShaderType>
-      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Vertex</ShaderType>
-      <ObjectFileOutput Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">$(ProjectDir)Assets\Shaders\Compiled\%(Filename).cso</ObjectFileOutput>
-      <ObjectFileOutput Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(ProjectDir)Assets\Shaders\Compiled\%(Filename).cso</ObjectFileOutput>
-      <ShaderModel Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">5.0</ShaderModel>
-      <ShaderModel Condition="'$(Configuration)|$(Platform)'=='Release|x64'">5.0</ShaderModel>
-    </FxCompile>
     <FxCompile Include="Assets\Shaders\SilhouetteBatchCompositePS.hlsl">
       <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Pixel</ShaderType>
       <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">Pixel</ShaderType>
@@ -440,6 +429,16 @@ copy /Y "$(ProjectDir)External\Assimp\bin\assimp-vc143-mt.dll" "$(TargetDir)assi
       <ObjectFileOutput Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">$(ProjectDir)Assets\Shaders\Compiled\%(Filename).cso</ObjectFileOutput>
       <ObjectFileOutput Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(ProjectDir)Assets\Shaders\Compiled\%(Filename).cso</ObjectFileOutput>
     </FxCompile>
+    <FxCompile Include="Assets\Shaders\ToonNormalPS.hlsl">
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Pixel</ShaderType>
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">Pixel</ShaderType>
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">Pixel</ShaderType>
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Pixel</ShaderType>
+      <ShaderModel Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">5.0</ShaderModel>
+      <ShaderModel Condition="'$(Configuration)|$(Platform)'=='Release|x64'">5.0</ShaderModel>
+      <ObjectFileOutput Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">$(ProjectDir)Assets\Shaders\Compiled\%(Filename).cso</ObjectFileOutput>
+      <ObjectFileOutput Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(ProjectDir)Assets\Shaders\Compiled\%(Filename).cso</ObjectFileOutput>
+    </FxCompile>
     <FxCompile Include="Assets\Shaders\ToonPS.hlsl">
       <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Pixel</ShaderType>
       <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">Pixel</ShaderType>
@@ -465,6 +464,9 @@ copy /Y "$(ProjectDir)External\Assimp\bin\assimp-vc143-mt.dll" "$(TargetDir)assi
     <None Include="Assets\Shaders\Camera.hlsli" />
     <None Include="Assets\Shaders\CommonPS.hlsli" />
     <None Include="Assets\Shaders\CommonVS.hlsli" />
+    <None Include="Assets\Shaders\NormalMapping.hlsli" />
+    <None Include="Assets\Shaders\ShaderConstantBuffers.hlsli" />
+    <None Include="Assets\Shaders\WorldLighting.hlsli" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

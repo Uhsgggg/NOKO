@@ -2,6 +2,7 @@
 
 #include "Engine/Graphics/DirectX/DirectX.h"
 #include "Engine/Graphics/DirectX/ShaderList.h"
+#include "Engine/Graphics/NormalMapLoader.h"
 
 #include <assimp/Importer.hpp>
 #include <assimp/scene.h>
@@ -215,6 +216,17 @@ bool SkinnedFbxModel::Load(const string& fbxPath)
         const aiMaterial* source = scene->mMaterials[i];
 
         MaterialEntry& target = m_materials[i];
+
+        //========================================
+        // ボーン付きモデルのノーマルマップ
+        //========================================
+
+        target.normalTexture =
+            NormalMapLoader::Load(
+                scene,
+                source,
+                fbxPath
+            );
         
         target.material.diffuse = XMFLOAT4(1, 1, 1, 1);
         target.material.ambient = XMFLOAT4(.3f, .3f, .3f, 1);
@@ -855,23 +867,30 @@ void SkinnedFbxModel::DrawInternal(
 
     if (!vs) return;
 
-    // マスク描画の場合は、呼び出し側がマスク用PSを既に設定している
+    // マスク描画の場合は、呼び出し元のPSを使用する
     PixelShader* ps = nullptr;
 
     if (tint)
     {
-        ps = ShaderList::GetPS(ShaderList::PS_TOON);
+        // 通常描画では共通設定からPSを取得する
+        ps = ShaderList::GetPS(ShaderList::ResolveModelShader(false));
         if (!ps) return;
     }
 
-    static Texture rampTexture;
+    // トゥーン描画が選択されているか確認する
+    static bool useToonRamp =
+        ShaderList::GetGlobalModelShader() == ShaderList::PS_TOON;
+
+    // ランプテクスチャの読み込み状態を保持する
+    static Texture toonRampTexture;
     static bool rampAttempted = false;
     static bool rampLoaded = false;
 
-    if (tint && !rampAttempted)
+    // 通常描画且つトゥーン描画の場合だけ読み込む
+    if (tint && useToonRamp && !rampAttempted)
     {
         rampAttempted = true;
-        rampLoaded = SUCCEEDED(rampTexture.Create(
+        rampLoaded = SUCCEEDED(toonRampTexture.Create(
             "Assets/Shaders/ToonRamp.png"
         ));
 
@@ -881,7 +900,7 @@ void SkinnedFbxModel::DrawInternal(
         }
     }
 
-    if (tint && !rampLoaded) return;
+    if (tint && useToonRamp && !rampLoaded) return;
 
     for (const Mesh& mesh : m_meshes)
     {
@@ -915,13 +934,53 @@ void SkinnedFbxModel::DrawInternal(
 
             ShaderList::SetMaterial(material);
 
+            //========================================
+            // ボーン付きモデルのノーマルマップ設定
+            //========================================
+
+            Texture* normalTexture = nullptr;
+
+            if (mesh.materialIndex < m_materials.size())
+            {
+                normalTexture =
+                    m_materials[mesh.materialIndex]
+                    .normalTexture.get();
+            }
+
+            // ノーマルマップが存在するか確認する
+            const bool hasNormal =
+                normalTexture && normalTexture->GetResource();
+            // 共通設定からシェーダーを決定する
+            ps = ShaderList::GetPS(
+                ShaderList::ResolveModelShader(hasNormal));
+
+            if (!ps) return;
+
+            // ノーマルマップ情報を設定する
+            // ボーン付きモデルでは緑チャンネルを反転させる
+            ShaderList::SetNormalMap(
+                normalTexture,
+                1.0f,
+                true
+            );
+
+            // ピクセルシェーダーを設定する
             ps->Bind();
-            
-            ID3D11ShaderResourceView* ramp = rampTexture.GetResource();
+
+            // トゥーン描画のときだけランプテクスチャを設定する
+            ID3D11ShaderResourceView* ramp = 
+                useToonRamp ? toonRampTexture.GetResource() : nullptr;
+
             GetContext()->PSSetShaderResources(1, 1, &ramp);
         }
 
         mesh.buffer->Draw();
+    }
+
+    // 通常描画の終了時にノーマルマップを解除する
+    if (tint)
+    {
+        ShaderList::SetNormalMap(nullptr);
     }
 }
 

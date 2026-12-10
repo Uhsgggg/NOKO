@@ -1,6 +1,10 @@
 #ifndef NOKO_COMMON_PS_HLSLI
 #define NOKO_COMMON_PS_HLSLI
 
+//========================================
+// ピクセルシェーダーの入力構造体
+//========================================
+
 // 基本のピクセルシェーダー入力
 struct PS_IN
 {
@@ -20,25 +24,18 @@ struct PS_IN_WORLD
     float4 wPos   : POSITION0;
 };
 
-// マテリアル
-cbuffer Material : register(b0)
-{
-    float4 objDiffuse;
-    float4 objAmbient;
-    float4 objSpecular;
-};
+//========================================
+// PS用の定数バッファを読み込む
+//========================================
 
-// ライト
-cbuffer Light : register(b1)
-{
-    float4 lightDiffuse;
-    float4 lightDir;
-};
+#define NOKO_SHADER_BUFFERS_PS
+#include "ShaderConstantBuffers.hlsli"
+#undef NOKO_SHADER_BUFFERS_PS
 
-// テクスチャ
+// 基本テクスチャ
 Texture2D tex : register(t0);
 
-// サンプラー
+// テクスチャのサンプリング設定
 SamplerState samp : register(s0);
 
 #endif

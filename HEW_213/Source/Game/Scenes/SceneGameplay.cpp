@@ -12,8 +12,11 @@
 #include "Game/Components/PlayerInputComponent.h"
 #include "Game/Components/PlayerLaunchComponent.h"
 #include "Game/Components/ReflectionCounterComponent.h"
+#include "Game/Components/SpawnPointComponent.h"
 
+#include "Game/Objects/GameObjectFactory.h"
 #include "Game/Objects/PrimitiveObject.h"
+#include "Game/Objects/FbxObject.h"
 
 #include "Game/Systems/DamageFormula.h"
 
@@ -106,11 +109,18 @@ void SceneGame::ResetGamePlay()
 	m_damagePopups.Clear();
 
 	m_collision.Reset();
+
+	if (m_efkManager != nullptr)
+	{
+		m_efkManager->StopAllEffects();
+	}
+
 	m_turn.Reset(kShots);
 	m_boardPointer.Reset();
 	m_result = 0;
 	m_completedShots = 0;
 	m_spawnSerial = 0;
+	m_gimmickSpawnSerial = 0;
 	m_hasBoss = false;
 	m_hadEnemies = false;
 #ifdef _DEBUG
@@ -121,6 +131,14 @@ void SceneGame::ResetGamePlay()
 	for (auto& p : m_objects)
 	{
 		if (!p) continue;
+
+		// 生成地点はゲーム中に描画・衝突・更新させない
+		if (p->HasComponent<SpawnPointComponent>())
+		{
+			p->SetActive(false);
+			continue;
+		}
+
 		p->SetActive(true);
 
 		auto* pMotion = Enabled<BallMotionComponent>(*p);
@@ -207,6 +225,15 @@ void SceneGame::UpdatePlayerInput()
 	}
 	pMotion->SetVelocity(v);
 	pInput->Cancel();
+	pMotion->SetVelocity(v);
+
+	//打ったらエフェクトを再生
+	if (m_efkManager != nullptr && m_shotEffect != nullptr)
+	{
+		const auto& pos = pPlayer->GetTransform().position;
+		m_efkManager->Play(m_shotEffect, pos[0], pos[1], pos[2]);
+	}
+	pInput->Cancel();
 }
 
 // 毎フレーム処理
@@ -220,6 +247,7 @@ void SceneGame::UpdateGameplay(float deltaTime)
 
 	// 発射中だけ物理更新
 	UpdatePlayerInput();
+	UpdateChargeEffekt();
 	if (m_turn.IsResolving())
 	{
 		UpdatePhysics(deltaTime);
@@ -235,20 +263,34 @@ void SceneGame::UpdateGameplay(float deltaTime)
 // 物理更新
 void SceneGame::UpdatePhysics(float deltaTime)
 {
-	// 入力はここに入れない。移動と衝突を毎フレーム4回に分ける
+	// 移動と衝突を毎フレーム4回に分ける
 	for (int i = 0; i < 4; ++i)
 	{
-		for (auto& p : m_objects)
+		for (auto& pObject : m_objects)
 		{
-			if (p && p->IsActive())
-			{// 各物体をdt/4秒ずつ移動する
-				p->Update(deltaTime / 4);
+			if (pObject && pObject->IsActive())
+			{
+				pObject->Update(deltaTime / 4);
 			}
 		}
-		// 衝突を調べる。通知はすぐ消費する。入力は4回呼ばない
+
+		// 通常のダメージ通知
 		vector<CollisionNotice> notices;
-		m_collision.Step(m_objects, notices);
+		vector<GimmickHitNotice> gimmickNotices;
+		m_collision.Step(m_objects, notices, gimmickNotices);
+
+		//壁・敵に当たった場所でヒットエフェクトを再生
+		if (m_efkManager != nullptr && m_hitEffect != nullptr)
+		{
+			for (const HitEvent& hit : m_collision.GetHitEvents())
+			{
+				m_efkManager->Play(m_hitEffect, hit.x, hit.y, hit.z);
+			}
+		}
+
 		ApplyCollisionNotices(notices);
+
+		ApplyGimmickNotices(gimmickNotices);
 	}
 }
 
@@ -391,7 +433,10 @@ void SceneGame::FinishTurn()
 	// 〇手ごとに敵追加（プロトでは 3 手）
 	else if (m_completedShots % kWaveInterval == 0)
 	{
-		SpawnEnemy();
+		if (SpawnEnemy())
+		{
+			SpawnGimmick();
+		}
 	}
 }
 
@@ -400,63 +445,48 @@ bool SceneGame::SpawnEnemy()
 {
 	// ステージの空き位置を決まった順で確認
 	// 重なっている場所には出さないようにする
-	auto p = make_unique<PrimitiveObject>(PrimitiveShape::Sphere);
-	ColliderConfig config;
-	config.role = GameRole::Enemy;
-	config.shape = ColliderShape::Sphere;
-	auto collider = make_unique<ColliderComponent>(p.get());
-	collider->Configure(config);
-	p->AddComponent(move(collider));
-	p->AddComponent(make_unique<BallMotionComponent>(p.get()));
-	p->AddComponent(make_unique<HealthComponent>(p.get()));
-	p->AddComponent(make_unique<ReflectionCounterComponent>(p.get()));
-	auto& t = p->GetTransform();
-	t.position[1] = 0.55f;
-	for (int z = -3; z <= 3; z += 2)
-	{
-		for (int x = -5; x <= 5; x += 2)
-		{
-			t.position[0] = float(x);
-			t.position[2] = float(z);
-			bool free = true;
-			for (auto& other : m_objects)
-			{
-				if (other && other->IsActive())
-				{
-					Contact hit;
-					if (CollisionSystem::Detect(*p, *other, hit))
-					{
-						free = false;
-						break;
-					}
-				}
-			}
+	auto pSpawn = GameObjectFactory::CreateEnemy();
 
-			if (free)
+	if (!pSpawn) return false;
+
+	// 空いている敵用の生成地点を探索する
+	if (!FindSpawnPosition(
+		*pSpawn, SpawnPointType::Enemy))
+	{
+		return false;
+	}
+
+	// オブジェクト名の重複を防止する
+	string name;
+	bool exists;
+
+	do
+	{
+		name = "WaveEnemy_" +
+			to_string(++m_spawnSerial);
+
+		exists = false;
+
+		for (auto& pObject : m_objects)
+		{
+			if (pObject && pObject->GetName() == name)
 			{
-				string name;
-				bool exists;
-				do
-				{
-					name = "WaveEnemy_" + to_string(++m_spawnSerial);
-					exists = false;
-					for (auto& o : m_objects)
-					{
-						if (o && o->GetName() == name)
-						{
-							exists = true;
-						}
-					}
-				} while (exists);
-				p->SetName(name);
-				p->SetColor(XMFLOAT4(0, 1, 0, 1));
-				p->SaveInitialTransform();
-				m_objects.push_back(move(p));
-				return true;
+				exists = true;
+				break;
 			}
 		}
-	}
-	return false;
+
+	} while (exists);
+
+	pSpawn->SetName(name);
+
+	// 生成地点を初期座標として保存する
+	pSpawn->SaveInitialTransform();
+
+	// Sceneに登録する
+	m_objects.push_back(move(pSpawn));
+
+	return true;
 }
 
 // HUDに渡す数値を集める
@@ -769,3 +799,45 @@ void SceneGame::DrawMotionMonitor()
 	End();
 }
 #endif
+
+//引っ張っている間だけためているエフェクトを再生
+void SceneGame::UpdateChargeEffekt()
+{
+	if (m_efkManager == nullptr || m_chargeEffect == nullptr)
+	{
+		return;
+	}
+
+	GameObject* pPlayer = Player(m_objects);
+	auto* pInput = pPlayer ? Enabled<PlayerInputComponent>(*pPlayer) : nullptr;
+	const bool charging = pInput && pInput->GetAim().dragging;
+	
+	//引っ張ってないなら止める
+	if (!charging)
+	{
+		if (m_chargeHandle != -1)
+		{
+			m_efkManager->StopEffect(m_chargeHandle);
+			m_chargeHandle = -1;
+		}
+		return;
+	}
+
+	const auto& pos = pPlayer->GetTransform().position;
+	const float x = pos[0];
+	const float y = pos[1];
+	const float z = pos[2];
+
+	//未再生、またはエフェクトが終わっていたら再生しなおす
+	if (m_chargeHandle == -1 || !m_efkManager->Exists(m_chargeHandle))
+	{
+		m_chargeHandle = m_efkManager->Play(m_chargeEffect, x, y, z);
+	}
+	else
+	{
+		m_efkManager->SetLocation(m_chargeHandle, x, y, z);
+	}
+
+	//引力が向かうターゲット位置をプレイヤーにする
+	m_efkManager->SetTargetLocation(m_chargeHandle, x, y, z);
+}
