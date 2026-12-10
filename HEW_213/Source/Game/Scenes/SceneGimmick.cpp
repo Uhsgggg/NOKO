@@ -216,10 +216,10 @@ void SceneGame::ApplyGimmickNotices(
         );
 
         //”š”­‚Å“|‚µ‚½ŽG‹›“G‚ÌêŠ‚ÅƒGƒtƒFƒNƒgÄ¶
-        for (const GameObject* pDefeated : pGimmick->GetDefeatedEnemies())
-        {
-            PlayEnemyDeadEffect(*pDefeated);
-        }
+        //for (const GameObject* pDefeated : pGimmick->GetDefeatedEnemies())
+        //{
+        //    PlayEnemyDeadEffect(*pDefeated);
+        //}
 
         if (pGimmick->HasExploded() && m_efkManager != nullptr && m_ExplosionEffect != nullptr)
         {
