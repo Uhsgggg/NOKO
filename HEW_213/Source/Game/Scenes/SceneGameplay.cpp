@@ -23,6 +23,7 @@
 #include "Game/UI/HudPresenter.h"
 #include "Game/UI/ScreenProjection.h"
 
+
 #ifdef _DEBUG
 #include "imgui.h"
 using namespace ImGui;
@@ -416,6 +417,8 @@ bool SceneGame::AnyMoving() const
 // 勝敗と敵追加
 void SceneGame::FinishTurn()
 {
+	
+	
 	++m_completedShots;
 	bool bossAlive = false;
 	bool enemyAlive = false;
@@ -430,7 +433,7 @@ void SceneGame::FinishTurn()
 	// クリアしているか判定
 	if (m_hasBoss && !bossAlive)
 	{
-		m_result = 1;
+	     m_result = 1;
 	}
 	else if (!m_hasBoss && m_hadEnemies && !enemyAlive)
 	{
@@ -440,6 +443,7 @@ void SceneGame::FinishTurn()
 	else if (m_turn.GetRemainingShots() == 0)
 	{
 		m_result = 2;
+		
 	}
 	// ウェーブごとに敵とギミックを追加
 	else if (m_completedShots % kWaveInterval == 0)

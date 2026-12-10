@@ -2,9 +2,9 @@
 // 
 // SceneGame.cpp
 // 
-// DebugEditor‚©‚ç–½—ß‚ğó‚¯æ‚Á‚ÄA
-// SceneEditActions‚Ö“n‚·B
-// ÀsŒ‹‰Ê‚¾‚¯ó‚¯æ‚éB
+// DebugEditorã‹ã‚‰å‘½ä»¤ã‚’å—ã‘å–ã£ã¦ã€
+// SceneEditActionsã¸æ¸¡ã™ã€‚
+// å®Ÿè¡Œçµæœã ã‘å—ã‘å–ã‚‹ã€‚
 // 
 //========================================//
 #include "SceneGame.h"
@@ -59,14 +59,14 @@ using namespace ImGui;
 using namespace DirectX;
 using namespace std;
 
-// namespace ‚Í‚±‚Ìcppƒtƒ@ƒCƒ‹‚Ì’†‚¾‚¯‚Åg—p‚·‚éŠÖ”‚ğ‚Ü‚Æ‚ß‚éd‘g‚İ
+// namespace ã¯ã“ã®cppãƒ•ã‚¡ã‚¤ãƒ«ã®ä¸­ã ã‘ã§ä½¿ç”¨ã™ã‚‹é–¢æ•°ã‚’ã¾ã¨ã‚ã‚‹ä»•çµ„ã¿
 namespace
 {
-	// ƒXƒe[ƒW‚Ì•Û‘¶æ
+	// ã‚¹ãƒ†ãƒ¼ã‚¸ã®ä¿å­˜å…ˆ
 	const char* const kStageFilePath =
 		"Assets/Stages/Stage01.json";
 
-	// ƒvƒƒgƒ^ƒCƒv‚Ì‰¼d—lBŠé‰æŠm’èŒã‚É•ÏX‚·‚é‚Æ‚±‚ë
+	// ãƒ—ãƒ­ãƒˆã‚¿ã‚¤ãƒ—ã®ä»®ä»•æ§˜ã€‚ä¼ç”»ç¢ºå®šå¾Œã«å¤‰æ›´ã™ã‚‹ã¨ã“ã‚
 	constexpr int kShots = 10;
 	constexpr int kWaveInterval = 3;
 	constexpr float kBaseDamage = 3.0f;
@@ -77,7 +77,7 @@ namespace
 
 
 //========================================
-// ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+// ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 //========================================
 SceneGame::SceneGame()
 	: m_pCamera(nullptr)
@@ -85,22 +85,22 @@ SceneGame::SceneGame()
 	, m_showDebugGrid(true)
 {
 	//========================================
-	// Ground‚ğ¶¬
+	// Groundã‚’ç”Ÿæˆ
 	//========================================
 	unique_ptr<Ground> pGround(new Ground());
 
 	pGround->SetPos(0.0f, 0.0f, 0.0f);
 	pGround->SetScale(3.0f, 0.4f, 3.0f);
 
-	// Œ»İ‚ÌTransform‚ğ‰Šúó‘Ô‚Æ‚µ‚Ä•Û‘¶
+	// ç¾åœ¨ã®Transformã‚’åˆæœŸçŠ¶æ…‹ã¨ã—ã¦ä¿å­˜
 	pGround->SaveInitialTransform();
 
-	// GameObject‚Ì”z—ñ‚É’Ç‰Á
+	// GameObjectã®é…åˆ—ã«è¿½åŠ 
 	m_objects.push_back(move(pGround));
 
 
 	//========================================
-	// Goal‚ğ¶¬‚·‚é
+	// Goalã‚’ç”Ÿæˆã™ã‚‹
 	//========================================
 	unique_ptr<Goal> pGoal(new Goal());
 
@@ -113,14 +113,14 @@ SceneGame::SceneGame()
 
 
 	//========================================
-	// ƒJƒƒ‰
+	// ã‚«ãƒ¡ãƒ©
 	//========================================
-	// •ÒW—pƒJƒƒ‰‚ÍDebug‚Ì‚İ
+	// ç·¨é›†ç”¨ã‚«ãƒ¡ãƒ©ã¯Debugã®ã¿
 #ifdef _DEBUG
 	m_pCamera.reset(new CameraDebug());
 #endif
 
-	// Play—pƒJƒƒ‰‚ÍDebugERelease‹¤’Ê
+	// Playç”¨ã‚«ãƒ¡ãƒ©ã¯Debugãƒ»Releaseå…±é€š
 	m_pPlayCamera.reset(new CameraPlay());
 
 	InitEffekseer();
@@ -134,14 +134,14 @@ SceneGame::SceneGame()
 	}
 
 	//========================================
-	// •Û‘¶Ï‚İƒXƒe[ƒW‚ğ©“®“Ç‚İ‚İ
+	// ä¿å­˜æ¸ˆã¿ã‚¹ãƒ†ãƒ¼ã‚¸ã‚’è‡ªå‹•èª­ã¿è¾¼ã¿
 	//========================================
-	// Stage01.json‚ª‘¶İ‚·‚é‚©Šm”F
+	// Stage01.jsonãŒå­˜åœ¨ã™ã‚‹ã‹ç¢ºèª
 	DWORD attributes = GetFileAttributesA(
 		kStageFilePath
 	);
 
-	// ƒtƒ@ƒCƒ‹‚ª‘¶İ‚·‚éê‡‚¾‚¯“Ç‚İ‚Ş
+	// ãƒ•ã‚¡ã‚¤ãƒ«ãŒå­˜åœ¨ã™ã‚‹å ´åˆã ã‘èª­ã¿è¾¼ã‚€
 	if (attributes != INVALID_FILE_ATTRIBUTES)
 	{
 		string error;
@@ -152,7 +152,7 @@ SceneGame::SceneGame()
 			*m_pPlayCamera,
 			error))
 		{
-			// “Ç‚İ‚İ‚É¸”s‚µ‚½ê‡‚¾‚¯’Ê’m
+			// èª­ã¿è¾¼ã¿ã«å¤±æ•—ã—ãŸå ´åˆã ã‘é€šçŸ¥
 			MessageBoxA(
 				nullptr,
 				error.c_str(),
@@ -171,12 +171,12 @@ SceneGame::SceneGame()
 
 
 //========================================
-// ƒfƒXƒgƒ‰ƒNƒ^
+// ãƒ‡ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 //========================================
 SceneGame::~SceneGame() = default;
 
 //========================================
-// ƒGƒtƒFƒNƒVƒA‚Ì‰Šú‰»
+// ã‚¨ãƒ•ã‚§ã‚¯ã‚·ã‚¢ã®åˆæœŸåŒ–
 //========================================
 void SceneGame::InitEffekseer()
 {
@@ -207,19 +207,19 @@ void SceneGame::InitEffekseer()
 }
 
 //========================================
-// XVˆ—
+// æ›´æ–°å‡¦ç†
 //========================================
 void SceneGame::Update()
 {
-	// XV‚Åi‚ß‚éŠÔ
+	// æ›´æ–°ã§é€²ã‚ã‚‹æ™‚é–“
 	const float deltaTime = 1.0f / FPS;
 
-	// ƒQ[ƒ€‚ğXV‚·‚é‚©‚Ç‚¤‚©
+	// ã‚²ãƒ¼ãƒ ã‚’æ›´æ–°ã™ã‚‹ã‹ã©ã†ã‹
 	bool shouldUpdateGame = true;
 
 #ifdef _DEBUG
 	//========================================
-	// F1‚Åƒ‚[ƒhØ‚è‘Ö‚¦
+	// F1ã§ãƒ¢ãƒ¼ãƒ‰åˆ‡ã‚Šæ›¿ãˆ
 	//========================================
 	if (IsKeyTrigger(VK_F1))
 	{
@@ -240,16 +240,17 @@ void SceneGame::Update()
 		m_showDebugMonitor = !m_showDebugMonitor;
 	}
 
-	// Edit Mode’†‚ÍƒQ[ƒ€‚ğXV‚µ‚È‚¢
+	// Edit Modeä¸­ã¯ã‚²ãƒ¼ãƒ ã‚’æ›´æ–°ã—ãªã„
 	shouldUpdateGame = !m_isEditMode;
 	UpdateColliderDebug();
 #endif
 
 	//========================================
-	// ƒQ[ƒ€‚ÌXVˆ—
+	// ã‚²ãƒ¼ãƒ ã®æ›´æ–°å‡¦ç†
 	//========================================
 	if (shouldUpdateGame)
 	{
+		
 		if (IsKeyTrigger('R'))
 		{
 #ifdef _DEBUG
@@ -264,10 +265,37 @@ void SceneGame::Update()
 			}
 #endif
 		}
-		// ƒ_ƒ[ƒW•\¦‚ÌŒo‰ßŠÔ‚ğXV‚·‚éB
+		//ã‚²ãƒ¼ãƒ ã‚¯ãƒªã‚¢ã§ã‚¿ã‚¤ãƒˆãƒ«ã¸
+	    if (m_result == 1 && IsKeyTrigger(VK_RETURN))
+		{
+				SetNext(0); //0ã¯ã‚¿ã‚¤ãƒˆãƒ«ç”»é¢
+		}
+		//ã‚²ãƒ¼ãƒ ã‚ªãƒ¼ãƒãƒ¼ã§å†æŒ‘æˆ¦(ä¸€å¿œã‚¹ãƒšãƒ¼ã‚¹ã‚­ãƒ¼ã§ã‚¿ã‚¤ãƒˆãƒ«ã¸é·ç§»å¯èƒ½)
+		else if (m_result == 2)
+		{
+			if (IsKeyTrigger(VK_RETURN))
+			{
+				ExitPlayMode();
+				EnterPlayMode();
+				m_damageDebugStats.clear();
+#ifdef DEBUG
+				SetNext(1);
+#endif
+			}
+			else if (IsKeyTrigger(VK_SPACE))
+			{
+				SetNext(0); //0ã¯ã‚¿ã‚¤ãƒˆãƒ«ç”»é¢
+			}
+		}
+		// ãƒ—ãƒ¬ã‚¤ä¸­ã®ã¿ã‚²ãƒ¼ãƒ æ›´æ–°
+		else
+		{
+			UpdateGameplay(deltaTime);
+		}
+		// ãƒ€ãƒ¡ãƒ¼ã‚¸è¡¨ç¤ºã®çµŒéæ™‚é–“ã‚’æ›´æ–°ã™ã‚‹ã€‚
 		m_damagePopups.Update(deltaTime);
 
-		// ƒQ[ƒ€‚ÌXVˆ—
+		// ã‚²ãƒ¼ãƒ ã®æ›´æ–°å‡¦ç†
 		UpdateGameplay(deltaTime);
 
 		if (m_efkManager != nullptr)
@@ -276,8 +304,8 @@ void SceneGame::Update()
 		}
 	}
 
-	// ’Êí‚ÌGameObject::Update()‚ÍComponent‚¾‚¯‚ğXV‚·‚é
-	// ƒ{[ƒ“ƒAƒjƒ[ƒVƒ‡ƒ“‚ÌÄ¶ŠÔ‚ÍAPlay’†‚É‚±‚±‚Å1‰ñ‚¾‚¯i‚ß‚é
+	// é€šå¸¸ã®GameObject::Update()ã¯Componentã ã‘ã‚’æ›´æ–°ã™ã‚‹
+	// ãƒœãƒ¼ãƒ³ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³ã®å†ç”Ÿæ™‚é–“ã¯ã€Playä¸­ã«ã“ã“ã§1å›ã ã‘é€²ã‚ã‚‹
 	for (auto& object : m_objects)
 	{
 		if (!object || !object->IsActive()) continue;
@@ -291,21 +319,21 @@ void SceneGame::Update()
 	
 
 	//========================================
-	// ƒJƒƒ‰XV
+	// ã‚«ãƒ¡ãƒ©æ›´æ–°
 	//========================================
 #ifdef _DEBUG
 	if (m_isEditMode)
 	{
-		// Edit Mode‚Å‚Í©—R‘€ìƒJƒƒ‰
+		// Edit Modeã§ã¯è‡ªç”±æ“ä½œã‚«ãƒ¡ãƒ©
 		m_pCamera->Update();
 	}
 	else
 	{
-		// Play Mode‚Å‚ÍŒÅ’èƒJƒƒ‰
+		// Play Modeã§ã¯å›ºå®šã‚«ãƒ¡ãƒ©
 		m_pPlayCamera->Update();
 	}
 #else
-	// Release‚Å‚Íí‚ÉPlayê—pƒJƒƒ‰
+	// Releaseã§ã¯å¸¸ã«Playå°‚ç”¨ã‚«ãƒ¡ãƒ©
 	m_pPlayCamera->Update();
 #endif
 }
@@ -314,24 +342,24 @@ void SceneGame::Update()
 
 
 //========================================
-// •`‰æˆ—
+// æç”»å‡¦ç†
 //========================================
 void SceneGame::Draw()
 {
 	//========================================
-	// ƒ‰ƒCƒeƒBƒ“ƒOİ’è
+	// ãƒ©ã‚¤ãƒ†ã‚£ãƒ³ã‚°è¨­å®š
 	//========================================
 
-	// ƒ[ƒ‹ƒh‹¤’Ê‚Ìƒ‰ƒCƒgF‚Æ•ûŒü‚ğİ’è‚·‚é
+	// ãƒ¯ãƒ¼ãƒ«ãƒ‰å…±é€šã®ãƒ©ã‚¤ãƒˆè‰²ã¨æ–¹å‘ã‚’è¨­å®šã™ã‚‹
 	ShaderList::SetLight(
 		m_worldLightColor,
 		m_worldLightDirection
 	);
 
 	//========================================
-	// g—p‚·‚éƒJƒƒ‰‚ğŒˆ’è
+	// ä½¿ç”¨ã™ã‚‹ã‚«ãƒ¡ãƒ©ã‚’æ±ºå®š
 	//========================================
-	// Šî–{“I‚É‚ÍPlay—pƒJƒƒ‰‚ğg—p
+	// åŸºæœ¬çš„ã«ã¯Playç”¨ã‚«ãƒ¡ãƒ©ã‚’ä½¿ç”¨
 	Camera* pRenderCamera = m_pPlayCamera.get();
 
 #ifdef _DEBUG
@@ -342,16 +370,16 @@ void SceneGame::Draw()
 #endif
 
 	//========================================
-	// ƒgƒD[ƒ“—p‚Ì“_ŒõŒ¹‚ğ•`‰æƒJƒƒ‰‚Ö’Ç]‚³‚¹‚é
+	// ãƒˆã‚¥ãƒ¼ãƒ³ç”¨ã®ç‚¹å…‰æºã‚’æç”»ã‚«ãƒ¡ãƒ©ã¸è¿½å¾“ã•ã›ã‚‹
 	//========================================
 	
-	// •½sŒõŒ¹‚Í]—ˆ‚Ç‚¨‚èSetLight()‚Åİ’è‚³‚ê‚Ä‚¢‚é‚½‚ßA
-	// “_ŒõŒ¹‚ğOFF‚É‚·‚é‚Æ‹ŒƒgƒD[ƒ“•`‰æ‚Ö–ß‚é
+	// å¹³è¡Œå…‰æºã¯å¾“æ¥ã©ãŠã‚ŠSetLight()ã§è¨­å®šã•ã‚Œã¦ã„ã‚‹ãŸã‚ã€
+	// ç‚¹å…‰æºã‚’OFFã«ã™ã‚‹ã¨æ—§ãƒˆã‚¥ãƒ¼ãƒ³æç”»ã¸æˆ»ã‚‹
 	XMFLOAT3 toonLightPosition = m_lightPosition;
 	bool followCamera = true;
 
 #ifdef _DEBUG
-	// Edit Mode‚Å‚Í•ÒWƒJƒƒ‰APlay Mode‚Å‚ÍƒvƒŒƒCƒJƒƒ‰‚ğg—p‚·‚é
+	// Edit Modeã§ã¯ç·¨é›†ã‚«ãƒ¡ãƒ©ã€Play Modeã§ã¯ãƒ—ãƒ¬ã‚¤ã‚«ãƒ¡ãƒ©ã‚’ä½¿ç”¨ã™ã‚‹
 	followCamera = m_lightFollowsEditorCamera;
 #endif
 
@@ -360,7 +388,7 @@ void SceneGame::Draw()
 		const XMFLOAT3 cameraPosition = pRenderCamera->GetPos();
 		const XMFLOAT3 cameraLook = pRenderCamera->GetLook();
 
-		// ƒJƒƒ‰‚ªŒ©‚Ä‚¢‚é‘O•ûŒü‚ğ‹‚ß‚é
+		// ã‚«ãƒ¡ãƒ©ãŒè¦‹ã¦ã„ã‚‹å‰æ–¹å‘ã‚’æ±‚ã‚ã‚‹
 		XMVECTOR forward = XMVectorSubtract(
 			XMLoadFloat3(&cameraLook),
 			XMLoadFloat3(&cameraPosition)
@@ -375,7 +403,7 @@ void SceneGame::Draw()
 			forward = XMVectorSet(0.0f, 0.0f, 1.0f, 0.0f);
 		}
 
-		// ƒJƒƒ‰‘O•û‚Ö­‚µ‚¸‚ç‚µA‰ñ“]‚É‚àŒõŒ¹ˆÊ’u‚ª•Ï‰»‚·‚é‚æ‚¤‚É‚·‚é
+		// ã‚«ãƒ¡ãƒ©å‰æ–¹ã¸å°‘ã—ãšã‚‰ã—ã€å›è»¢æ™‚ã«ã‚‚å…‰æºä½ç½®ãŒå¤‰åŒ–ã™ã‚‹ã‚ˆã†ã«ã™ã‚‹
 		const XMVECTOR position = XMVectorAdd(
 			XMLoadFloat3(&cameraPosition),
 			XMVectorScale(forward, m_cameraLightForwardOffset)
@@ -383,14 +411,14 @@ void SceneGame::Draw()
 		XMStoreFloat3(&toonLightPosition, position);
 	}
 
-	// ‘Sƒ‰ƒCƒeƒBƒ“ƒOƒVƒF[ƒ_[‚É“_ŒõŒ¹î•ñ‚ğ‘—‚é
+	// å…¨ãƒ©ã‚¤ãƒ†ã‚£ãƒ³ã‚°ã‚·ã‚§ãƒ¼ãƒ€ãƒ¼ã«ç‚¹å…‰æºæƒ…å ±ã‚’é€ã‚‹
 	ShaderList::SetWorldPointLight(toonLightPosition, m_useWorldPointLight);
 
-	// Specular‚âFog‚ªg—p‚·‚éƒJƒƒ‰ˆÊ’u‚ğ‘—‚é
+	// Specularã‚„FogãŒä½¿ç”¨ã™ã‚‹ã‚«ãƒ¡ãƒ©ä½ç½®ã‚’é€ã‚‹
 	ShaderList::SetCameraPos(pRenderCamera->GetPos());
 
 	//========================================
-	// ƒJƒƒ‰s—ñ‚Ìİ’è
+	// ã‚«ãƒ¡ãƒ©è¡Œåˆ—ã®è¨­å®š
 	//========================================
 	const XMFLOAT4X4 view =
 		pRenderCamera->GetViewMatrix();
@@ -400,11 +428,11 @@ void SceneGame::Draw()
 	Geometory::SetView(view);
 	Geometory::SetProjection(projection);
 
-	// FBXƒIƒuƒWƒFƒNƒg‚É‚àƒJƒƒ‰s—ñ‚ğİ’è
+	// FBXã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆã«ã‚‚ã‚«ãƒ¡ãƒ©è¡Œåˆ—ã‚’è¨­å®š
 	FbxObject::SetCameraMatrices(view, projection);
 
 	//========================================
-	// ‚·‚×‚Ä‚ÌGameOjbect‚ğ•`‰æ
+	// ã™ã¹ã¦ã®GameOjbectã‚’æç”»
 	//========================================
 	for (auto& pObject : m_objects)
 	{
@@ -415,21 +443,21 @@ void SceneGame::Draw()
 	}
 
 	//========================================
-	// ƒVƒ‹ƒGƒbƒgƒAƒEƒgƒ‰ƒCƒ“ˆêŠ‡•`‰æ
+	// ã‚·ãƒ«ã‚¨ãƒƒãƒˆã‚¢ã‚¦ãƒˆãƒ©ã‚¤ãƒ³ä¸€æ‹¬æç”»
 	//========================================
-	// —ÖŠs‚ğ•`‚­FBX‚Ìˆê——
+	// è¼ªéƒ­ã‚’æãFBXã®ä¸€è¦§
 	vector<const FbxObject*> outlineObjects;
 
-	// ƒƒ‚ƒŠ‚ÌÄŠm•Û‚ğŒ¸‚ç‚·
+	// ãƒ¡ãƒ¢ãƒªã®å†ç¢ºä¿ã‚’æ¸›ã‚‰ã™
 	outlineObjects.reserve(m_objects.size());
 
-	// ‚·‚×‚Ä‚ÌƒQ[ƒ€ƒIƒuƒWƒFƒNƒg‚ğŠm”F
+	// ã™ã¹ã¦ã®ã‚²ãƒ¼ãƒ ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆã‚’ç¢ºèª
 	for (const auto& pObject : m_objects)
 	{
-		// –³Œø‚ÈƒIƒuƒWƒFƒNƒg‚ğœŠO
+		// ç„¡åŠ¹ãªã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆã‚’é™¤å¤–
 		if (!pObject || !pObject->IsActive()) continue;
 
-		// FBXƒIƒuƒWƒFƒNƒg‚È‚çæ“¾
+		// FBXã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆãªã‚‰å–å¾—
 		const FbxObject* pFbx =
 			dynamic_cast<const FbxObject*>(
 				pObject.get()
@@ -437,22 +465,22 @@ void SceneGame::Draw()
 
 		if (!pFbx) continue;
 
-		// —ÖŠsü‚ª–³Œø‚Èƒ‚ƒfƒ‹‚ğœŠO
+		// è¼ªéƒ­ç·šãŒç„¡åŠ¹ãªãƒ¢ãƒ‡ãƒ«ã‚’é™¤å¤–
 		if (!pFbx->IsOutlineEnabled()) continue;
 
-		// ˆêŠ‡•`‰æ‚·‚é‘ÎÛ‚Æ‚µ‚Ä“o˜^
+		// ä¸€æ‹¬æç”»ã™ã‚‹å¯¾è±¡ã¨ã—ã¦ç™»éŒ²
 		outlineObjects.push_back(pFbx);
 	}
 
-	// ‚·‚×‚Ä‚Ìƒ‚ƒfƒ‹‚Ì—ÖŠs‚ğ‚Ü‚Æ‚ß‚Ä•`‰æ
+	// ã™ã¹ã¦ã®ãƒ¢ãƒ‡ãƒ«ã®è¼ªéƒ­ã‚’ã¾ã¨ã‚ã¦æç”»
 	SilhouetteOutlineRenderer::DrawBatch(outlineObjects);
 
 	//========================================
-	// ƒGƒtƒFƒNƒg‚ğ•`‰æ
+	// ã‚¨ãƒ•ã‚§ã‚¯ãƒˆã‚’æç”»
 	//========================================
 	if (m_efkRenderer != nullptr)
 	{
-		//ƒQ[ƒ€‚ÌƒJƒƒ‰‚Æ“¯‚¶Œ©‚¦•û‚É‚·‚é
+		//ã‚²ãƒ¼ãƒ ã®ã‚«ãƒ¡ãƒ©ã¨åŒã˜è¦‹ãˆæ–¹ã«ã™ã‚‹
 		auto toEfk = [](const XMFLOAT4X4& m)
 			{
 				Effekseer::Matrix44 r;
@@ -482,10 +510,10 @@ void SceneGame::Draw()
 	}
 
 	//========================================
-	// Edit Mode‚Å‚Ì‚İƒOƒŠƒbƒh‚ğ•`‰æ
+	// Edit Modeã§ã®ã¿ã‚°ãƒªãƒƒãƒ‰ã‚’æç”»
 	//========================================
 	
-	// ƒŠƒŠ[ƒX‚ÆƒfƒoƒbƒOŠÖŒW‚È‚­•\¦‚·‚é
+	// ãƒªãƒªãƒ¼ã‚¹ã¨ãƒ‡ãƒãƒƒã‚°é–¢ä¿‚ãªãè¡¨ç¤ºã™ã‚‹
 	DrawExplosionRanges();
 #ifdef _DEBUG
 	if (m_isEditMode && m_showDebugGrid)
@@ -495,7 +523,7 @@ void SceneGame::Draw()
 #endif
 
 #ifdef _DEBUG
-	// ƒ‚[ƒh‚ÉŠÖŒW‚È‚­•\¦‚·‚é
+	// ãƒ¢ãƒ¼ãƒ‰ã«é–¢ä¿‚ãªãè¡¨ç¤ºã™ã‚‹
 	DrawColliderDebug();
 	DrawColliderDebugPanel();
 	DrawLightingDebugPanel();
@@ -520,26 +548,26 @@ void SceneGame::Draw()
 
 #ifdef _DEBUG
 //========================================
-// Edit Mode‚ÌƒGƒfƒBƒ^ˆ—
+// Edit Modeã®ã‚¨ãƒ‡ã‚£ã‚¿å‡¦ç†
 //========================================
 void SceneGame::DrawEditor()
 {
 	//========================================
-	// 3D‰æ–Ê“à‚Å‚ÌƒIƒuƒWƒFƒNƒg‘I‘ğ
+	// 3Dç”»é¢å†…ã§ã®ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆé¸æŠ
 	//========================================
 	float mouseX = 0.0f;
 	float mouseY = 0.0f;
 	float viewportWidth = 0.0f;
 	float viewportHeight = 0.0f;
 
-	// 3D‰æ–Ê‚ª¶ƒNƒŠƒbƒN‚³‚ê‚½‚©Šm”F
+	// 3Dç”»é¢ãŒå·¦ã‚¯ãƒªãƒƒã‚¯ã•ã‚ŒãŸã‹ç¢ºèª
 	if (DebugEditor::TryGetSceneClick(
 		mouseX,
 		mouseY,
 		viewportWidth,
 		viewportHeight))
 	{
-		// Raycast‚ÅƒIƒuƒWƒFƒNƒg‚ğ’T‚·
+		// Raycastã§ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆã‚’æ¢ã™
 		int selectedIndex = SceneRayPicker::Pick(
 			m_objects,
 			*m_pCamera,
@@ -549,7 +577,7 @@ void SceneGame::DrawEditor()
 			viewportHeight
 		);
 
-		// ƒIƒuƒWƒFƒNƒg‚É“–‚½‚Á‚½ê‡‚¾‚¯‘I‘ğ
+		// ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆã«å½“ãŸã£ãŸå ´åˆã ã‘é¸æŠ
 		if (selectedIndex >= 0)
 		{
 			DebugEditor::SetSelectedObjectIndex(
@@ -559,7 +587,7 @@ void SceneGame::DrawEditor()
 	}
 
 	//========================================
-	// UI‚©‚ç–½—ß‚ğó‚¯æ‚é
+	// UIã‹ã‚‰å‘½ä»¤ã‚’å—ã‘å–ã‚‹
 	//========================================
 	EditorCommand command =
 		DebugEditor::DrawScene(
@@ -568,7 +596,7 @@ void SceneGame::DrawEditor()
 		);
 
 	//========================================
-	// –½—ß‚ğÀs‚·‚é
+	// å‘½ä»¤ã‚’å®Ÿè¡Œã™ã‚‹
 	//========================================
 	SceneEditResult result =
 		SceneEditActions::Execute(
@@ -579,7 +607,7 @@ void SceneGame::DrawEditor()
 		);
 
 	//========================================
-	// ÀsŒ‹‰Ê‚ğ”½‰f‚·‚é
+	// å®Ÿè¡Œçµæœã‚’åæ˜ ã™ã‚‹
 	//========================================
 	if (result.selectionChanged)
 	{
@@ -589,7 +617,7 @@ void SceneGame::DrawEditor()
 	}
 
 	//========================================
-	// ƒGƒ‰[‚ª‚ ‚ê‚Î•\¦
+	// ã‚¨ãƒ©ãƒ¼ãŒã‚ã‚Œã°è¡¨ç¤º
 	//========================================
 	if (!result.error.empty())
 	{
@@ -602,7 +630,7 @@ void SceneGame::DrawEditor()
 	}
 
 	//========================================
-	// PlayƒJƒƒ‰İ’è
+	// Playã‚«ãƒ¡ãƒ©è¨­å®š
 	//========================================
 	DebugEditor::DrawPlayCamera(*m_pPlayCamera, *m_pCamera);
 }
@@ -641,11 +669,11 @@ void SceneGame::DrawLightingDebugPanel()
 		ImGuiCond_FirstUseEver, ImVec2(0.5f, 0.0f));
 
 	//========================================
-	// ‘SFBXƒ‚ƒfƒ‹‚Ì•`‰æEƒ‰ƒCƒgİ’è
+	// å…¨FBXãƒ¢ãƒ‡ãƒ«ã®æç”»ãƒ»ãƒ©ã‚¤ãƒˆè¨­å®š
 	//========================================
 	if (Begin("Light Settings"))
 	{
-		// ‘S‘Ì‚Å‘I‘ğ‚Å‚«‚éƒVƒF[ƒ_[‚Ìˆê——
+		// å…¨ä½“ã§é¸æŠã§ãã‚‹ã‚·ã‚§ãƒ¼ãƒ€ãƒ¼ã®ä¸€è¦§
 		const ShaderList::PSKind shaderModes[] =
 		{
 			ShaderList::PS_TOON,
@@ -654,10 +682,10 @@ void SceneGame::DrawLightingDebugPanel()
 			ShaderList::PS_FOG
 		};
 
-		// Œ»İ‚ÌƒVƒF[ƒ_[‚Ì‘I‘ğ”Ô†
+		// ç¾åœ¨ã®ã‚·ã‚§ãƒ¼ãƒ€ãƒ¼ã®é¸æŠç•ªå·
 		int selectedMode = 0;
 
-		// ÀÛ‚Ìİ’è’l‚©‚ç‘I‘ğ”Ô†‚ğæ“¾‚·‚é
+		// å®Ÿéš›ã®è¨­å®šå€¤ã‹ã‚‰é¸æŠç•ªå·ã‚’å–å¾—ã™ã‚‹
 		for (int i = 0; i < 4; ++i)
 		{
 			if (shaderModes[i] == ShaderList::GetGlobalModelShader())
@@ -667,7 +695,7 @@ void SceneGame::DrawLightingDebugPanel()
 			}
 		}
 
-		// ‘SFBXƒ‚ƒfƒ‹‚ÌƒVƒF[ƒ_[‚ğˆêŠ‡•ÏX‚·‚é
+		// å…¨FBXãƒ¢ãƒ‡ãƒ«ã®ã‚·ã‚§ãƒ¼ãƒ€ãƒ¼ã‚’ä¸€æ‹¬å¤‰æ›´ã™ã‚‹
 		if (Combo("Global FBX Shader", &selectedMode,
 			"Toon\0Lambert\0Specular\0Fog\0"))
 		{
@@ -675,10 +703,10 @@ void SceneGame::DrawLightingDebugPanel()
 				shaderModes[selectedMode]);
 		}
 
-		// ƒm[ƒ}ƒ‹ƒ}ƒbƒv‚Ì—LŒøó‘Ô‚ğæ“¾‚·‚é
+		// ãƒãƒ¼ãƒãƒ«ãƒãƒƒãƒ—ã®æœ‰åŠ¹çŠ¶æ…‹ã‚’å–å¾—ã™ã‚‹
 		bool normalMapsEnabled = ShaderList::IsNormalMapEnabled();
 
-		// ƒm[ƒ}ƒ‹ƒ}ƒbƒv‚Ìg—p‚ğØ‚è‘Ö‚¦‚é
+		// ãƒãƒ¼ãƒãƒ«ãƒãƒƒãƒ—ã®ä½¿ç”¨ã‚’åˆ‡ã‚Šæ›¿ãˆã‚‹
 		if (Checkbox("Use Normal Maps", &normalMapsEnabled))
 		{
 			ShaderList::SetNormalMapEnabled(normalMapsEnabled);
@@ -686,20 +714,20 @@ void SceneGame::DrawLightingDebugPanel()
 
 		Separator();
 
-		// ‹¤’Êƒ‰ƒCƒg‚ÌF‚ğ•ÒW‚·‚é
+		// å…±é€šãƒ©ã‚¤ãƒˆã®è‰²ã‚’ç·¨é›†ã™ã‚‹
 		ColorEdit3("Light Color", &m_worldLightColor.x);
 
-		// “_ŒõŒ¹‚Ì—LŒøE–³Œø‚ğØ‚è‘Ö‚¦‚é
+		// ç‚¹å…‰æºã®æœ‰åŠ¹ãƒ»ç„¡åŠ¹ã‚’åˆ‡ã‚Šæ›¿ãˆã‚‹
 		Checkbox("Use World Point Light", &m_useWorldPointLight);
 
 		if (m_useWorldPointLight)
 		{
-			// ƒJƒƒ‰‚Éƒ‰ƒCƒg‚ğ’Ç]‚³‚¹‚é
+			// ã‚«ãƒ¡ãƒ©ã«ãƒ©ã‚¤ãƒˆã‚’è¿½å¾“ã•ã›ã‚‹
 			Checkbox("Follow Active Camera", &m_lightFollowsEditorCamera);
 
 			if (m_lightFollowsEditorCamera)
 			{
-				// ƒJƒƒ‰‘O•û‚Ö‚ÌˆÚ“®—Ê
+				// ã‚«ãƒ¡ãƒ©å‰æ–¹ã¸ã®ç§»å‹•é‡
 				DragFloat(
 					"Forward Offset",
 					&m_cameraLightForwardOffset,
@@ -712,7 +740,7 @@ void SceneGame::DrawLightingDebugPanel()
 			}
 			else
 			{
-				// ƒ‰ƒCƒg‚Ìƒ[ƒ‹ƒhÀ•W‚ğè“®‚Å•ÏX‚·‚é
+				// ãƒ©ã‚¤ãƒˆã®ãƒ¯ãƒ¼ãƒ«ãƒ‰åº§æ¨™ã‚’æ‰‹å‹•ã§å¤‰æ›´ã™ã‚‹
 				DragFloat3(
 					"Light Position",
 					&m_lightPosition.x,
@@ -722,7 +750,7 @@ void SceneGame::DrawLightingDebugPanel()
 		}
 		else
 		{
-			// •½sŒõŒ¹‚Ì•ûŒü‚ğ•ÏX‚·‚é
+			// å¹³è¡Œå…‰æºã®æ–¹å‘ã‚’å¤‰æ›´ã™ã‚‹
 			DragFloat3(
 				"Directional Light",
 				&m_worldLightDirection.x,
@@ -777,7 +805,7 @@ void SceneGame::DrawColliderDebug()
 {
 	if (!m_bShowColliders) return;
 
-	// [“x‚ÆƒuƒŒƒ“ƒh‚ÌŒ³‚Ìİ’è‚ğ•Û‘¶‚µ‚Ä‚¨‚­
+	// æ·±åº¦ã¨ãƒ–ãƒ¬ãƒ³ãƒ‰ã®å…ƒã®è¨­å®šã‚’ä¿å­˜ã—ã¦ãŠã
 	ID3D11DepthStencilState* pDepth = nullptr;
 	UINT stencil = 0;
 	ID3D11BlendState* pBlend = nullptr;
@@ -786,7 +814,7 @@ void SceneGame::DrawColliderDebug()
 	GetContext()->OMGetDepthStencilState(&pDepth, &stencil);
 	GetContext()->OMGetBlendState(&pBlend, blendFactor, &sampleMask);
 
-	// ƒ‚ƒfƒ‹‚É‰B‚ê‚¸A”¼“§–¾‚Åü‚ğ•`‚­B
+	// ãƒ¢ãƒ‡ãƒ«ã«éš ã‚Œãšã€åŠé€æ˜ã§ç·šã‚’æãã€‚
 	SetDepthTest(false);
 	SetBlendMode(BLEND_ALPHA);
 
@@ -801,7 +829,7 @@ void SceneGame::DrawColliderDebug()
 		}
 	}
 
-	// Œã‚©‚ç•`‚­HUD‚È‚Ç‚É‰e‹¿‚³‚¹‚È‚¢B
+	// å¾Œã‹ã‚‰æãHUDãªã©ã«å½±éŸ¿ã•ã›ãªã„ã€‚
 	GetContext()->OMSetDepthStencilState(pDepth, stencil);
 	GetContext()->OMSetBlendState(pBlend, blendFactor, sampleMask);
 	if (pDepth)
@@ -830,24 +858,24 @@ void SceneGame::DrawShaderBindingDebugPanel()
 		ImGuiCond_FirstUseEver, ImVec2(0.5f, 0.0f));
 
 	//========================================
-	// GPU‚Ì’è”ƒoƒbƒtƒ@Ú‘±ó‘Ô‚ğŠm”F‚·‚é
+	// GPUã®å®šæ•°ãƒãƒƒãƒ•ã‚¡æ¥ç¶šçŠ¶æ…‹ã‚’ç¢ºèªã™ã‚‹
 	//========================================
 	if (Begin("Shader Binding Monitor"))
 	{
-		// DirectX11‚ÌƒfƒoƒCƒXƒRƒ“ƒeƒLƒXƒg‚ğæ“¾‚·‚é
+		// DirectX11ã®ãƒ‡ãƒã‚¤ã‚¹ã‚³ãƒ³ãƒ†ã‚­ã‚¹ãƒˆã‚’å–å¾—ã™ã‚‹
 		ID3D11DeviceContext* context = GetContext();
 
 		if (context)
 		{
-			// ’è”ƒoƒbƒtƒ@‚ÌƒXƒƒbƒg”
+			// å®šæ•°ãƒãƒƒãƒ•ã‚¡ã®ã‚¹ãƒ­ãƒƒãƒˆæ•°
 			constexpr UINT slotCount =
 				D3D11_COMMONSHADER_CONSTANT_BUFFER_API_SLOT_COUNT;
 
-			// VS‚ÆPS‚Ìƒoƒbƒtƒ@‚ğó‚¯æ‚é”z—ñ
+			// VSã¨PSã®ãƒãƒƒãƒ•ã‚¡ã‚’å—ã‘å–ã‚‹é…åˆ—
 			ID3D11Buffer* vsBuffers[slotCount] = {};
 			ID3D11Buffer* psBuffers[slotCount] = {};
 
-			// Œ»İGPU‚ÉÚ‘±‚³‚ê‚Ä‚¢‚éƒoƒbƒtƒ@‚ğæ“¾‚·‚é
+			// ç¾åœ¨GPUã«æ¥ç¶šã•ã‚Œã¦ã„ã‚‹ãƒãƒƒãƒ•ã‚¡ã‚’å–å¾—ã™ã‚‹
 			context->VSGetConstantBuffers(
 				0, slotCount, vsBuffers
 			);
@@ -856,7 +884,7 @@ void SceneGame::DrawShaderBindingDebugPanel()
 				0, slotCount, psBuffers
 			);
 
-			// ’¸“_ƒVƒF[ƒ_[‚Ì’è”ƒoƒbƒtƒ@‚ğ•\¦‚·‚é
+			// é ‚ç‚¹ã‚·ã‚§ãƒ¼ãƒ€ãƒ¼ã®å®šæ•°ãƒãƒƒãƒ•ã‚¡ã‚’è¡¨ç¤ºã™ã‚‹
 			if (CollapsingHeader(
 				"Vertex Shader",
 				ImGuiTreeNodeFlags_DefaultOpen))
@@ -882,7 +910,7 @@ void SceneGame::DrawShaderBindingDebugPanel()
 				}
 			}
 
-			// ƒsƒNƒZƒ‹ƒVƒF[ƒ_[‚Ì’è”ƒoƒbƒtƒ@‚ğ•\¦‚·‚é
+			// ãƒ”ã‚¯ã‚»ãƒ«ã‚·ã‚§ãƒ¼ãƒ€ãƒ¼ã®å®šæ•°ãƒãƒƒãƒ•ã‚¡ã‚’è¡¨ç¤ºã™ã‚‹
 			if (CollapsingHeader(
 				"Pixel Shader",
 				ImGuiTreeNodeFlags_DefaultOpen))
@@ -908,7 +936,7 @@ void SceneGame::DrawShaderBindingDebugPanel()
 				}
 			}
 
-			// GetConstantBuffers‚Åæ“¾‚µ‚½QÆ‚ğ‰ğ•ú‚·‚é
+			// GetConstantBuffersã§å–å¾—ã—ãŸå‚ç…§ã‚’è§£æ”¾ã™ã‚‹
 			for (UINT i = 0; i < slotCount; ++i)
 			{
 				if (vsBuffers[i])
@@ -934,13 +962,13 @@ void SceneGame::OnResize(unsigned int width, unsigned int height)
 {
 	if (width == 0 || height == 0) return;
 
-	// V‚µ‚¢‰æ–Ê‚Ìc‰¡”ä
+	// æ–°ã—ã„ç”»é¢ã®ç¸¦æ¨ªæ¯”
 	const float aspect =
 		static_cast<float>(width) /
 		static_cast<float>(height);
 
 	//========================================
-	// Edit—pƒJƒƒ‰
+	// Editç”¨ã‚«ãƒ¡ãƒ©
 	//========================================
 	if (m_pCamera)
 	{
@@ -948,7 +976,7 @@ void SceneGame::OnResize(unsigned int width, unsigned int height)
 	}
 
 	//========================================
-	// Play—pƒJƒƒ‰
+	// Playç”¨ã‚«ãƒ¡ãƒ©
 	//========================================
 	if (m_pPlayCamera)
 	{
@@ -960,7 +988,7 @@ void SceneGame::OnResize(unsigned int width, unsigned int height)
 
 
 //========================================
-// ”š”­”ÍˆÍ‚Ì•`‰æ
+// çˆ†ç™ºç¯„å›²ã®æç”»
 //========================================
 void SceneGame::DrawExplosionRanges()
 {
@@ -985,7 +1013,7 @@ void SceneGame::DrawExplosionRanges()
 
 
 //========================================
-// ƒOƒŠƒbƒh•`‰æˆ—
+// ã‚°ãƒªãƒƒãƒ‰æç”»å‡¦ç†
 //========================================
 void SceneGame::DrawDebugGrid()
 {
@@ -996,15 +1024,15 @@ void SceneGame::DrawDebugGrid()
 
 	const XMFLOAT4 gridColor(0.5f, 0.5f, 0.5f, 1.0f);
 
-	// ‚˜•ûŒü‚Æ‚š•ûŒü‚ÉƒOƒŠƒbƒh‚ğ¶¬
+	// ï½˜æ–¹å‘ã¨ï½šæ–¹å‘ã«ã‚°ãƒªãƒƒãƒ‰ã‚’ç”Ÿæˆ
 	for (int i = -gridCount; i <= gridCount; i++)
 	{
-		// ’†‰›ü‚Í‚˜‚™‚š²‚Æd‚È‚é‚Ì‚Å•`‰æ‚µ‚È‚¢
+		// ä¸­å¤®ç·šã¯ï½˜ï½™ï½šè»¸ã¨é‡ãªã‚‹ã®ã§æç”»ã—ãªã„
 		if (i == 0) continue;
 
 		float offset = i * gridSize;
 
-		// ‚š•ûŒü‚Ìü
+		// ï½šæ–¹å‘ã®ç·š
 		Geometory::AddLine
 		(
 			XMFLOAT3(offset, 0, -extent),
@@ -1012,7 +1040,7 @@ void SceneGame::DrawDebugGrid()
 			gridColor
 		);
 
-		// ‚˜•ûŒü‚Ìü
+		// ï½˜æ–¹å‘ã®ç·š
 		Geometory::AddLine
 		(
 			XMFLOAT3(-extent, 0, offset),
@@ -1021,7 +1049,7 @@ void SceneGame::DrawDebugGrid()
 		);
 	}
 
-	// ‚˜²FÔ
+	// ï½˜è»¸ï¼šèµ¤
 	Geometory::AddLine
 	(
 		XMFLOAT3(-extent, 0, 0),
@@ -1029,7 +1057,7 @@ void SceneGame::DrawDebugGrid()
 		XMFLOAT4(1, 0, 0, 1)
 	);
 
-	// ‚™²F—Î
+	// ï½™è»¸ï¼šç·‘
 	Geometory::AddLine
 	(
 		XMFLOAT3(0, 0, 0),
@@ -1037,7 +1065,7 @@ void SceneGame::DrawDebugGrid()
 		XMFLOAT4(0, 1, 0, 1)
 	);
 
-	// ‚š²FÂ
+	// ï½šè»¸ï¼šé’
 	Geometory::AddLine
 	(
 		XMFLOAT3(0, 0, -extent),
@@ -1053,21 +1081,21 @@ void SceneGame::DrawDebugGrid()
 
 
 //========================================
-// Play Mode‚ğŠJn‚·‚éˆ—
+// Play Modeã‚’é–‹å§‹ã™ã‚‹å‡¦ç†
 //========================================
 #ifdef _DEBUG
 void SceneGame::EnterPlayMode()
 {
-	// ‚·‚Å‚ÉPlay Mode‚È‚ç‰½‚à‚µ‚È‚¢
+	// ã™ã§ã«Play Modeãªã‚‰ä½•ã‚‚ã—ãªã„
 	if (!m_isEditMode) return;
 
 	//========================================
-	// Play—p‚ÌƒIƒuƒWƒFƒNƒg‚ğì‚é
+	// Playç”¨ã®ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆã‚’ä½œã‚‹
 	//========================================
 	vector<unique_ptr<GameObject>> playObjects;
 
-	// vector‚É‚Ç‚ê‚®‚ç‚¢—v‘f‚ğ“ü‚ê‚é‚©‚ª•ª‚©‚Á‚Ä‚¢‚éê‡A
-	// reserve ‚ÅA‚ ‚ç‚©‚¶‚ß•K—v‚È—e—Ê‚ğŠm•Û‚·‚é
+	// vectorã«ã©ã‚Œãã‚‰ã„è¦ç´ ã‚’å…¥ã‚Œã‚‹ã‹ãŒåˆ†ã‹ã£ã¦ã„ã‚‹å ´åˆã€
+	// reserve ã§ã€ã‚ã‚‰ã‹ã˜ã‚å¿…è¦ãªå®¹é‡ã‚’ç¢ºä¿ã™ã‚‹
 	playObjects.reserve(m_objects.size());
 
 	for (const auto& pObject : m_objects)
@@ -1083,10 +1111,10 @@ void SceneGame::EnterPlayMode()
 			return;
 		}
 
-		// Clone‚Å•Ê‚ÌƒIƒuƒWƒFƒNƒg‚ğ¶¬
+		// Cloneã§åˆ¥ã®ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆã‚’ç”Ÿæˆ
 		unique_ptr<GameObject> pClone = pObject->Clone();
 
-		// •¡»¸”s
+		// è¤‡è£½å¤±æ•—æ™‚
 		if (!pClone)
 		{
 			MessageBoxA(
@@ -1102,16 +1130,16 @@ void SceneGame::EnterPlayMode()
 	}
 
 	//========================================
-	// Œ³‚Ì•ÒWƒIƒuƒWƒFƒNƒg‚ğ•ÛŠÇ
+	// å…ƒã®ç·¨é›†ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆã‚’ä¿ç®¡
 	//========================================
 	m_editObjects.swap(m_objects);
 
 	//========================================
-	// Play—p‚Ì•¡»‚ÖØ‚è‘Ö‚¦‚é
+	// Playç”¨ã®è¤‡è£½ã¸åˆ‡ã‚Šæ›¿ãˆã‚‹
 	//========================================
 	m_objects.swap(playObjects);
 
-	// Play Mode‚Ö•ÏX
+	// Play Modeã¸å¤‰æ›´
 	m_isEditMode = false;
 	ResetGamePlay();
 }
@@ -1120,20 +1148,20 @@ void SceneGame::EnterPlayMode()
 
 
 //========================================
-// Play Mode‚ğI—¹‚·‚éˆ—
+// Play Modeã‚’çµ‚äº†ã™ã‚‹å‡¦ç†
 //========================================
 void SceneGame::ExitPlayMode()
 {
-	// ‚·‚Å‚ÉExit Mode‚È‚ç‰½‚à‚µ‚È‚¢
+	// ã™ã§ã«Exit Modeãªã‚‰ä½•ã‚‚ã—ãªã„
 	if (m_isEditMode) return;
 
 	//========================================
-	// •ÒW—pƒIƒuƒWƒFƒNƒg‚ğ•œŒ³
+	// ç·¨é›†ç”¨ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆã‚’å¾©å…ƒ
 	//========================================
 	m_objects.swap(m_editObjects);
 
 	//========================================
-	// Play—p‚ÌƒIƒuƒWƒFƒNƒg‚ğ”jŠü
+	// Playç”¨ã®ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆã‚’ç ´æ£„
 	//========================================
 	m_boardPointer.Reset();
 	m_collision.Reset();
@@ -1147,7 +1175,7 @@ void SceneGame::ExitPlayMode()
 	m_editObjects.clear();
 	m_gameReady = false;
 
-	// Edit Mode‚Ö•ÏX
+	// Edit Modeã¸å¤‰æ›´
 	m_isEditMode = true;
 }
 #endif
