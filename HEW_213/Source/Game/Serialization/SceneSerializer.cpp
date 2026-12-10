@@ -361,7 +361,7 @@ namespace
 					if (!pFbx->AddAnimationClip(
 						it.key(), it.value().get<string>()))
 					{
-						throw runtime_error("Animation load failed: " + it.key());
+						throw runtime_error("Animation load failed: " + it.key()); 
 					}
 				}
 

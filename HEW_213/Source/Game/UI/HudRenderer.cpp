@@ -2,8 +2,8 @@
 // 
 // HudRenderer.cpp
 // 
-// HudPresenter‚ª•Ô‚·•\¦ƒf[ƒ^‚ğ
-// Sprite‚Å•`‚­ˆ—
+// HudPresenterãŒè¿”ã™è¡¨ç¤ºãƒ‡ãƒ¼ã‚¿ã‚’
+// Spriteã§æãå‡¦ç†
 // 
 //========================================//
 #include "HudRenderer.h"
@@ -18,7 +18,7 @@ using namespace std;
 
 namespace
 {
-	// “§–¾“xEHPŠ„‡‚È‚Ç‚ğ0`1‚É§ŒÀ‚·‚é
+	// é€æ˜åº¦ãƒ»HPå‰²åˆãªã©ã‚’0ï½1ã«åˆ¶é™ã™ã‚‹
 	float ClampUnitRatio(float ratio)
 	{
 		if (!isfinite(ratio))
@@ -29,7 +29,7 @@ namespace
 		return (max)(0.0f, (min)(1.0f, ratio));
 	}
 
-	// À•W‚ÆƒTƒCƒY‚ª—LŒÀ‚Å‚ ‚èA•E‚‚³‚ª³‚Å‚ ‚é‚±‚Æ‚ğŠm”F‚·‚é
+	// åº§æ¨™ã¨ã‚µã‚¤ã‚ºãŒæœ‰é™ã§ã‚ã‚Šã€å¹…ãƒ»é«˜ã•ãŒæ­£ã§ã‚ã‚‹ã“ã¨ã‚’ç¢ºèªã™ã‚‹
 	bool IsValidRectangle(const HudRect& rectangle)
 	{
 		return isfinite(rectangle.x) && isfinite(rectangle.y) &&
@@ -53,7 +53,7 @@ bool HudRenderer::Initialize()
 
 bool HudRenderer::UpdateLayout(float screenWidth, float screenHeight)
 {
-	// ‰Šú‰»ó‘Ô‚Æ•`‰æ—Ìˆæ‚Ì—LŒø«‚ğŠm”F‚·‚é
+	// åˆæœŸåŒ–çŠ¶æ…‹ã¨æç”»é ˜åŸŸã®æœ‰åŠ¹æ€§ã‚’ç¢ºèªã™ã‚‹
 	if (!m_ready ||
 		!isfinite(screenWidth) || !isfinite(screenHeight) ||
 		screenWidth <= 0.0f || screenHeight <= 0.0f)
@@ -61,12 +61,12 @@ bool HudRenderer::UpdateLayout(float screenWidth, float screenHeight)
 		return false;
 	}
 
-	// UI‰æ‘œ‚Ìc‰¡”ä‚ğˆÛ‚·‚é‚½‚ßA
-	// ‰¡•ûŒü‚Æc•ûŒü‚ÌŠg‘å—¦‚Ì‚¤‚¿A¬‚³‚¢•û‚ğg—p‚·‚é
+	// UIç”»åƒã®ç¸¦æ¨ªæ¯”ã‚’ç¶­æŒã™ã‚‹ãŸã‚ã€
+	// æ¨ªæ–¹å‘ã¨ç¸¦æ–¹å‘ã®æ‹¡å¤§ç‡ã®ã†ã¡ã€å°ã•ã„æ–¹ã‚’ä½¿ç”¨ã™ã‚‹
 	m_displayScale = (min)(screenWidth / HudLayout::Width,
 						   screenHeight / HudLayout::Height);
-	// Šg‘åŒã‚ÌŠî€‰æ–Ê‚ÆÀÛ‚Ì•`‰æ—Ìˆæ‚Æ‚Ì·‚ğ‹‚ß‚é
-	// ƒAƒ“ƒJ[‚É‚æ‚éÀ•W•â³‚Ég—p‚·‚é‚½‚ßA—]”’‚Ì”¼•ª‚ğ•Û‚·‚é
+	// æ‹¡å¤§å¾Œã®åŸºæº–ç”»é¢ã¨å®Ÿéš›ã®æç”»é ˜åŸŸã¨ã®å·®ã‚’æ±‚ã‚ã‚‹
+	// ã‚¢ãƒ³ã‚«ãƒ¼ã«ã‚ˆã‚‹åº§æ¨™è£œæ­£ã«ä½¿ç”¨ã™ã‚‹ãŸã‚ã€ä½™ç™½ã®åŠåˆ†ã‚’ä¿æŒã™ã‚‹
 	m_originX = 
 		(screenWidth - HudLayout::Width * m_displayScale) * 0.5f;
 	m_originY = 
@@ -76,21 +76,21 @@ bool HudRenderer::UpdateLayout(float screenWidth, float screenHeight)
 }
 
 //========================================
-// ƒAƒ“ƒJ[‚ğŠî€‚Æ‚µ‚½‰æ–ÊÀ•W‚Ìæ“¾
+// ã‚¢ãƒ³ã‚«ãƒ¼ã‚’åŸºæº–ã¨ã—ãŸç”»é¢åº§æ¨™ã®å–å¾—
 //
-// x, y   : Šî€‰ğ‘œ“xã‚Å‚ÌÀ•W
-// anchor : UI‚Ì”z’uŠî€
+// x, y   : åŸºæº–è§£åƒåº¦ä¸Šã§ã®åº§æ¨™
+// anchor : UIã®é…ç½®åŸºæº–
 //
-// –ß‚è’l : ÀÛ‚Ì•`‰æ—Ìˆæ‚É‡‚í‚¹‚½À•W
+// æˆ»ã‚Šå€¤ : å®Ÿéš›ã®æç”»é ˜åŸŸã«åˆã‚ã›ãŸåº§æ¨™
 //========================================
 ClientPoint HudRenderer::GetAnchoredPosition(
 		float x, float y, HudAnchor anchor) const
 {
-	// ƒAƒ“ƒJ[‚É‚æ‚Á‚Ä‰ÁZ‚·‚é—]”’‚ğŠÇ—‚·‚é
+	// ã‚¢ãƒ³ã‚«ãƒ¼ã«ã‚ˆã£ã¦åŠ ç®—ã™ã‚‹ä½™ç™½ã‚’ç®¡ç†ã™ã‚‹
 	float offsetX = 0.0f;
 	float offsetY = 0.0f;
 
-	// UI‚ÌŠî€ˆÊ’u‚É‡‚í‚¹‚Ä—]”’‚ğİ’è‚·‚é
+	// UIã®åŸºæº–ä½ç½®ã«åˆã‚ã›ã¦ä½™ç™½ã‚’è¨­å®šã™ã‚‹
 	switch (anchor)
 	{
 	case HudAnchor::TopLeft:
@@ -149,18 +149,18 @@ ClientPoint HudRenderer::GetAnchoredPosition(
 
 	default:
 
-		// –¢’è‹`‚ÌƒAƒ“ƒJ[‚Í’†‰›‚ğŠî€‚Æ‚·‚é
+		// æœªå®šç¾©ã®ã‚¢ãƒ³ã‚«ãƒ¼ã¯ä¸­å¤®ã‚’åŸºæº–ã¨ã™ã‚‹
 		offsetX = m_originX;
 		offsetY = m_originY;
 		break;
 	}
 
-	// Šî€‰ğ‘œ“xã‚ÌÀ•W‚ğŠg‘åEk¬‚·‚é
+	// åŸºæº–è§£åƒåº¦ä¸Šã®åº§æ¨™ã‚’æ‹¡å¤§ãƒ»ç¸®å°ã™ã‚‹
 	const float screenX = x * m_displayScale + offsetX;
 
 	const float screenY = y * m_displayScale + offsetY;
 
-	// ÀÛ‚Ì‰æ–ÊÀ•W‚ğ•Ô‚·
+	// å®Ÿéš›ã®ç”»é¢åº§æ¨™ã‚’è¿”ã™
 	return { screenX, screenY };
 }
 
@@ -170,19 +170,19 @@ void HudRenderer::Draw(const HudView& view, bool hasBoss, int result)
 }
 
 //========================================
-// ƒQ[ƒ€ƒvƒŒƒC’†‚ÌHUD‘S‘Ì‚ğ•`‰æ‚·‚é
+// ã‚²ãƒ¼ãƒ ãƒ—ãƒ¬ã‚¤ä¸­ã®HUDå…¨ä½“ã‚’æç”»ã™ã‚‹
 //========================================
 void HudRenderer::Draw(const HudView& view, bool hasBoss, int result,
 					   const HudAimScreen& aim)
 {
-	// Œ»İ‚Ì•`‰æ—Ìˆæ‚ÌƒTƒCƒY‚ğæ“¾‚·‚éB
+	// ç¾åœ¨ã®æç”»é ˜åŸŸã®ã‚µã‚¤ã‚ºã‚’å–å¾—ã™ã‚‹ã€‚
 	const float screenWidth =
 		static_cast<float>(GetRenderWidth());
 
 	const float screenHeight =
 		static_cast<float>(GetRenderHeight());
 
-	// •`‰æ‰Â”\‚Èó‘Ô‚Å‚ ‚é‚©Šm”F‚·‚éB
+	// æç”»å¯èƒ½ãªçŠ¶æ…‹ã§ã‚ã‚‹ã‹ç¢ºèªã™ã‚‹ã€‚
 	if (!m_ready ||
 		screenWidth <= 0.0f ||
 		screenHeight <= 0.0f)
@@ -190,13 +190,13 @@ void HudRenderer::Draw(const HudView& view, bool hasBoss, int result,
 		return;
 	}
 
-	// Œ»İ‚Ì‰æ–ÊƒTƒCƒY‚É‡‚í‚¹‚ÄƒŒƒCƒAƒEƒg‚ğXV‚·‚éB
+	// ç¾åœ¨ã®ç”»é¢ã‚µã‚¤ã‚ºã«åˆã‚ã›ã¦ãƒ¬ã‚¤ã‚¢ã‚¦ãƒˆã‚’æ›´æ–°ã™ã‚‹ã€‚
 	if (!UpdateLayout(screenWidth, screenHeight))
 	{
 		return;
 	}
 
-	// 2D‰æ‘œ‚ğ•`‰æ‚·‚é‚½‚ß‚Ì•`‰æİ’è‚ğs‚¤B
+	// 2Dç”»åƒã‚’æç”»ã™ã‚‹ãŸã‚ã®æç”»è¨­å®šã‚’è¡Œã†ã€‚
 	ScopedSpritePass spritePass(screenWidth, screenHeight);
 
 	if (!spritePass.IsValid())
@@ -205,29 +205,29 @@ void HudRenderer::Draw(const HudView& view, bool hasBoss, int result,
 	}
 
 	//========================================
-	// n“_ƒ}[ƒJ[E–îˆó
+	// å§‹ç‚¹ãƒãƒ¼ã‚«ãƒ¼ãƒ»çŸ¢å°
 	//========================================
 
 	DrawAim(aim, m_displayScale);
 
 	//========================================
-	// ƒ{ƒXHPƒo[
+	// ãƒœã‚¹HPãƒãƒ¼
 	//========================================
 
 	if (hasBoss)
 	{
-		// HPƒo[‚Ì”wŒi‚ğ•`‰æ‚·‚éB
+		// HPãƒãƒ¼ã®èƒŒæ™¯ã‚’æç”»ã™ã‚‹ã€‚
 		DrawPart(HudLayout::BossFrame);
 
-		// Œ»İ‚ÌHPŠ„‡‚É‡‚í‚¹‚ÄƒQ[ƒW‚ğ•`‰æ‚·‚éB
+		// ç¾åœ¨ã®HPå‰²åˆã«åˆã‚ã›ã¦ã‚²ãƒ¼ã‚¸ã‚’æç”»ã™ã‚‹ã€‚
 		DrawPart(HudLayout::BossFill, view.bossRatio);
 
-		// ƒ{ƒXƒAƒCƒRƒ“‚ğ•`‰æ‚·‚éB
+		// ãƒœã‚¹ã‚¢ã‚¤ã‚³ãƒ³ã‚’æç”»ã™ã‚‹ã€‚
 		DrawPart(HudLayout::BossIcon);
 	}
 
 	//========================================
-	// ƒQ[ƒ€ƒvƒŒƒC’†‚ÌŠeUI
+	// ã‚²ãƒ¼ãƒ ãƒ—ãƒ¬ã‚¤ä¸­ã®å„UI
 	//========================================
 
 	DrawPart(HudLayout::NextWave);
@@ -235,10 +235,10 @@ void HudRenderer::Draw(const HudView& view, bool hasBoss, int result,
 	DrawPart(HudLayout::Retry);
 
 	//========================================
-	// “G’Ç‰ÁUI‚Ì”š
+	// æ•µè¿½åŠ UIã®æ•°å­—
 	//========================================
 
-	// ƒpƒlƒ‹‚Ì¶ã‚©‚ç”š‚Ì•\¦ˆÊ’u‚ğŒvZ‚·‚é
+	// ãƒ‘ãƒãƒ«ã®å·¦ä¸Šã‹ã‚‰æ•°å­—ã®è¡¨ç¤ºä½ç½®ã‚’è¨ˆç®—ã™ã‚‹
 	const float nextWaveNumberX =
 		HudLayout::NextWave.destination.x +
 		HudLayout::NextNumberOffsetX;
@@ -247,8 +247,8 @@ void HudRenderer::Draw(const HudView& view, bool hasBoss, int result,
 		HudLayout::NextWave.destination.y +
 		HudLayout::NextNumberOffsetY;
 
-	// ƒpƒlƒ‹‚Æ“¯‚¶ƒAƒ“ƒJ[‚ğg—p‚µ‚ÄA
-	// ”š‚ÌÀ•W‚ğÀÛ‚Ì‰æ–ÊÀ•W‚Ö•ÏŠ·‚·‚é
+	// ãƒ‘ãƒãƒ«ã¨åŒã˜ã‚¢ãƒ³ã‚«ãƒ¼ã‚’ä½¿ç”¨ã—ã¦ã€
+	// æ•°å­—ã®åº§æ¨™ã‚’å®Ÿéš›ã®ç”»é¢åº§æ¨™ã¸å¤‰æ›ã™ã‚‹
 	const ClientPoint nextWaveNumberPosition =
 		GetAnchoredPosition(
 			nextWaveNumberX,
@@ -256,7 +256,7 @@ void HudRenderer::Draw(const HudView& view, bool hasBoss, int result,
 			HudLayout::NextWave.anchor
 		);
 
-	// “G’Ç‰Á‚Ü‚Å‚Ìè”‚ğ•`‰æ‚·‚é
+	// æ•µè¿½åŠ ã¾ã§ã®æ‰‹æ•°ã‚’æç”»ã™ã‚‹
 	DrawNumber(
 		view.shotsUntilNextWaveText,
 		nextWaveNumberPosition.x,
@@ -266,10 +266,10 @@ void HudRenderer::Draw(const HudView& view, bool hasBoss, int result,
 	);
 
 	//========================================
-	// c‚èè”UI‚Ì”š
+	// æ®‹ã‚Šæ‰‹æ•°UIã®æ•°å­—
 	//========================================
 
-	// ƒpƒlƒ‹‚Ì¶ã‚©‚ç”š‚Ì•\¦ˆÊ’u‚ğŒvZ‚·‚é
+	// ãƒ‘ãƒãƒ«ã®å·¦ä¸Šã‹ã‚‰æ•°å­—ã®è¡¨ç¤ºä½ç½®ã‚’è¨ˆç®—ã™ã‚‹
 	const float remainingShotsNumberX =
 		HudLayout::Shots.destination.x +
 		HudLayout::ShotsNumberOffsetX;
@@ -278,8 +278,8 @@ void HudRenderer::Draw(const HudView& view, bool hasBoss, int result,
 		HudLayout::Shots.destination.y +
 		HudLayout::ShotsNumberOffsetY;
 
-	// ƒpƒlƒ‹‚Æ“¯‚¶ƒAƒ“ƒJ[‚ğg—p‚µ‚ÄA
-	// ”š‚ÌÀ•W‚ğÀÛ‚Ì‰æ–ÊÀ•W‚Ö•ÏŠ·‚·‚é
+	// ãƒ‘ãƒãƒ«ã¨åŒã˜ã‚¢ãƒ³ã‚«ãƒ¼ã‚’ä½¿ç”¨ã—ã¦ã€
+	// æ•°å­—ã®åº§æ¨™ã‚’å®Ÿéš›ã®ç”»é¢åº§æ¨™ã¸å¤‰æ›ã™ã‚‹
 	const ClientPoint remainingShotsNumberPosition =
 		GetAnchoredPosition(
 			remainingShotsNumberX,
@@ -287,7 +287,7 @@ void HudRenderer::Draw(const HudView& view, bool hasBoss, int result,
 			HudLayout::Shots.anchor
 		);
 
-	// c‚èè”‚ğ•`‰æ‚·‚é
+	// æ®‹ã‚Šæ‰‹æ•°ã‚’æç”»ã™ã‚‹
 	DrawNumber(
 		view.shotsText,
 		remainingShotsNumberPosition.x,
@@ -297,7 +297,7 @@ void HudRenderer::Draw(const HudView& view, bool hasBoss, int result,
 	);
 
 	//========================================
-	// Ÿ”s•\¦
+	// å‹æ•—è¡¨ç¤º
 	//========================================
 
 	DrawResultParts(result);
@@ -341,7 +341,7 @@ void HudRenderer::DrawResult(int result)
 
 void HudRenderer::DrawResultParts(int result)
 {
-	// SceneGameplay.cpp‚ÌŸ”s”Ô†‚ğ—˜—p‚·‚é
+	// SceneGameplay.cppã®å‹æ•—ç•ªå·ã‚’åˆ©ç”¨ã™ã‚‹
 	constexpr int ClearResult = 1;
 	constexpr int GameOverResult = 2;
 	if (result == ClearResult)
@@ -354,7 +354,7 @@ void HudRenderer::DrawResultParts(int result)
 	}
 	else
 	{
-		// ƒQ[ƒ€is’†‚â–¢’è‹`‚Ì’l‚Å‚Í•\¦‚µ‚È‚¢
+		// ã‚²ãƒ¼ãƒ é€²è¡Œä¸­ã‚„æœªå®šç¾©ã®å€¤ã§ã¯è¡¨ç¤ºã—ãªã„
 		return;
 	}
 
@@ -362,34 +362,34 @@ void HudRenderer::DrawResultParts(int result)
 }
 
 //========================================
-// ƒŒƒCƒAƒEƒgİ’è‚É]‚Á‚ÄUI‰æ‘œ‚ğ•`‰æ‚·‚é
+// ãƒ¬ã‚¤ã‚¢ã‚¦ãƒˆè¨­å®šã«å¾“ã£ã¦UIç”»åƒã‚’æç”»ã™ã‚‹
 //
-// part  : •`‰æ‚·‚éUI‰æ‘œ‚Ìİ’è
-// ratio : HPƒo[‚È‚Ç‚Ì•\¦Š„‡
+// part  : æç”»ã™ã‚‹UIç”»åƒã®è¨­å®š
+// ratio : HPãƒãƒ¼ãªã©ã®è¡¨ç¤ºå‰²åˆ
 //========================================
 void HudRenderer::DrawPart(const HudPart& part, float ratio)
 {
-	// •\¦Š„‡‚ğ0`1‚Ì”ÍˆÍ‚É§ŒÀ‚·‚é
+	// è¡¨ç¤ºå‰²åˆã‚’0ï½1ã®ç¯„å›²ã«åˆ¶é™ã™ã‚‹
 	const float displayRatio = ClampUnitRatio(ratio);
 
-	// ƒXƒvƒ‰ƒCƒgƒV[ƒg“à‚ÌØ‚èæ‚è”ÍˆÍ‚ğæ“¾‚·‚é
+	// ã‚¹ãƒ—ãƒ©ã‚¤ãƒˆã‚·ãƒ¼ãƒˆå†…ã®åˆ‡ã‚Šå–ã‚Šç¯„å›²ã‚’å–å¾—ã™ã‚‹
 	const HudRect& sourceRectangle = part.source;
 
-	// Šî€‰ğ‘œ“xã‚Ì•\¦”ÍˆÍ‚ğæ“¾‚·‚é
+	// åŸºæº–è§£åƒåº¦ä¸Šã®è¡¨ç¤ºç¯„å›²ã‚’å–å¾—ã™ã‚‹
 	const HudRect& destinationRectangle = part.destination;
 
-	// HPƒo[‚È‚Ç‚Ì•\¦Š„‡‚ª0‚Ìê‡‚Í•`‰æ‚µ‚È‚¢
+	// HPãƒãƒ¼ãªã©ã®è¡¨ç¤ºå‰²åˆãŒ0ã®å ´åˆã¯æç”»ã—ãªã„
 	if (displayRatio <= 0.0f) return;
 
-	// w’è‚³‚ê‚½ƒAƒ“ƒJ[‚É]‚Á‚Ä‰æ–ÊÀ•W‚ğæ“¾‚·‚é
+	// æŒ‡å®šã•ã‚ŒãŸã‚¢ãƒ³ã‚«ãƒ¼ã«å¾“ã£ã¦ç”»é¢åº§æ¨™ã‚’å–å¾—ã™ã‚‹
 	const ClientPoint screenPosition = GetAnchoredPosition(
 		destinationRectangle.x,
 		destinationRectangle.y,
 		part.anchor
 	);
 
-	// HPƒo[‚Ì•\¦Š„‡‚É‰‚¶‚ÄA
-	// ƒXƒvƒ‰ƒCƒgƒV[ƒg‚ÌØ‚èæ‚è•‚ğ•ÏX‚·‚é
+	// HPãƒãƒ¼ã®è¡¨ç¤ºå‰²åˆã«å¿œã˜ã¦ã€
+	// ã‚¹ãƒ—ãƒ©ã‚¤ãƒˆã‚·ãƒ¼ãƒˆã®åˆ‡ã‚Šå–ã‚Šå¹…ã‚’å¤‰æ›´ã™ã‚‹
 	const HudRect clippedSource =
 	{
 		sourceRectangle.x,
@@ -398,7 +398,7 @@ void HudRenderer::DrawPart(const HudPart& part, float ratio)
 		sourceRectangle.height
 	};
 
-	// Œ»İ‚Ì•`‰æ—Ìˆæ‚É‡‚í‚¹‚½•\¦”ÍˆÍ‚ğİ’è‚·‚é
+	// ç¾åœ¨ã®æç”»é ˜åŸŸã«åˆã‚ã›ãŸè¡¨ç¤ºç¯„å›²ã‚’è¨­å®šã™ã‚‹
 	const HudRect screenDestination =
 	{
 		screenPosition.x,
@@ -407,7 +407,7 @@ void HudRenderer::DrawPart(const HudPart& part, float ratio)
 		destinationRectangle.height * m_displayScale
 	};
 
-	// ƒXƒvƒ‰ƒCƒgƒV[ƒg‚©‚çw’è”ÍˆÍ‚ğØ‚èæ‚Á‚Ä•`‰æ‚·‚é
+	// ã‚¹ãƒ—ãƒ©ã‚¤ãƒˆã‚·ãƒ¼ãƒˆã‹ã‚‰æŒ‡å®šç¯„å›²ã‚’åˆ‡ã‚Šå–ã£ã¦æç”»ã™ã‚‹
 	DrawRegion(&m_atlas, screenDestination, clippedSource);
 }
 
@@ -428,7 +428,7 @@ void HudRenderer::DrawRegion(
 	const float textureWidth = static_cast<float>(pTexture->GetWidth());
 	const float textureHeight = static_cast<float>(pTexture->GetHeight());
 
-	// ‰æ‘œ‚ÌŠO‘¤‚ğ“Ç‚İ‚Ü‚È‚¢BƒTƒCƒY0‚Ìê‡‚àœŠO‚·‚é
+	// ç”»åƒã®å¤–å´ã‚’èª­ã¿è¾¼ã¾ãªã„ã€‚ã‚µã‚¤ã‚º0ã®å ´åˆã‚‚é™¤å¤–ã™ã‚‹
 	if (textureWidth <= 0.0f || textureHeight <= 0.0f ||
 		source.x < 0.0f || source.y < 0.0f ||
 		source.width > textureWidth - source.x ||
@@ -444,10 +444,10 @@ void HudRenderer::DrawRegion(
 		return;
 	}
 
-	// ƒsƒNƒZƒ‹À•W‚ğ0`1‚ÌUV‚Ö•ÏŠ·‚·‚éBSprite‚Í’†SÀ•W‚Åw’è‚·‚é
+	// ãƒ”ã‚¯ã‚»ãƒ«åº§æ¨™ã‚’0ï½1ã®UVã¸å¤‰æ›ã™ã‚‹ã€‚Spriteã¯ä¸­å¿ƒåº§æ¨™ã§æŒ‡å®šã™ã‚‹
 	Sprite::SetTexture(pTexture);
 	
-	// ‰ñ“]‚Í‹éŒ`‚Ì’†S‚ğŒ´“_‚É‚µ‚Ä‚©‚ç‰ñ“]‚µA‰æ–Êã‚Ì’†S‚ÖˆÚ“®‚·‚é
+	// å›è»¢æ™‚ã¯çŸ©å½¢ã®ä¸­å¿ƒã‚’åŸç‚¹ã«ã—ã¦ã‹ã‚‰å›è»¢ã—ã€ç”»é¢ä¸Šã®ä¸­å¿ƒã¸ç§»å‹•ã™ã‚‹
 	const bool hasRotation = rotationAngle != 0.0f;
 	if (hasRotation)
 	{
@@ -472,7 +472,7 @@ void HudRenderer::DrawRegion(
 	Sprite::SetColor({ 1.0f, 1.0f, 1.0f, ClampUnitRatio(alpha) });
 	Sprite::Draw();
 
-	// Œã‚©‚ç•`‚­HUD‚ª‰ñ“]‚µ‚È‚¢‚æ‚¤‚ÉAg—p‚µ‚½s—ñ‚ğ–ß‚·B
+	// å¾Œã‹ã‚‰æãHUDãŒå›è»¢ã—ãªã„ã‚ˆã†ã«ã€ä½¿ç”¨ã—ãŸè¡Œåˆ—ã‚’æˆ»ã™ã€‚
 	if (hasRotation)
 	{
 		XMFLOAT4X4 worldMatrix{};
@@ -503,7 +503,7 @@ void HudRenderer::DrawNumber(
 		return;
 	}
 
-	// •`‰æ‚·‚é”š‚Ì•‚ğæ‚É‡Œv‚·‚éB•¶š‚Ìc‰¡”ä‚ÍØ‚èæ‚è”ÍˆÍ‚©‚ç‹‚ß‚é
+	// æç”»ã™ã‚‹æ•°å­—ã®å¹…ã‚’å…ˆã«åˆè¨ˆã™ã‚‹ã€‚æ–‡å­—ã®ç¸¦æ¨ªæ¯”ã¯åˆ‡ã‚Šå–ã‚Šç¯„å›²ã‹ã‚‰æ±‚ã‚ã‚‹
 	size_t digitCount = 0;
 	float totalDigitWidth = 0.0f;
 	float minimumDigitWidth = 0.0f;
@@ -533,7 +533,7 @@ void HudRenderer::DrawNumber(
 
 	if (digitCount == 0) return;
 
-	// •‰‚ÌŠÔŠu‚Å”š‚ğ‹l‚ß‚ç‚ê‚éB‚½‚¾‚µ‹É’[‚Èd‚È‚è‚â‹t•ûŒü‚Ö‚ÌˆÚ“®‚ğ–h‚®
+	// è² ã®é–“éš”ã§æ•°å­—ã‚’è©°ã‚ã‚‰ã‚Œã‚‹ã€‚ãŸã ã—æ¥µç«¯ãªé‡ãªã‚Šã‚„é€†æ–¹å‘ã¸ã®ç§»å‹•ã‚’é˜²ã
 	constexpr float MaximumOverlapRatio = 0.75f;
 	const float spacing = (max)(numberStyle.spacing * scale,
 		-minimumDigitWidth * MaximumOverlapRatio);
@@ -542,7 +542,7 @@ void HudRenderer::DrawNumber(
 
 	if (!isfinite(totalWidth) || totalWidth <= 0.0f) return;
 
-	// ƒpƒlƒ‹‚Éû‚Ü‚ç‚È‚¢ê‡‚ÍA•¶š‚Ì•E‚‚³EŠÔŠu‚ğ“¯‚¶”{—¦‚Åk¬‚·‚é
+	// ãƒ‘ãƒãƒ«ã«åã¾ã‚‰ãªã„å ´åˆã¯ã€æ–‡å­—ã®å¹…ãƒ»é«˜ã•ãƒ»é–“éš”ã‚’åŒã˜å€ç‡ã§ç¸®å°ã™ã‚‹
 	const float fitScale = (min)(1.0f, maximumWidth / totalWidth);
 	const float finalDigitHeight = digitHeight * fitScale;
 	const float finalSpacing = spacing * fitScale;
@@ -596,7 +596,7 @@ void HudRenderer::DrawDamageNumbers(const vector<HudDamageNumber>& numbers)
 
 		const string damageText = to_string(damageNumber.damage);
 
-		// ÔF‚Ì”š‚ğg—p‚µA”š—ñ‘S‘Ì‚ğ“G‚Ì“ªã‚Å’†‰›‘µ‚¦‚É‚·‚é
+		// èµ¤è‰²ã®æ•°å­—ã‚’ä½¿ç”¨ã—ã€æ•°å­—åˆ—å…¨ä½“ã‚’æ•µã®é ­ä¸Šã§ä¸­å¤®æƒãˆã«ã™ã‚‹
 		DrawNumber(
 			damageText, damageNumber.position.x, damageNumber.position.y,
 			displayScale, HudLayout::DamageNumbers,
@@ -608,7 +608,7 @@ void HudRenderer::DrawAim(const HudAimScreen& aim, float displayScale)
 {
 	if (!isfinite(displayScale) || displayScale <= 0.0f) return;
 
-	// n“_À•W‚Í‚·‚Å‚É‰æ–Ê‚ÌƒsƒNƒZƒ‹À•WB‰æ‘œ‚ÌƒTƒCƒY‚¾‚¯Šg‘åEk¬‚·‚é
+	// å§‹ç‚¹åº§æ¨™ã¯ã™ã§ã«ç”»é¢ã®ãƒ”ã‚¯ã‚»ãƒ«åº§æ¨™ã€‚ç”»åƒã®ã‚µã‚¤ã‚ºã ã‘æ‹¡å¤§ãƒ»ç¸®å°ã™ã‚‹
 	if (aim.showMarker)
 	{
 		const float markerSize = HudLayout::MarkerSize * displayScale;
@@ -625,7 +625,7 @@ void HudRenderer::DrawAim(const HudAimScreen& aim, float displayScale)
 
 	if (!aim.showArrow) return;
 
-	// –îˆó‚Ìn“_‚©‚çI“_‚ÖŒü‚©‚¤ƒxƒNƒgƒ‹‚ğ‹‚ß‚é
+	// çŸ¢å°ã®å§‹ç‚¹ã‹ã‚‰çµ‚ç‚¹ã¸å‘ã‹ã†ãƒ™ã‚¯ãƒˆãƒ«ã‚’æ±‚ã‚ã‚‹
 
 	const float directionX = aim.end.x - aim.start.x;
 	const float directionY = aim.end.y - aim.start.y;
@@ -646,8 +646,8 @@ void HudRenderer::DrawAim(const HudAimScreen& aim, float displayScale)
 		arrowLength, arrowHeight
 	};
 
-	// Œ³‰æ‘œ‚Í¶Œü‚«‚È‚Ì‚ÅA‰EŒü‚«‚ğŠî€‚Æ‚µ‚½Šp“x‚©‚ç180“xˆø‚­
-	// ‰æ–Êã‚Å‚ÍY²‚ª‰º•ûŒü‚Ì‚½‚ßA‚±‚ÌŠp“x‚Å”­Ë•ûŒü‚ğŒü‚­
+	// å…ƒç”»åƒã¯å·¦å‘ããªã®ã§ã€å³å‘ãã‚’åŸºæº–ã¨ã—ãŸè§’åº¦ã‹ã‚‰180åº¦å¼•ã
+	// ç”»é¢ä¸Šã§ã¯Yè»¸ãŒä¸‹æ–¹å‘ã®ãŸã‚ã€ã“ã®è§’åº¦ã§ç™ºå°„æ–¹å‘ã‚’å‘ã
 	const float rotationAngle = atan2(directionY, directionX) - XM_PI;
 	DrawRegion(
 		&m_atlas, arrowDestination,

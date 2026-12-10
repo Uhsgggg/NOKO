@@ -2,8 +2,8 @@
 // 
 // HudRenderer.h
 // 
-// HudPresenter‚ª•Ô‚·•\¦ƒf[ƒ^‚ğ
-// Sprite‚Å•`‚­ˆ—
+// HudPresenterãŒè¿”ã™è¡¨ç¤ºãƒ‡ãƒ¼ã‚¿ã‚’
+// Spriteã§æãå‡¦ç†
 // 
 //========================================//
 #pragma once
@@ -13,14 +13,14 @@
 #include <string>
 #include <vector>
 
-// ‰æ–Êã‚ÌƒsƒNƒZƒ‹À•WBŠù‚ÉÀ•W•ÏŠ·Ï‚İ‚È‚Ì‚ÅÄ•ÏŠ·‚µ‚È‚¢
+// ç”»é¢ä¸Šã®ãƒ”ã‚¯ã‚»ãƒ«åº§æ¨™ã€‚æ—¢ã«åº§æ¨™å¤‰æ›æ¸ˆã¿ãªã®ã§å†å¤‰æ›ã—ãªã„
 struct HudAimScreen
 {
 	bool showMarker = false;
 	bool showArrow = false;
-	ClientPoint marker; // ƒhƒ‰ƒbƒOŠJn’n“_
-	ClientPoint start;  // –îˆó‚Ìn“_
-	ClientPoint end;    // –îˆó‚ÌI“_
+	ClientPoint marker; // ãƒ‰ãƒ©ãƒƒã‚°é–‹å§‹åœ°ç‚¹
+	ClientPoint start;  // çŸ¢å°ã®å§‹ç‚¹
+	ClientPoint end;    // çŸ¢å°ã®çµ‚ç‚¹
 };
 
 struct HudDamageNumber
@@ -39,41 +39,41 @@ public:
 
 	bool Initialize();
 	
-	// HUD‘S‘Ì‚ğ•`‰æ‚·‚éi]—ˆ‚ÌŒÄ‚Ño‚µ‚àˆÛ‚·‚éj
+	// HUDå…¨ä½“ã‚’æç”»ã™ã‚‹ï¼ˆå¾“æ¥ã®å‘¼ã³å‡ºã—ã‚‚ç¶­æŒã™ã‚‹ï¼‰
 	void Draw(const HudView& view, bool hasBoss, int result);
 	void Draw(const HudView& view, bool hasBoss, int result,
 		const HudAimScreen& aim);
-	// ƒ^ƒCƒgƒ‹ƒV[ƒ“—pFƒƒS‚ÆŠJnˆÄ“à‚ğ•`‰æ‚·‚é
+	// ã‚¿ã‚¤ãƒˆãƒ«ã‚·ãƒ¼ãƒ³ç”¨ï¼šãƒ­ã‚´ã¨é–‹å§‹æ¡ˆå†…ã‚’æç”»ã™ã‚‹
 	void DrawTitle();
-	// ƒŠƒUƒ‹ƒgƒV[ƒ“—pF1‚ÍŸ—˜A2‚Í”s–kBÄ’§íˆÄ“à‚à•\¦‚·‚é
+	// ãƒªã‚¶ãƒ«ãƒˆã‚·ãƒ¼ãƒ³ç”¨ï¼š1ã¯å‹åˆ©ã€2ã¯æ•—åŒ—ã€‚å†æŒ‘æˆ¦æ¡ˆå†…ã‚‚è¡¨ç¤ºã™ã‚‹
 	void DrawResult(int result);
-	// —ˆT—pF“Š‰eÏ‚İ‚Ìƒ_ƒ[ƒW”’l‚ğ•`‰æ‚·‚é
+	// æ¥é€±ç”¨ï¼šæŠ•å½±æ¸ˆã¿ã®ãƒ€ãƒ¡ãƒ¼ã‚¸æ•°å€¤ã‚’æç”»ã™ã‚‹
 	void DrawDamageNumbers(const std::vector<HudDamageNumber>& numbers);
 
 private:
-	// Šî€‰æ–Ê‚ÌŠg‘å—¦‚Æ’†‰›Šñ‚¹ˆÊ’u‚ğXV‚·‚é
+	// åŸºæº–ç”»é¢ã®æ‹¡å¤§ç‡ã¨ä¸­å¤®å¯„ã›ä½ç½®ã‚’æ›´æ–°ã™ã‚‹
 	bool UpdateLayout(float screenWidth, float screenHeight);
-	// w’è‚³‚ê‚½ƒAƒ“ƒJ[‚ğŠî€‚ÉA‰æ–ÊÀ•W‚Ö•ÏŠ·‚·‚é
+	// æŒ‡å®šã•ã‚ŒãŸã‚¢ãƒ³ã‚«ãƒ¼ã‚’åŸºæº–ã«ã€ç”»é¢åº§æ¨™ã¸å¤‰æ›ã™ã‚‹
 	ClientPoint GetAnchoredPosition(float x,float y, HudAnchor anchor) const;
-	// Ÿ”s•\¦‚Ì‹¤’Êˆ—B2D•`‰æ‚Ì€”õŒã‚ÉŒÄ‚Ño‚·
+	// å‹æ•—è¡¨ç¤ºã®å…±é€šå‡¦ç†ã€‚2Dæç”»ã®æº–å‚™å¾Œã«å‘¼ã³å‡ºã™
 	void DrawResultParts(int result);
-	// •–ì‚Ì‰Û‘èFn“_ƒ}[ƒJ[‚Æ–îˆó‰æ‘œ‚ğ•`‰æ‚·‚é
+	// é»’é‡ã®èª²é¡Œï¼šå§‹ç‚¹ãƒãƒ¼ã‚«ãƒ¼ã¨çŸ¢å°ç”»åƒã‚’æç”»ã™ã‚‹
 	void DrawAim(const HudAimScreen& aim, float displayScale);
-	// ƒŒƒCƒAƒEƒgİ’è‚©‚ç‰æ‘œ‚ğØ‚èo‚·Bratio‚ÍHPƒo[‚È‚Ç‚Ì•\¦Š„‡
+	// ãƒ¬ã‚¤ã‚¢ã‚¦ãƒˆè¨­å®šã‹ã‚‰ç”»åƒã‚’åˆ‡ã‚Šå‡ºã™ã€‚ratioã¯HPãƒãƒ¼ãªã©ã®è¡¨ç¤ºå‰²åˆ
 	void DrawPart(const HudPart& part, float ratio = 1.0f);
-	// ‰æ‘œ“à‚ÌØ‚èæ‚è‹éŒ`‚Æ‰æ–Êã‚Ì•\¦‹éŒ`‚ğŒÂ•Ê‚Éw’è‚·‚é
+	// ç”»åƒå†…ã®åˆ‡ã‚Šå–ã‚ŠçŸ©å½¢ã¨ç”»é¢ä¸Šã®è¡¨ç¤ºçŸ©å½¢ã‚’å€‹åˆ¥ã«æŒ‡å®šã™ã‚‹
 	void DrawRegion(
 		Texture* pTexture, const HudRect& destination,
 		const HudRect& source, float alpha = 1.0f,
 		float rotationAngle = 0.0f);
-	// ”š—ñ‚Ì’†SXEã’[YE•\¦”{—¦EF•Êİ’è‚ğw’è‚µ‚Ä•`‰æ‚·‚é
+	// æ•°å­—åˆ—ã®ä¸­å¿ƒXãƒ»ä¸Šç«¯Yãƒ»è¡¨ç¤ºå€ç‡ãƒ»è‰²åˆ¥è¨­å®šã‚’æŒ‡å®šã—ã¦æç”»ã™ã‚‹
 	void DrawNumber(
 		const std::string& text, float x, float y,
 		float scale, const HudNumberStyle& numberStyle,
 		float alpha = 1.0f);
 
 private:
-	Texture m_atlas; // ‘SUI‹¤’Ê‚ÌƒXƒvƒ‰ƒCƒgƒV[ƒg
+	Texture m_atlas; // å…¨UIå…±é€šã®ã‚¹ãƒ—ãƒ©ã‚¤ãƒˆã‚·ãƒ¼ãƒˆ
 	bool m_ready = false;
 	float m_displayScale = 1.0f;
 	float m_originX = 0.0f;

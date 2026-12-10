@@ -23,6 +23,7 @@
 #include "Game/UI/HudPresenter.h"
 #include "Game/UI/ScreenProjection.h"
 
+
 #ifdef _DEBUG
 #include "imgui.h"
 using namespace ImGui;
@@ -47,6 +48,10 @@ namespace
 	constexpr int kShots = 10;
 	// 敵が追加されるまでのターン
 	constexpr int kWaveInterval = 3;
+	// 1ウェーブごとに追加される雑魚敵の数
+	constexpr int kEnemySpawnCount = 3;
+	// 1ウェーブごとに追加されるギミックの数
+	constexpr int kGimmickSpawnCount = 2;
 	// 基礎ダメージ
 	constexpr float kBaseDamage = 10.0f;
 	// 反射倍率
@@ -423,9 +428,12 @@ bool SceneGame::AnyMoving() const
 // 勝敗と敵追加
 void SceneGame::FinishTurn()
 {
+	
+	
 	++m_completedShots;
 	bool bossAlive = false;
 	bool enemyAlive = false;
+
 	for (const auto& p : m_objects)
 	{// ボス、敵が生きているか調べる
 		if (!p || !p->IsActive()) continue;
@@ -436,7 +444,7 @@ void SceneGame::FinishTurn()
 	// クリアしているか判定
 	if (m_hasBoss && !bossAlive)
 	{
-		m_result = 1;
+	     m_result = 1;
 	}
 	else if (!m_hasBoss && m_hadEnemies && !enemyAlive)
 	{
@@ -446,13 +454,20 @@ void SceneGame::FinishTurn()
 	else if (m_turn.GetRemainingShots() == 0)
 	{
 		m_result = 2;
+		
 	}
-	// 〇手ごとに敵追加（プロトでは 3 手）
+	// ウェーブごとに敵とギミックを追加
 	else if (m_completedShots % kWaveInterval == 0)
 	{
-		if (SpawnEnemy())
+		// 雑魚敵の生成
+		for (int i = 0; i < kEnemySpawnCount; ++i)
 		{
-			SpawnGimmick();
+			if (!SpawnEnemy()) break;
+		}
+		// ギミック生成
+		for (int i = 0; i < kGimmickSpawnCount; ++i)
+		{
+			if (!SpawnGimmick()) break;
 		}
 	}
 }
@@ -716,6 +731,11 @@ void SceneGame::DrawDamageMonitor()
 				currentDamage // 現在の攻撃力
 			);
 
+			const float attackMultiplier =
+				DamageFormula::GetAttackMultiplier(
+					kBaseDamage, kReflectionMultiplier, attackLevel);
+			Text("攻撃倍率: x%.2f", attackMultiplier);
+
 			if (pStats)
 			{
 				Text(
@@ -883,4 +903,5 @@ void SceneGame::PlayBossDeadEffect(const GameObject& Boss)
 	const auto& position = Boss.GetTransform().position;
 
 	m_efkManager->Play(m_BossDeadEffect, position[0], position[1] + 2.0f, position[2]);
+}
 }

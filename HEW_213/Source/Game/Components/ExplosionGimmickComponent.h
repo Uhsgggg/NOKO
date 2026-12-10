@@ -26,11 +26,19 @@ public:
 		return m_hasExploded;
 	}
 
-	//直前のExplode()で倒された雑魚敵にエフェクトを出すために使う
-	const std::vector<GameObject*>& GetDefeatedEnemies() const
-	{
-		return m_defeatedEnemies;
-	}
+#ifdef _DEBUG
+	void DrawDebugInspector() override;
+#endif
+
+	void Configure(float explosionRadius, float blastSpeed,
+		float speedMultiplier, float explosionDamage);
+	float GetExplosionRadius() const;
+	float GetBlastSpeed() const;
+	float GetSpeedMultiplier() const;
+	int GetExplosionDamage() const;
+
+	// 爆発範囲の描画
+	void DrawExplosionRange() const;
 
 private:
 	// 爆発範囲

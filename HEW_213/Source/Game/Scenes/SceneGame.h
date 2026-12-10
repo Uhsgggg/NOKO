@@ -59,6 +59,7 @@ private:
 	void UpdateChargeEffekt();
 	void PlayEnemyDeadEffect(const GameObject& enemy);
 	void PlayBossDeadEffect(const GameObject& boss);
+	void DrawExplosionRanges();
 
 private: // main
 	// GameObject‚ğ‚Ü‚Æ‚ß‚ÄŠÇ—‚·‚é
