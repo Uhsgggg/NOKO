@@ -26,6 +26,12 @@ public:
 		return m_hasExploded;
 	}
 
+	//’¼‘O‚ÌExplode()‚Å“|‚³‚ê‚½G‹›“G‚ÉƒGƒtƒFƒNƒg‚ğo‚·‚½‚ß‚Ég‚¤
+	const std::vector<GameObject*>& GetDefeatedEnemies() const
+	{
+		return m_defeatedEnemies;
+	}
+
 private:
 	// ”š”­”ÍˆÍ
 	float m_explosionRadius = 4.0f;
@@ -37,5 +43,8 @@ private:
 	int m_explosionDamage = 10;
 	// Šù‚É”š”­‚µ‚½‚©‚Ç‚¤‚©
 	bool m_hasExploded = false;
+
+	//”š”­‚Å“|‚µ‚½G‹›“G
+	std::vector<GameObject*> m_defeatedEnemies;
 };
 

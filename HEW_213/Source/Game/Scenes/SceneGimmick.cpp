@@ -215,6 +215,12 @@ void SceneGame::ApplyGimmickNotices(
             m_objects
         );
 
+        //”š”­‚Å“|‚µ‚½ŽG‹›“G‚ÌêŠ‚ÅƒGƒtƒFƒNƒgÄ¶
+        for (const GameObject* pDefeated : pGimmick->GetDefeatedEnemies())
+        {
+            PlayEnemyDeadEffect(*pDefeated);
+        }
+
         if (pGimmick->HasExploded() && m_efkManager != nullptr && m_ExplosionEffect != nullptr)
         {
             const auto& position = notice.gimmick->GetTransform().position;

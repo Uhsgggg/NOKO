@@ -62,6 +62,9 @@ void ExplosionGimmickComponent::Explode(
 	BoardVec2 reflectionNormal,
 	const std::vector<std::unique_ptr<GameObject>>& objects)
 {
+	//‘O‰ñ‚Ì”š”­‚Å“|‚µ‚½ŽG‹›“G‚Ì‹L˜^‚ðÁ‚·
+	m_defeatedEnemies.clear();
+
 	if (!m_pOwner ||
 		!m_pOwner->IsActive() ||
 		!IsEnabled() ||
@@ -144,6 +147,9 @@ void ExplosionGimmickComponent::Explode(
 					{
 						pMotion->Stop();
 					}
+
+					//”š”­‚Å“|‚µ‚½“G‚ð‹L˜^‚·‚é
+					m_defeatedEnemies.push_back(&object);
 
 					object.SetActive(false);
 					continue;
