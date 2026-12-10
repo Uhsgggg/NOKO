@@ -2,6 +2,7 @@
 #include <d3dcompiler.h>
 #include <stdio.h>
 #include <algorithm>
+#include <Windows.h>
 
 #pragma comment(lib, "d3dcompiler.lib")
 
@@ -179,6 +180,31 @@ HRESULT Shader::Make(void* pData, UINT size)
 		{
 			continue;
 		}
+
+#ifdef _DEBUG
+		// 定数バッファの場合だけ登録情報を表示する
+		if (bindDesc.Type == D3D_SIT_CBUFFER)
+		{
+			// 出力する文字列を格納する
+			char message[256] = {};
+
+			// シェーダーの種類を判定する
+			const char* shaderStage =
+				m_kind == Vertex ? "VS" : "PS";
+
+			// バッファ名とスロット番号を文字列にする
+			sprintf_s(
+				message,
+				"[Shader Bindings][%s] %s -> b%u\n",
+				shaderStage,
+				bindDesc.Name,
+				bindDesc.BindPoint
+			);
+
+			// Visual Studioのデバッグ出力に表示する
+			OutputDebugStringA(message);
+		}
+#endif
 
 		const UINT slotEnd =
 			bindDesc.BindPoint + bindDesc.BindCount;

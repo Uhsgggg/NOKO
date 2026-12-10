@@ -161,52 +161,6 @@ SceneGame::SceneGame()
 		}
 	}
 
-	//========================================
-	// ボスの待機アニメーション再生テスト
-	//========================================
-
-	for (auto& object : m_objects)
-	{
-		if (!object || object->GetName() != "Boss_01")
-		{
-			continue;
-		}
-
-		// 既存のボスオブジェクトを取得
-		FbxObject* boss =
-			dynamic_cast<FbxObject*>(object.get());
-
-		if (!boss) break;
-
-		// ボーンとアニメーションが入ったFBXへ変更
-		if (!boss->SetModelPath(
-			"Assets/Model/Boss_Idle.fbx"))
-		{
-			MessageBoxA(
-				nullptr,
-				"ボスのFBX読み込みに失敗しました。",
-				"Animation Error",
-				MB_OK | MB_ICONERROR
-			);
-			break;
-		}
-
-		// 待機モーションを登録
-		if (!boss->AddAnimationClip(
-			"Idle",
-			"Assets/Model/Boss_Idle.fbx"))
-		{
-			MessageBox(NULL, "待機アニメーションの登録に失敗しました。",
-				"Animation Error", MB_OK | MB_ICONERROR);
-			break;
-		}
-
-		// 待機モーションのループ再生を開始
-		boss->SetDefaultAnimation("Idle");
-
-		break;
-	}
-
 #ifndef _DEBUG
 	ResetGamePlay();
 #endif
@@ -309,6 +263,10 @@ void SceneGame::Update()
 			}
 #endif
 		}
+		// ダメージ表示の経過時間を更新する。
+		m_damagePopups.Update(deltaTime);
+
+		// ゲームの更新処理
 		UpdateGameplay(deltaTime);
 
 		if (m_efkManager != nullptr)
@@ -317,18 +275,18 @@ void SceneGame::Update()
 		}
 	}
 
-		// 通常のGameObject::Update()はComponentだけを更新する
-		// ボーンアニメーションの再生時間は、Play中にここで1回だけ進める
-		for (auto& object : m_objects)
-		{
-			if (!object || !object->IsActive()) continue;
+	// 通常のGameObject::Update()はComponentだけを更新する
+	// ボーンアニメーションの再生時間は、Play中にここで1回だけ進める
+	for (auto& object : m_objects)
+	{
+		if (!object || !object->IsActive()) continue;
 
-			FbxObject* fbx = dynamic_cast<FbxObject*>(object.get());
-			if (fbx)
-			{
-				fbx->UpdateAnimation(deltaTime);
-			}
+		FbxObject* fbx = dynamic_cast<FbxObject*>(object.get());
+		if (fbx)
+		{
+			fbx->UpdateAnimation(deltaTime);
 		}
+	}
 	
 
 	//========================================
@@ -362,11 +320,11 @@ void SceneGame::Draw()
 	//========================================
 	// ライティング設定
 	//========================================
+
+	// ワールド共通のライト色と方向を設定する
 	ShaderList::SetLight(
-		// 白いライト
-		XMFLOAT4(1.0f, 1.0f, 1.0f, 1.0f),
-		// ライトの方向
-		XMFLOAT3(0.5f, -1.0f, 0.0f)
+		m_worldLightColor,
+		m_worldLightDirection
 	);
 
 	//========================================
@@ -385,6 +343,7 @@ void SceneGame::Draw()
 	//========================================
 	// トゥーン用の点光源を描画カメラへ追従させる
 	//========================================
+	
 	// 平行光源は従来どおりSetLight()で設定されているため、
 	// 点光源をOFFにすると旧トゥーン描画へ戻る
 	XMFLOAT3 toonLightPosition = m_lightPosition;
@@ -423,8 +382,11 @@ void SceneGame::Draw()
 		XMStoreFloat3(&toonLightPosition, position);
 	}
 
-	// 通常トゥーンとノーマルマップ用の両方に同じ光源を送る
-	ShaderList::SetToonPointLight(toonLightPosition, m_useToonPointLight);
+	// 全ライティングシェーダーに点光源情報を送る
+	ShaderList::SetWorldPointLight(toonLightPosition, m_useWorldPointLight);
+
+	// SpecularやFogが使用するカメラ位置を送る
+	ShaderList::SetCameraPos(pRenderCamera->GetPos());
 
 	//========================================
 	// カメラ行列の設定
@@ -532,6 +494,8 @@ void SceneGame::Draw()
 	// モードに関係なく表示する
 	DrawColliderDebug();
 	DrawColliderDebugPanel();
+	DrawLightingDebugPanel();
+	DrawShaderBindingDebugPanel();
 	if (m_isEditMode)
 	{
 		DrawEditor();
@@ -662,6 +626,118 @@ void SceneGame::UpdateColliderDebug()
 
 
 #ifdef _DEBUG
+void SceneGame::DrawLightingDebugPanel()
+{
+	if (!GetCurrentContext()) return;
+
+	SetNextWindowBgAlpha(0.85f);
+
+	float centerX = GetIO().DisplaySize.x * 0.5f;
+	SetNextWindowPos(ImVec2(centerX, 12.0f),
+		ImGuiCond_FirstUseEver, ImVec2(0.5f, 0.0f));
+
+	//========================================
+	// 全FBXモデルの描画・ライト設定
+	//========================================
+	if (Begin("Light Settings"))
+	{
+		// 全体で選択できるシェーダーの一覧
+		const ShaderList::PSKind shaderModes[] =
+		{
+			ShaderList::PS_TOON,
+			ShaderList::PS_LAMBERT,
+			ShaderList::PS_SPECULAR,
+			ShaderList::PS_FOG
+		};
+
+		// 現在のシェーダーの選択番号
+		int selectedMode = 0;
+
+		// 実際の設定値から選択番号を取得する
+		for (int i = 0; i < 4; ++i)
+		{
+			if (shaderModes[i] == ShaderList::GetGlobalModelShader())
+			{
+				selectedMode = i;
+				break;
+			}
+		}
+
+		// 全FBXモデルのシェーダーを一括変更する
+		if (Combo("Global FBX Shader", &selectedMode,
+			"Toon\0Lambert\0Specular\0Fog\0"))
+		{
+			ShaderList::SetGlobalModelShader(
+				shaderModes[selectedMode]);
+		}
+
+		// ノーマルマップの有効状態を取得する
+		bool normalMapsEnabled = ShaderList::IsNormalMapEnabled();
+
+		// ノーマルマップの使用を切り替える
+		if (Checkbox("Use Normal Maps", &normalMapsEnabled))
+		{
+			ShaderList::SetNormalMapEnabled(normalMapsEnabled);
+		}
+
+		Separator();
+
+		// 共通ライトの色を編集する
+		ColorEdit3("Light Color", &m_worldLightColor.x);
+
+		// 点光源の有効・無効を切り替える
+		Checkbox("Use World Point Light", &m_useWorldPointLight);
+
+		if (m_useWorldPointLight)
+		{
+			// カメラにライトを追従させる
+			Checkbox("Follow Active Camera", &m_lightFollowsEditorCamera);
+
+			if (m_lightFollowsEditorCamera)
+			{
+				// カメラ前方への移動量
+				DragFloat(
+					"Forward Offset",
+					&m_cameraLightForwardOffset,
+					0.05f, 0.0f, 20.0f
+				);
+
+				TextUnformatted(
+					"Edit: editor camera\nPlay: play camera"
+				);
+			}
+			else
+			{
+				// ライトのワールド座標を手動で変更する
+				DragFloat3(
+					"Light Position",
+					&m_lightPosition.x,
+					0.05f
+				);
+			}
+		}
+		else
+		{
+			// 平行光源の方向を変更する
+			DragFloat3(
+				"Directional Light",
+				&m_worldLightDirection.x,
+				0.02f
+			);
+		}
+
+		TextUnformatted(
+			"Lighting applies to FBX models,\nnot UI or debug lines."
+		);
+	}
+	End();
+}
+#endif
+
+
+
+
+#ifdef _DEBUG
 void SceneGame::DrawColliderDebugPanel()
 {
 	if (!GetCurrentContext()) return;
@@ -684,38 +760,6 @@ void SceneGame::DrawColliderDebugPanel()
 		SameLine();
 		TextColored(ImVec4(1.0f, 0.85f, 0.15f, 1.0f), "Wall");
 		TextUnformatted("White = Hit (9 frames)");
-	}
-	End();
-
-	//========================================
-	// ライト調整用のデバッグウィンドウ
-	//========================================
-	if (Begin("Light Settings"))
-	{
-		// OFFにすると従来の平行光源の描画へ戻る
-		Checkbox("Use Toon Point Light", &m_useToonPointLight);
-
-		if (m_useToonPointLight)
-		{
-			// 現在描画に使用しているカメラへ光源を追従させる
-			Checkbox("Follow Active Camera", &m_lightFollowsEditorCamera);
-
-			if (m_lightFollowsEditorCamera)
-			{
-				// 前方オフセットを増減すると、カメラ回転でも光源の位置が変わる
-				DragFloat("Forward Offset", &m_cameraLightForwardOffset, 0.05f, 0.0f, 20.0f);
-				TextUnformatted("Edit: editor camera / Play: play camera");
-			}
-			else
-			{
-				// カメラ追従をOFFにした場合は手動でワールド座標を指定する
-				DragFloat3("Light Position", &m_lightPosition.x, 0.05f);
-			}
-		}
-		else
-		{
-			TextUnformatted("Directional light (previous Toon lighting)");
-		}
 	}
 	End();
 }
@@ -764,6 +808,118 @@ void SceneGame::DrawColliderDebug()
 	{
 		pBlend->Release();
 	}
+}
+#endif
+
+
+
+
+#ifdef _DEBUG
+void SceneGame::DrawShaderBindingDebugPanel()
+{
+	if (!GetCurrentContext()) return;
+
+	SetNextWindowBgAlpha(0.85f);
+
+	float centerX = GetIO().DisplaySize.x * 0.5f;
+	SetNextWindowPos(ImVec2(centerX, 12.0f),
+		ImGuiCond_FirstUseEver, ImVec2(0.5f, 0.0f));
+
+	//========================================
+	// GPUの定数バッファ接続状態を確認する
+	//========================================
+	if (Begin("Shader Binding Monitor"))
+	{
+		// DirectX11のデバイスコンテキストを取得する
+		ID3D11DeviceContext* context = GetContext();
+
+		if (context)
+		{
+			// 定数バッファのスロット数
+			constexpr UINT slotCount =
+				D3D11_COMMONSHADER_CONSTANT_BUFFER_API_SLOT_COUNT;
+
+			// VSとPSのバッファを受け取る配列
+			ID3D11Buffer* vsBuffers[slotCount] = {};
+			ID3D11Buffer* psBuffers[slotCount] = {};
+
+			// 現在GPUに接続されているバッファを取得する
+			context->VSGetConstantBuffers(
+				0, slotCount, vsBuffers
+			);
+
+			context->PSGetConstantBuffers(
+				0, slotCount, psBuffers
+			);
+
+			// 頂点シェーダーの定数バッファを表示する
+			if (CollapsingHeader(
+				"Vertex Shader",
+				ImGuiTreeNodeFlags_DefaultOpen))
+			{
+				for (UINT i = 0; i < slotCount; ++i)
+				{
+					if (vsBuffers[i])
+					{
+						D3D11_BUFFER_DESC desc = {};
+						vsBuffers[i]->GetDesc(&desc);
+
+						Text(
+							"b%u : Bound (%u bytes)",
+							i, desc.ByteWidth
+						);
+					}
+					else
+					{
+						TextDisabled(
+							"b%u : Empty", i
+						);
+					}
+				}
+			}
+
+			// ピクセルシェーダーの定数バッファを表示する
+			if (CollapsingHeader(
+				"Pixel Shader",
+				ImGuiTreeNodeFlags_DefaultOpen))
+			{
+				for (UINT i = 0; i < slotCount; ++i)
+				{
+					if (psBuffers[i])
+					{
+						D3D11_BUFFER_DESC desc = {};
+						psBuffers[i]->GetDesc(&desc);
+
+						Text(
+							"b%u : Bound (%u bytes)",
+							i, desc.ByteWidth
+						);
+					}
+					else
+					{
+						TextDisabled(
+							"b%u : Empty", i
+						);
+					}
+				}
+			}
+
+			// GetConstantBuffersで取得した参照を解放する
+			for (UINT i = 0; i < slotCount; ++i)
+			{
+				if (vsBuffers[i])
+				{
+					vsBuffers[i]->Release();
+				}
+
+				if (psBuffers[i])
+				{
+					psBuffers[i]->Release();
+				}
+			}
+		}
+	}
+	End();
 }
 #endif
 
@@ -958,6 +1114,7 @@ void SceneGame::ExitPlayMode()
 		m_efkManager->StopAllEffects();
 	}
 
+	m_damagePopups.Clear();
 	m_editObjects.clear();
 	m_gameReady = false;
 

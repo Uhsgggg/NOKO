@@ -3,6 +3,8 @@
 #include "Engine/Scene/Component.h"
 #include "Game/Systems/GameTypes.h"
 
+class BoardPointer;
+
 class PlayerInputComponent : public Component
 {
 public:

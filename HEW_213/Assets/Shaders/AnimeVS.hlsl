@@ -1,10 +1,5 @@
 #include "CommonVS.hlsli"
 
-cbuffer Bone : register(b1)
-{
-    float4x4 bone[200];
-};
-
 VS_OUT main(VS_IN_ANIME vin)
 {
     VS_OUT vout;

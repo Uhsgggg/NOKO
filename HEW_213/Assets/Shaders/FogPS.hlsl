@@ -1,14 +1,9 @@
 #include "CommonPS.hlsli"
 #include "Camera.hlsli"
+#include "WorldLighting.hlsli"
+#include "NormalMapping.hlsli"
 
-// フォグ専用のパラメータ
-cbuffer Param : register(b3)
-{
-    float4 fogColor;
-    float fogStart;
-    float fogRange;
-    float2 dummy;
-};
+// FogParam(b3)は共通ファイルで宣言する
 
 float4 main(PS_IN_WORLD pin) : SV_TARGET
 {
@@ -19,8 +14,8 @@ float4 main(PS_IN_WORLD pin) : SV_TARGET
         color = tex.Sample(samp, pin.uv);
     }
     
-    float3 N = normalize(pin.normal);
-    float3 L = normalize(-lightDir);
+    float3 N = GetSurfaceNormal(pin);
+    float3 L = GetWorldLightDirection(pin.wPos.xyz);
     
     float dotNL = saturate((dot(N, L) + 0.5f) / 1.5f);
     

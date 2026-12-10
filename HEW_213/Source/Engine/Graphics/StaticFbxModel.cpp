@@ -30,13 +30,8 @@ namespace
 
 	void ShowFbxError(const string& message)
 	{
-		MessageBoxA
-		(
-			nullptr,
-			message.c_str(),
-			"FBX Load Error",
-			MB_OK | MB_ICONERROR
-		);
+		MessageBox(NULL, message.c_str(),
+			"FBX Load Error", MB_OK | MB_ICONERROR);
 	}
 }
 
@@ -472,18 +467,22 @@ void StaticFbxModel::Draw(
 	//========================================
 	// ランプテクスチャの読み込み
 	//========================================
-	
-	// 全FBXモデルで1つの画像を共有する
-	static Texture toonRampTexture;
 
-	static bool loadAttempted = false;
+	// 全FBXモデルで1つのランプテクスチャを共有する
+	static Texture toonRampTexture;
+	// 読み込みを試したかどうか
+	static bool rampAttempted = false;
+	// 読み込みに成功したかどうか
 	static bool rampLoaded = false;
 
-	// 最初の1回だけ読み込む
-	if (!loadAttempted)
-	{
-		loadAttempted = true;
+	// 現在のシェーダーがトゥーン描画か確認する
+	const bool useToonRamp =
+		ShaderList::GetGlobalModelShader() == ShaderList::PS_TOON;
 
+	// トゥーン描画の時だけ、最初の1回だけ読み込む
+	if (useToonRamp && !rampAttempted)
+	{
+		rampAttempted = true;
 		HRESULT hr = toonRampTexture.Create(
 			"Assets/Shaders/ToonRamp.png"
 		);
@@ -497,8 +496,8 @@ void StaticFbxModel::Draw(
 		}
 	}
 
-	// 読み込めなければ描画しない
-	if (!rampLoaded) return;
+	// トゥーン描画で画像が読み込めなければ描画しない
+	if (useToonRamp && !rampLoaded) return;
 
 	//========================================
 	// メッシュごとに描画
@@ -573,28 +572,35 @@ void StaticFbxModel::Draw(
 				m_materialNormalMaps[materialIndex].get();
 		}
 
-		// ノーマルマップがあるメッシュだけ専用PSを使う
+		// ノーマルマップが存在するか確認する
 		const bool hasNormal =
 			normalTexture && normalTexture->GetResource();
+
+		// 共通設定から使用するシェーダーを取得する
 		PixelShader* pPS = ShaderList::GetPS(
-			hasNormal ? ShaderList::PS_TOON_NORMAL : ShaderList::PS_TOON
+			ShaderList::ResolveModelShader(hasNormal)
 		);
+
 		if (!pPS) continue;
 
-		// t2へ画像、b2へ有効状態と強さを送信する
-		ShaderList::SetToonNormalMap(
+		// ノーマルマップの情報を共通シェーダーへ送信する
+		ShaderList::SetNormalMap(
 			normalTexture,
 			1.0f,
 			false
 		);
+
+		// 選択されたシェーダーをGPUに設定する
 		pPS->Bind();
 
 		//========================================
 		// ランプテクスチャをt1に登録
 		//========================================
 
+		// トゥーン描画の場合だけランプテクスチャを設定する
 		ID3D11ShaderResourceView* rampResource = 
-			toonRampTexture.GetResource();
+			useToonRamp ? toonRampTexture.GetResource() : nullptr;
+		// ピクセルシェーダーのt1にランプテクスチャを登録する
 		GetContext()->PSSetShaderResources(1, 1, &rampResource);
 
 		// メッシュを描画
@@ -605,8 +611,8 @@ void StaticFbxModel::Draw(
 	ID3D11ShaderResourceView* nullResource = nullptr;
 	GetContext()->PSSetShaderResources(1, 1, &nullResource);
 
-	// ノーマルマップも解除して、次の描画に残さない
-	ShaderList::SetToonNormalMap(nullptr);
+	// 次のモデルにノーマルマップ設定が残らないように解除する
+	ShaderList::SetNormalMap(nullptr);
 }
 
 void StaticFbxModel::DrawSilhouetteMask(
