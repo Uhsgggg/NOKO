@@ -214,5 +214,12 @@ void SceneGame::ApplyGimmickNotices(
             notice.reflectionNormal,
             m_objects
         );
+
+        if (pGimmick->HasExploded() && m_efkManager != nullptr && m_ExplosionEffect != nullptr)
+        {
+            const auto& position = notice.gimmick->GetTransform().position;
+
+            m_efkManager->Play(m_ExplosionEffect, position[0], position[1], position[2]);
+        }
     }
 }

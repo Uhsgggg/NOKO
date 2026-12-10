@@ -99,6 +99,7 @@ private: // Systems
 	Effekseer::EffectRef m_hitEffect;
 	Effekseer::EffectRef m_chargeEffect;
 	Effekseer::EffectRef m_shotEffect;
+	Effekseer::EffectRef m_ExplosionEffect;
 	Effekseer::Handle m_chargeHandle = -1;
 
 	// ワールド共通の点光源を使うかどうか
