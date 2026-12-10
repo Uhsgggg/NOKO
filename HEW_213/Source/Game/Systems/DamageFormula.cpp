@@ -4,9 +4,10 @@
 
 using namespace std;
 
-int DamageFormula::Calculate(float baseDamage,
-							 float reflectionMultiplier,
-							 int reflectionCount)
+int DamageFormula::Calculate(
+		float baseDamage,
+		float reflectionMultiplier,
+		int reflectionCount)
 {
 	// 異常な値ならダメージを与えない
 	if (!isfinite(baseDamage) || !isfinite(reflectionMultiplier))
@@ -24,10 +25,12 @@ int DamageFormula::Calculate(float baseDamage,
 		reflectionCount = 0;
 	}
 
-	// ダメージの計算
-	float calculateDamage = 
-		2.0f * baseDamage * 
-		(pow(reflectionMultiplier, reflectionCount + 1) - 1.0f);
+	// 初期状態からのダメージ増加量
+	float additionalDamage = 
+		baseDamage * 
+		(pow(reflectionMultiplier, reflectionCount - 1) - 1.0f);
+	// 基礎ダメージに増加量を加算する
+	float calculateDamage = baseDamage + additionalDamage;
 	// 最大ダメージが2,147,483,647ダメージを超えないようにする
 	if (static_cast<double>(calculateDamage) >= INT_MAX)
 	{

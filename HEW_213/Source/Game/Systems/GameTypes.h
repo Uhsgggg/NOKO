@@ -29,11 +29,17 @@ struct ColliderConfig // 当たり判定の設定
 	GameRole role = GameRole::Wall;
 	ColliderShape shape = ColliderShape::Box;
 	float radius = 0.5f;
-	BoardVec2 halfExtent = { 0.5f,0.5f }; // 横・奥の半サイズ
+	BoardVec2 halfExtent = { 0.5f, 0.5f }; // 横・奥の半サイズ
 	float restitution = 1.0f;
+};
+struct ClientPoint // 左上が原点のクライアント座標(ピクセル単位)
+{
+	float x = 0.0f;
+	float y = 0.0f;
 };
 struct PointerFrame
 {
+	ClientPoint dragStartClient; // ドラッグ開始時の実際の画面座標
 	bool valid = false; // フォーカス喪失・平面交差失敗時 : false
 	bool pressed = false;
 	bool held = false;
@@ -42,6 +48,7 @@ struct PointerFrame
 };
 struct AimState
 {
+	ClientPoint dragStartClient; // ドラッグ開始時の実際の画面座標
 	bool dragging = false;
 	bool released = false;
 	BoardVec2 anchor;
@@ -87,10 +94,12 @@ struct HudInput
 };
 struct HudColor
 {
-	float r = 1, g = 1, b = 1, a = 1;
+	float r = 1.0f, g = 1.0f, b = 1.0f, a = 1.0f;
 };
 struct HudView
 {
+	bool showDragMarker = false;
+	ClientPoint dragStartClient;
 	std::string shotsText, shotsUntilNextWaveText;
 	float bossRatio = 0.0f;
 	std::vector<float> enemyRatios;

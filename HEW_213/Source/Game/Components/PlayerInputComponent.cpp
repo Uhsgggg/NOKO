@@ -26,6 +26,7 @@ void PlayerInputComponent::Sample(const PointerFrame& pointerFrame, bool canAim)
 		Cancel();
 		//ゲーム画面のどこからでもドラッグ開始
 		m_aim.dragging = true;
+		m_aim.dragStartClient = pointerFrame.dragStartClient;
 		m_aim.anchor   = pointerFrame.point;
 		m_aim.point    = pointerFrame.point;
 	}

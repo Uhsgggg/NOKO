@@ -13,6 +13,8 @@ static float LimitRation(float ratio)
 HudView HudPresenter::Build(const HudInput& input, float maxDrag)
 {
 	HudView view;
+	view.showDragMarker = input.aim.dragging;
+	view.dragStartClient = input.aim.dragStartClient;
 	int shots = input.remainingShots;
 	int enemies = input.shotsUntilNextWave;
 	if (shots < 0)
