@@ -259,15 +259,19 @@ void SceneGame::UpdateGameplay(float deltaTime)
 	// 発射中だけ物理更新
 	UpdatePlayerInput();
 	UpdateChargeEffekt();
+
 	if (m_turn.IsResolving())
 	{
 		UpdatePhysics(deltaTime);
-		// 全停止時だけFinishTurnが1回動く
-		if (m_turn.EndIfStopped(AnyMoving()))
+
+		// 勝敗が決まっていない場合だけターン終了処理を行う
+		if (m_result == 0 &&
+			m_turn.EndIfStopped(AnyMoving()))
 		{
 			FinishTurn();
 		}
 	}
+
 	UpdateHUD();
 }
 
@@ -300,8 +304,36 @@ void SceneGame::UpdatePhysics(float deltaTime)
 		}
 
 		ApplyCollisionNotices(notices);
-
 		ApplyGimmickNotices(gimmickNotices);
+
+		//========================================
+		// ボス撃破時の即時クリア判定
+		//========================================
+		if (m_hasBoss)
+		{
+			bool bossAlive = false;
+
+			for (const auto& pObject : m_objects)
+			{
+				if (!pObject || !pObject->IsActive())
+				{
+					continue;
+				}
+
+				if (Role(*pObject, GameRole::Boss))
+				{
+					bossAlive = true;
+					break;
+				}
+			}
+
+			// ボスが全滅した瞬間にクリアする
+			if (!bossAlive)
+			{
+				m_result = 1;
+				return;
+			}
+		}
 	}
 }
 

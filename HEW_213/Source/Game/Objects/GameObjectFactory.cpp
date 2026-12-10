@@ -163,7 +163,7 @@ unique_ptr<GameObject> GameObjectFactory::CreateEnemy()
 	auto pHealth =
 		make_unique<HealthComponent>(pEnemy.get());
 
-	pHealth->Reset(1000);
+	pHealth->Reset(700);
 
 	pEnemy->AddComponent(move(pHealth));
 

@@ -1,6 +1,8 @@
 #ifndef __SCENE_GAME_H__
 #define __SCENE_GAME_H__
 
+#include "Engine/Scene/Fade.h"
+
 #include "Engine/Camera/Camera.h"
 #include "Engine/Scene/GameObject.h"
 #include "Engine/Graphics/StaticFbxModel.h"
@@ -50,21 +52,47 @@ private:
 	bool AnyMoving() const;
 	void FinishTurn();
 	bool FindSpawnPosition(GameObject& object, SpawnPointType type);
+	
 	bool SpawnEnemy();
 	bool SpawnGimmick();
+	
 	void UpdateHUD();
 	void DrawGameplayHUD();
+	
 	bool LoadGameplayStage();
+	
 	void InitEffekseer();
 	void UpdateChargeEffekt();
+	
 	void DrawExplosionRanges();
+
+	// タイトル画面を経由するか指定してPlayModeへ移行する
+	void EnterPlayMode(bool showTitle);
+	bool RestartGameplay();
+	void RequestStart();
+	
+	void UpdateAnimations(float deltaTime);
+
+private: // 構造体
+	// 同じステージ上で表示・更新内容を切り替える
+	enum class Screen
+	{
+		Title,
+		Playing,
+		Result
+	};
 
 private: // main
 	// GameObjectをまとめて管理する
 	std::vector<std::unique_ptr<GameObject>> m_objects;
-	
-	// Hierarchyで選択中のオブジェクト番号
-	//int m_selectedObjectIndex;
+
+	// 初期配置を保持する。Releaseでも再挑戦時に利用する
+	std::vector<std::unique_ptr<GameObject>> m_editObjects;
+	bool m_isEditMode = true;
+	Screen m_screen = Screen::Title;
+	Fade m_fade;
+	// ゲーム開始の予約が存在するか
+	bool m_startRequested = false;
 
 	// 編集専用カメラ
 	std::unique_ptr<Camera> m_pCamera;
@@ -80,10 +108,6 @@ private: // Systems
 	TurnSystem m_turn;
 	HudRenderer m_hudRenderer;
 	DamagePopupManager m_damagePopups;
-#ifndef _DEBUG
-	// 仮タイトル表示。独立したタイトルシーンを作成した場合は無効にする
-	bool m_showTemporaryTitle = HudLayout::EnableTemporaryTitle;
-#endif
 	HudView m_hud;
 	int m_result = 0; // 0: playing, 1: clear, 2: game over
 	int m_completedShots = 0;
@@ -127,19 +151,10 @@ private: // Debug
 	void DrawShaderBindingDebugPanel();
 	void DrawDamageMonitor();
 	void DrawMotionMonitor();
-	// Play Modeを開始する
-	void EnterPlayMode();
 	void DrawEditor();
 
 	// Play Modeを終了する
 	void ExitPlayMode();
-
-	// true  : Edit Mode
-	// false : Play Mode
-	bool m_isEditMode = true;
-
-	// Play中に編集用のGameObjectを保管する
-	std::vector<std::unique_ptr<GameObject>> m_editObjects;
 
 	// 攻撃履歴
 	struct DamageDebugStats

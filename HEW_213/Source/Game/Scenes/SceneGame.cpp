@@ -19,6 +19,7 @@
 
 #include "Engine/Camera/CameraDebug.h"
 #include "Engine/Camera/CameraPlay.h"
+#include "Engine/Scene/Fade.h"
 
 #include "Game/Serialization/SceneSerializer.h"
 
@@ -66,11 +67,60 @@ namespace
 	const char* const kStageFilePath =
 		"Assets/Stages/Stage01.json";
 
-	// プロトタイプの仮仕様。企画確定後に変更するところ
-	constexpr int kShots = 10;
-	constexpr int kWaveInterval = 3;
-	constexpr float kBaseDamage = 3.0f;
-	constexpr float kMultiplier = 0.5f;
+	// フェードアウトとフェードインの時間（秒）
+	constexpr float kFadeSeconds = 0.25f;
+
+	// 元のステージを残したまま、
+	// プレイ用のオブジェクトを複製する
+	bool CloneStageObjects(
+		const vector<unique_ptr<GameObject>>& source,
+		vector<unique_ptr<GameObject>>& destination)
+	{
+		vector<unique_ptr<GameObject>> copies;
+
+		copies.reserve(source.size());
+
+		for (const auto& pObject : source)
+		{
+			if (!pObject) return false;
+
+			auto pClone = pObject->Clone();
+
+			if (!pClone) return false;
+
+			copies.push_back(move(pClone));
+		}
+
+		// すべての複製が成功してから入れ替える
+		destination.swap(copies);
+
+		return true;
+	}
+
+	// ゲームウィンドウ内の
+	// 新しい左クリックだけを受け付ける
+	bool IsSceneClick()
+	{
+		if (!IsKeyTrigger(VK_LBUTTON))
+		{
+			return false;
+		}
+
+		HWND hWnd = GetActiveWindow();
+
+		if (!hWnd || GetForegroundWindow() != hWnd)
+		{
+			return false;
+		}
+
+		POINT mouse{};
+		RECT client{};
+
+		return GetCursorPos(&mouse) &&
+			   ScreenToClient(hWnd, &mouse) &&
+			   GetClientRect(hWnd, &client) &&
+			   PtInRect(&client, mouse);
+	}
 }
 
 
@@ -80,90 +130,73 @@ namespace
 // コンストラクタ
 //========================================
 SceneGame::SceneGame()
-	: m_pCamera(nullptr)
-	, m_pPlayCamera(nullptr)
-	, m_showDebugGrid(true)
+	: m_showDebugGrid(true)
 {
-	//========================================
-	// Groundを生成
-	//========================================
-	unique_ptr<Ground> pGround(new Ground());
-
-	pGround->SetPos(0.0f, 0.0f, 0.0f);
-	pGround->SetScale(3.0f, 0.4f, 3.0f);
-
-	// 現在のTransformを初期状態として保存
-	pGround->SaveInitialTransform();
-
-	// GameObjectの配列に追加
-	m_objects.push_back(move(pGround));
-
-
-	//========================================
-	// Goalを生成する
-	//========================================
-	unique_ptr<Goal> pGoal(new Goal());
-
-	pGoal->SetPos(0.0f, 1.0f, 0.0f);
-	pGoal->SetScale(0.5f, 0.5f, 0.5f);
-
-	pGoal->SaveInitialTransform();
-
-	m_objects.push_back(move(pGoal));
-
-
 	//========================================
 	// カメラ
 	//========================================
+	
 	// 編集用カメラはDebugのみ
 #ifdef _DEBUG
-	m_pCamera.reset(new CameraDebug());
+	m_pCamera = make_unique<CameraDebug>();
 #endif
 
 	// Play用カメラはDebug・Release共通
-	m_pPlayCamera.reset(new CameraPlay());
+	m_pPlayCamera = make_unique<CameraPlay>();
 
+	// ステージ・エフェクト・HUDは
+	// 起動時に一度だけ読み込む
 	InitEffekseer();
+	
+	const bool stageLoaded = LoadGameplayStage();
 
-	LoadGameplayStage();
 	if (!m_hudRenderer.Initialize())
 	{
-		MessageBoxA(nullptr,
-			"HUD texture creation failed.",
+		MessageBox(NULL, "HUD texture creation failed.",
 			"HUD Error", MB_OK | MB_ICONERROR);
 	}
 
-	//========================================
-	// 保存済みステージを自動読み込み
-	//========================================
-	// Stage01.jsonが存在するか確認
-	DWORD attributes = GetFileAttributesA(
-		kStageFilePath
-	);
-
-	// ファイルが存在する場合だけ読み込む
-	if (attributes != INVALID_FILE_ATTRIBUTES)
+	if (!m_fade.Initialize())
 	{
-		string error;
-
-		if (!SceneSerializer::Load(
-			kStageFilePath,
-			m_objects,
-			*m_pPlayCamera,
-			error))
-		{
-			// 読み込みに失敗した場合だけ通知
-			MessageBoxA(
-				nullptr,
-				error.c_str(),
-				"Stage Load Error",
-				MB_OK | MB_ICONERROR
-			);
-		}
+		MessageBox(NULL, "Fade texture creation failed.",
+			"Fade Error", MB_OK | MB_ICONERROR);
 	}
 
+	//========================================
+	// ステージ読み込み結果の確認
+	//========================================
+
+	if (!stageLoaded)
+	{
+		// 読み込み失敗時もDebugのEditorで
+		// 修正できるようにする
+		auto pGround = make_unique<Ground>();
+
+		pGround->SetPos(0.0f, 0.0f, 0.0f);
+		pGround->SetScale(3.0f, 0.4f, 3.0f);
+		pGround->SaveInitialTransform();
+
+		m_objects.push_back(move(pGround));
+
+		auto pGoal = make_unique<Goal>();
+
+		pGoal->SetPos(0.0f, 1.0f, 0.0f);
+		pGoal->SetScale(0.5f, 0.5f, 0.5f);
+		pGoal->SaveInitialTransform();
+
+		m_objects.push_back(move(pGoal));
+	}
+
+	//========================================
+	// 起動時のモード設定
+	//========================================
+
 #ifndef _DEBUG
-	ResetGamePlay();
+	// Releaseではタイトル画面から開始する
+	if (stageLoaded)
+	{
+		EnterPlayMode(true);
+	}
 #endif
 }
 
@@ -175,15 +208,20 @@ SceneGame::SceneGame()
 //========================================
 SceneGame::~SceneGame() = default;
 
+
+
+
 //========================================
 // エフェクシアの初期化
 //========================================
 void SceneGame::InitEffekseer()
 {
 	m_efkManager = Effekseer::Manager::Create(2000);
+	m_efkRenderer = EffekseerRendererDX11::
+		Renderer::Create(GetDevice(), GetContext(), 2000);
 
-	m_efkRenderer = EffekseerRendererDX11::Renderer::Create(GetDevice(), GetContext(), 2000);
-	if (m_efkRenderer == nullptr)
+	if (m_efkManager == nullptr ||
+		m_efkRenderer == nullptr)
 	{
 		return;
 	}
@@ -214,9 +252,6 @@ void SceneGame::Update()
 	// 更新で進める時間
 	const float deltaTime = 1.0f / FPS;
 
-	// ゲームを更新するかどうか
-	bool shouldUpdateGame = true;
-
 #ifdef _DEBUG
 	//========================================
 	// F1でモード切り替え
@@ -226,116 +261,138 @@ void SceneGame::Update()
 		if (m_isEditMode)
 		{
 			// Edit -> Play
-			EnterPlayMode();
+			EnterPlayMode(false);
 		}
 		else
 		{
 			// Play -> Edit
 			ExitPlayMode();
 		}
+
+		return;
 	}
 
-	if (!m_isEditMode && IsKeyTrigger(VK_F2))
+	//========================================
+	// F3でタイトル画面からゲームを開始する
+	//========================================
+	if (m_isEditMode && IsKeyTrigger(VK_F3))
+	{
+		EnterPlayMode(true);
+
+		return;
+	}
+
+	//========================================
+    // Edit Modeの更新
+    //========================================
+	if (m_isEditMode)
+	{
+		UpdateColliderDebug();
+		UpdateAnimations(deltaTime);
+
+		m_pCamera->Update();
+
+		return;
+	}
+
+	//========================================
+	// F2でデバッグモニター切り替え
+	//========================================
+	if (m_screen == Screen::Playing &&
+		IsKeyTrigger(VK_F2))
 	{
 		m_showDebugMonitor = !m_showDebugMonitor;
 	}
-
-	// Edit Mode中はゲームを更新しない
-	shouldUpdateGame = !m_isEditMode;
-	UpdateColliderDebug();
 #endif
 
-	//========================================
-	// ゲームの更新処理
-	//========================================
-	if (shouldUpdateGame)
+	m_pPlayCamera->Update();
+
+	// フェード中は発射や追加の
+	// シーン遷移を受け付けない
+	const bool wasFading = !m_fade.IsFinish();
+
+	m_fade.Update();
+
+	// ゲーム開始の予約がある場合
+	if (m_startRequested)
 	{
-		
+		if (m_fade.IsFinish())
+		{
+			m_startRequested = false;
+
+			// タイトルでは初期化済み
+			// 再挑戦時だけ初期配置を複製する
+			if (m_screen == Screen::Title ||
+				RestartGameplay())
+			{
+				m_screen = Screen::Playing;
+			}
+
+			m_boardPointer.Reset();
+
+			m_fade.SetFade(kFadeSeconds, true);
+		}
+
+		return;
+	}
+
+	if (wasFading) return;
+
+	//========================================
+    // 現在の画面ごとの処理
+    //========================================
+	switch (m_screen)
+	{
+	case Screen::Title:
+
+	case Screen::Result:
+
+		if (m_gameReady && IsSceneClick())
+		{
+			RequestStart();
+		}
+
+		break;
+
+	case Screen::Playing:
+
 		if (IsKeyTrigger('R'))
 		{
-#ifdef _DEBUG
-			ExitPlayMode();
-			EnterPlayMode();
-			m_damageDebugStats.clear();
-			//m_motionDebugStats.clear();
-#else
-			if (LoadGameplayStage())
-			{
-				ResetGamePlay();
-			}
-#endif
+			RestartGameplay();
+			return;
 		}
-		//ゲームクリアでタイトルへ
-	    if (m_result == 1 && IsKeyTrigger(VK_RETURN))
-		{
-				SetNext(0); //0はタイトル画面
-		}
-		//ゲームオーバーで再挑戦(一応スペースキーでタイトルへ遷移可能)
-		else if (m_result == 2)
-		{
-			if (IsKeyTrigger(VK_RETURN))
-			{
-				ExitPlayMode();
-				EnterPlayMode();
-				m_damageDebugStats.clear();
-#ifdef DEBUG
-				SetNext(1);
-#endif
-			}
-			else if (IsKeyTrigger(VK_SPACE))
-			{
-				SetNext(0); //0はタイトル画面
-			}
-		}
-		// プレイ中のみゲーム更新
-		else
-		{
-			UpdateGameplay(deltaTime);
-		}
-		// ダメージ表示の経過時間を更新する。
+
+		// 1フレームに1回だけゲームを更新する
 		m_damagePopups.Update(deltaTime);
 
-		// ゲームの更新処理
 		UpdateGameplay(deltaTime);
 
-		if (m_efkManager != nullptr)
+		// 勝敗が決定したらリザルトへ移行する
+		if (m_result != 0)
 		{
-			m_efkManager->Update();
+			m_boardPointer.Reset();
+
+			m_screen = Screen::Result;
 		}
-	}
 
-	// 通常のGameObject::Update()はComponentだけを更新する
-	// ボーンアニメーションの再生時間は、Play中にここで1回だけ進める
-	for (auto& object : m_objects)
-	{
-		if (!object || !object->IsActive()) continue;
-
-		FbxObject* fbx = dynamic_cast<FbxObject*>(object.get());
-		if (fbx)
-		{
-			fbx->UpdateAnimation(deltaTime);
-		}
-	}
-	
-
-	//========================================
-	// カメラ更新
-	//========================================
 #ifdef _DEBUG
-	if (m_isEditMode)
-	{
-		// Edit Modeでは自由操作カメラ
-		m_pCamera->Update();
-	}
-	else
-	{
-		// Play Modeでは固定カメラ
-		m_pPlayCamera->Update();
-	}
-#else
-	// Releaseでは常にPlay専用カメラ
-	m_pPlayCamera->Update();
+		UpdateColliderDebug();
 #endif
+
+		break;
+	}
+
+	// タイトルでは待機アニメーションを再生し、
+	// リザルトでは盤面を止める
+	if (m_screen != Screen::Result)
+	{
+		UpdateAnimations(deltaTime);
+	}
+
+	if (m_efkManager != nullptr)
+	{
+		m_efkManager->Update();
+	}
 }
 
 
@@ -359,14 +416,17 @@ void SceneGame::Draw()
 	//========================================
 	// 使用するカメラを決定
 	//========================================
-	// 基本的にはPlay用カメラを使用
-	Camera* pRenderCamera = m_pPlayCamera.get();
 
 #ifdef _DEBUG
-	if (m_isEditMode)
-	{
-		pRenderCamera = m_pCamera.get();
-	}
+
+	Camera& renderCamera = m_isEditMode
+		? *m_pCamera
+		: static_cast<Camera&>(*m_pPlayCamera);
+
+#else
+
+	Camera& renderCamera = *m_pPlayCamera;
+
 #endif
 
 	//========================================
@@ -385,8 +445,8 @@ void SceneGame::Draw()
 
 	if (followCamera)
 	{
-		const XMFLOAT3 cameraPosition = pRenderCamera->GetPos();
-		const XMFLOAT3 cameraLook = pRenderCamera->GetLook();
+		const XMFLOAT3 cameraPosition = renderCamera.GetPos();
+		const XMFLOAT3 cameraLook = renderCamera.GetLook();
 
 		// カメラが見ている前方向を求める
 		XMVECTOR forward = XMVectorSubtract(
@@ -415,15 +475,15 @@ void SceneGame::Draw()
 	ShaderList::SetWorldPointLight(toonLightPosition, m_useWorldPointLight);
 
 	// SpecularやFogが使用するカメラ位置を送る
-	ShaderList::SetCameraPos(pRenderCamera->GetPos());
+	ShaderList::SetCameraPos(renderCamera.GetPos());
 
 	//========================================
 	// カメラ行列の設定
 	//========================================
 	const XMFLOAT4X4 view =
-		pRenderCamera->GetViewMatrix();
+		renderCamera.GetViewMatrix();
 	const XMFLOAT4X4 projection =
-		pRenderCamera->GetProjectionMatrix();
+		renderCamera.GetProjectionMatrix();
 
 	Geometory::SetView(view);
 	Geometory::SetProjection(projection);
@@ -478,7 +538,8 @@ void SceneGame::Draw()
 	//========================================
 	// エフェクトを描画
 	//========================================
-	if (m_efkRenderer != nullptr)
+	if (m_efkRenderer != nullptr &&
+		m_efkManager != nullptr)
 	{
 		//ゲームのカメラと同じ見え方にする
 		auto toEfk = [](const XMFLOAT4X4& m)
@@ -490,13 +551,13 @@ void SceneGame::Draw()
 				return r;
 			};
 
-		const XMFLOAT3 camPos = pRenderCamera->GetPos();
+		const XMFLOAT3 camPos = renderCamera.GetPos();
 		Effekseer::Manager::LayerParameter layer;
 		layer.ViewerPosition = Effekseer::Vector3D(camPos.x, camPos.y, camPos.z);
 		m_efkManager->SetLayerParameter(0, layer);
 
-		m_efkRenderer->SetProjectionMatrix(toEfk(pRenderCamera->GetProjectionMatrix(false)));
-		m_efkRenderer->SetCameraMatrix(toEfk(pRenderCamera->GetViewMatrix(false)));
+		m_efkRenderer->SetProjectionMatrix(toEfk(renderCamera.GetProjectionMatrix(false)));
+		m_efkRenderer->SetCameraMatrix(toEfk(renderCamera.GetViewMatrix(false)));
 
 		m_efkRenderer->BeginRendering();
 
@@ -513,34 +574,72 @@ void SceneGame::Draw()
 	// Edit Modeでのみグリッドを描画
 	//========================================
 	
-	// リリースとデバッグ関係なく表示する
-	DrawExplosionRanges();
-#ifdef _DEBUG
-	if (m_isEditMode && m_showDebugGrid)
-	{
-		DrawDebugGrid();
-	}
-#endif
+	// 3D背景はすべての画面で共通
+	// 画面ごとにHUDだけを切り替える
 
 #ifdef _DEBUG
-	// モードに関係なく表示する
-	DrawColliderDebug();
-	DrawColliderDebugPanel();
-	DrawLightingDebugPanel();
-	DrawShaderBindingDebugPanel();
+
 	if (m_isEditMode)
 	{
+		DrawExplosionRanges();
+
+		if (m_showDebugGrid)
+		{
+			DrawDebugGrid();
+		}
+
+		DrawColliderDebug();
+		DrawColliderDebugPanel();
+		DrawLightingDebugPanel();
+		DrawShaderBindingDebugPanel();
+
 		DrawEditor();
+
+		return;
 	}
-	else
-	{
-		DrawGameplayHUD();
-		DrawDamageMonitor();
-		DrawMotionMonitor();
-	}
-#else
-	DrawGameplayHUD();
+
 #endif
+
+	switch (m_screen)
+	{
+	case Screen::Title:
+
+		m_hudRenderer.DrawTitle();
+
+		break;
+
+	case Screen::Playing:
+
+		DrawExplosionRanges();
+
+#ifdef _DEBUG
+
+		DrawColliderDebug();
+
+		if (m_fade.IsFinish())
+		{
+			DrawColliderDebugPanel();
+			DrawLightingDebugPanel();
+			DrawShaderBindingDebugPanel();
+			DrawDamageMonitor();
+			DrawMotionMonitor();
+		}
+
+#endif
+
+		DrawGameplayHUD();
+
+		break;
+
+	case Screen::Result:
+
+		m_hudRenderer.DrawResult(m_result);
+
+		break;
+	}
+
+	// HUDの上にフェードを描画する
+	m_fade.Draw();
 }
 
 
@@ -1083,8 +1182,7 @@ void SceneGame::DrawDebugGrid()
 //========================================
 // Play Modeを開始する処理
 //========================================
-#ifdef _DEBUG
-void SceneGame::EnterPlayMode()
+void SceneGame::EnterPlayMode(bool showTitle)
 {
 	// すでにPlay Modeなら何もしない
 	if (!m_isEditMode) return;
@@ -1092,56 +1190,107 @@ void SceneGame::EnterPlayMode()
 	//========================================
 	// Play用のオブジェクトを作る
 	//========================================
+
 	vector<unique_ptr<GameObject>> playObjects;
 
-	// vectorにどれぐらい要素を入れるかが分かっている場合、
-	// reserve で、あらかじめ必要な容量を確保する
-	playObjects.reserve(m_objects.size());
-
-	for (const auto& pObject : m_objects)
+	if (!CloneStageObjects(m_objects, playObjects))
 	{
-		if (!pObject)
-		{
-			MessageBoxA(
-				nullptr,
-				"Null GameObject was found.",
-				"Play Mode Error",
-				MB_OK | MB_ICONERROR
-			);
-			return;
-		}
+		MessageBox(NULL, "Failed to clone GameObject.",
+			"Play Mode Error", MB_OK | MB_ICONERROR);
 
-		// Cloneで別のオブジェクトを生成
-		unique_ptr<GameObject> pClone = pObject->Clone();
-
-		// 複製失敗時
-		if (!pClone)
-		{
-			MessageBoxA(
-				nullptr,
-				"Failed to clone GameObject.",
-				"Play Mode Error",
-				MB_OK | MB_ICONERROR
-			);
-			return;
-		}
-
-		playObjects.push_back(move(pClone));
+		return;
 	}
 
 	//========================================
 	// 元の編集オブジェクトを保管
 	//========================================
+
 	m_editObjects.swap(m_objects);
 
 	//========================================
-	// Play用の複製へ切り替える
+	// プレイ用の複製へ切り替える
 	//========================================
+
 	m_objects.swap(playObjects);
 
 	// Play Modeへ変更
 	m_isEditMode = false;
+
+	// タイトル画面を経由するか判定する
+	m_screen = showTitle
+		? Screen::Title
+		: Screen::Playing;
+
+	// ゲーム開始の予約を解除する
+	m_startRequested = false;
+
+	// フェードの状態を初期化する
+	m_fade.SetFade(0.0f, true);
+
 	ResetGamePlay();
+}
+
+//========================================
+// 再挑戦：保存済みの初期配置から複製する
+//========================================
+bool SceneGame::RestartGameplay()
+{
+	vector<unique_ptr<GameObject>> playObjects;
+
+	if (!CloneStageObjects(m_editObjects, playObjects))
+	{
+		MessageBox(NULL, "Failed to clone GameObject.",
+			"Play Mode Error", MB_OK | MB_ICONERROR);
+
+		return false;
+	}
+
+	// 古い盤面はResetGamePlayで
+	// 通知等を消した後に破棄される
+	m_objects.swap(playObjects);
+
+	ResetGamePlay();
+
+	return m_gameReady;
+}
+
+
+
+
+void SceneGame::RequestStart()
+{
+	if (m_startRequested ||
+		!m_fade.IsFinish())
+	{
+		return;
+	}
+
+	m_startRequested = true;
+
+	m_boardPointer.Reset();
+
+	m_fade.SetFade(kFadeSeconds, false);
+}
+
+
+
+
+void SceneGame::UpdateAnimations(float deltaTime)
+{
+	// 物理ステップとは分離し、
+	// 1フレームに1回だけ更新する
+	for (auto& object : m_objects)
+	{
+		if (!object || !object->IsActive())
+		{
+			continue;
+		}
+
+		if (auto* fbx = dynamic_cast<FbxObject*>(object.get()))
+		{
+			fbx->UpdateAnimation(deltaTime);
+		}
+	}
 }
 
 
@@ -1150,19 +1299,16 @@ void SceneGame::EnterPlayMode()
 //========================================
 // Play Modeを終了する処理
 //========================================
+#ifdef _DEBUG
 void SceneGame::ExitPlayMode()
 {
 	// すでにExit Modeなら何もしない
 	if (m_isEditMode) return;
 
 	//========================================
-	// 編集用オブジェクトを復元
-	//========================================
-	m_objects.swap(m_editObjects);
-
-	//========================================
 	// Play用のオブジェクトを破棄
 	//========================================
+
 	m_boardPointer.Reset();
 	m_collision.Reset();
 
@@ -1171,11 +1317,25 @@ void SceneGame::ExitPlayMode()
 		m_efkManager->StopAllEffects();
 	}
 
-	m_damagePopups.Clear();
-	m_editObjects.clear();
-	m_gameReady = false;
+	m_chargeHandle = -1;
 
+	m_damagePopups.Clear();
+	m_damageDebugStats.clear();
+
+	//========================================
+	// 編集用オブジェクトを復元
+	//========================================
+	m_objects.swap(m_editObjects);
+
+	m_editObjects.clear();
+
+	m_gameReady = false;
 	// Edit Modeへ変更
 	m_isEditMode = true;
+
+	m_screen = Screen::Title;
+	m_startRequested = false;
+
+	m_fade.SetFade(0.0f, true);
 }
 #endif
