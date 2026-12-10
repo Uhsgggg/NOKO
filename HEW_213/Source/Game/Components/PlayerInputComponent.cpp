@@ -4,6 +4,7 @@
 #ifdef _DEBUG
 #include "imgui.h"
 #endif
+#include <Engine/Input/Input.h>
 
 using namespace std;
 
@@ -53,6 +54,24 @@ AimState PlayerInputComponent::GetAim() const
 void PlayerInputComponent::Cancel()
 {
 	m_aim = {};
+}
+
+bool PlayerInputComponent::TryCanelDrag(BoardPointer& pointer)
+{
+	if (!IsKeyTrigger(VK_SPACE))
+	{
+		return false;
+	}
+
+	if (!m_aim.dragging && !m_aim.released)
+	{
+		return false;
+	}
+
+	Cancel();
+	pointer.Reset();
+	return true;
+	
 }
 
 std::unique_ptr<Component> PlayerInputComponent::Clone(GameObject* pNewOwner) const
