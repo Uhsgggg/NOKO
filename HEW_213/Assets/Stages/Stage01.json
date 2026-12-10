@@ -27,7 +27,7 @@
                 {
                     "enabled": true,
                     "maxDrag": 7.0,
-                    "maxSpeed": 200.0,
+                    "maxSpeed": 100.0,
                     "minDrag": 1.0,
                     "type": "PlayerLaunch"
                 },
@@ -102,7 +102,7 @@
                 },
                 {
                     "enabled": true,
-                    "maxHP": 50000,
+                    "maxHP": 100000,
                     "type": "Health"
                 }
             ],
@@ -795,14 +795,14 @@
         {
             "color": [
                 1.0,
-                1.0,
-                1.0,
+                0.0,
+                0.0,
                 1.0
             ],
             "components": [
                 {
                     "enabled": true,
-                    "spawnType": 0,
+                    "spawnType": 1,
                     "type": "SpawnPoint"
                 }
             ],
@@ -1152,14 +1152,14 @@
         {
             "color": [
                 1.0,
-                1.0,
-                1.0,
+                0.0,
+                0.0,
                 1.0
             ],
             "components": [
                 {
                     "enabled": true,
-                    "spawnType": 0,
+                    "spawnType": 1,
                     "type": "SpawnPoint"
                 }
             ],
@@ -1222,14 +1222,14 @@
         {
             "color": [
                 1.0,
-                1.0,
-                1.0,
+                0.0,
+                0.0,
                 1.0
             ],
             "components": [
                 {
                     "enabled": true,
-                    "spawnType": 0,
+                    "spawnType": 1,
                     "type": "SpawnPoint"
                 }
             ],
@@ -1345,7 +1345,7 @@
                     "type": "Collider"
                 },
                 {
-                    "blastSpeed": 100.0,
+                    "blastSpeed": 50.0,
                     "damage": 10,
                     "enabled": true,
                     "multSpeed": 1.5,
@@ -1410,6 +1410,41 @@
                     3.700000047683716,
                     1.0,
                     2.200000047683716
+                ],
+                "rotation": [
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            },
+            "type": "Primitive"
+        },
+        {
+            "color": [
+                1.0,
+                1.0,
+                1.0,
+                1.0
+            ],
+            "components": [
+                {
+                    "enabled": true,
+                    "spawnType": 0,
+                    "type": "SpawnPoint"
+                }
+            ],
+            "name": "SpawnEnemy_Copy_Copy_Copy_Copy_1",
+            "shape": "Box",
+            "transform": {
+                "position": [
+                    1.399999976158142,
+                    1.0,
+                    1.0499999523162842
                 ],
                 "rotation": [
                     0.0,
