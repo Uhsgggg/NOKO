@@ -21,12 +21,16 @@ public:
 		GameObject& hitObject,
 		BoardVec2 reflectionNormal,
 		const std::vector<std::unique_ptr<GameObject>>& objects);
+	bool HasExploded() const
+	{
+		return m_hasExploded;
+	}
 
 private:
 	// ”š”­”ÍˆÍ
-	float m_explosionRadius = 3.0f;
+	float m_explosionRadius = 4.0f;
 	// ”ÍˆÍ‚Ì•¨‘Ì‚ğ”ò‚Î‚·Å’á‘¬“x
-	float m_blastSpeed = 12.0f;
+	float m_blastSpeed = 30.0f;
 	// ”½Ë‚µ‚½•¨‘Ì‚Ì‰Á‘¬”{—¦
 	float m_speedMultiplier = 1.5f;
 	// G‹›“G‚É—^‚¦‚é”š”­ƒ_ƒ[ƒW
