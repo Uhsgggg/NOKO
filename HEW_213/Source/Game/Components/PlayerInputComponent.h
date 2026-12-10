@@ -2,6 +2,7 @@
 
 #include "Engine/Scene/Component.h"
 #include "Game/Systems/GameTypes.h"
+#include <Game/Input/BoardPointer.h>
 
 class BoardPointer;
 
@@ -33,7 +34,7 @@ public:
 	AimState GetAim()const;
 	// ドラッグ状態をリセットする
 	void Cancel();
-
+	bool TryCanelDrag(BoardPointer& pointer);
 private:
 	AimState m_aim;
 };

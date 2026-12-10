@@ -57,6 +57,7 @@ private:
 	bool LoadGameplayStage();
 	void InitEffekseer();
 	void UpdateChargeEffekt();
+	void DrawExplosionRanges();
 
 private: // main
 	// GameObject‚ğ‚Ü‚Æ‚ß‚ÄŠÇ—‚·‚é
