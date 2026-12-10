@@ -34,6 +34,7 @@
 #include "Game/Components/PlayerInputComponent.h"
 #include "Game/Components/PlayerLaunchComponent.h"
 #include "Game/Components/ReflectionCounterComponent.h"
+#include "Game/Components/ExplosionGimmickComponent.h"
 
 #include "Game/Rendering/SilhouetteOutlineRenderer.h"
 
@@ -483,6 +484,9 @@ void SceneGame::Draw()
 	//========================================
 	// Edit Modeでのみグリッドを描画
 	//========================================
+	
+	// リリースとデバッグ関係なく表示する
+	DrawExplosionRanges();
 #ifdef _DEBUG
 	if (m_isEditMode && m_showDebugGrid)
 	{
@@ -949,6 +953,31 @@ void SceneGame::OnResize(unsigned int width, unsigned int height)
 	if (m_pPlayCamera)
 	{
 		m_pPlayCamera->SetAspectRatio(aspect);
+	}
+}
+
+
+
+
+//========================================
+// 爆発範囲の描画
+//========================================
+void SceneGame::DrawExplosionRanges()
+{
+	for (auto& pObject : m_objects)
+	{
+		if (!pObject || !pObject->IsActive())
+		{
+			continue;
+		}
+
+		auto* pExplosion =
+			pObject->GetComponent<ExplosionGimmickComponent>();
+
+		if (pExplosion)
+		{
+			pExplosion->DrawExplosionRange();
+		}
 	}
 }
 

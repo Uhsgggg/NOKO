@@ -456,10 +456,30 @@ ComponentRegistry::GetEntries()
 			},
 
 			// 保存
-			[](const Component&, json&) {},
+			[](const Component& baseComponent, json& jsonData)
+			{
+				const auto& explosion =
+					dynamic_cast<const ExplosionGimmickComponent&>(baseComponent);
+
+				jsonData["radius"] = explosion.GetExplosionRadius();
+				jsonData["blastSpeed"] = explosion.GetBlastSpeed();
+				jsonData["multSpeed"] = explosion.GetSpeedMultiplier();
+				jsonData["damage"] = explosion.GetExplosionDamage();
+			},
 
 			// 読み込み
-			[](Component&, const json&) {}
+			[](Component& baseComponent, const json& jsonData)
+			{
+				auto& explosion =
+					dynamic_cast<ExplosionGimmickComponent&>(baseComponent);
+
+				explosion.Configure(
+					jsonData.at("radius").get<float>(),
+					jsonData.at("blastSpeed").get<float>(),
+					jsonData.at("multSpeed").get<float>(),
+					jsonData.at("damage").get<int>()
+				);
+			}
 		}
 	};
 
