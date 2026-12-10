@@ -265,6 +265,7 @@ void SceneGame::Update()
 	//========================================
 	if (shouldUpdateGame)
 	{
+		
 		if (IsKeyTrigger('R'))
 		{
 #ifdef _DEBUG
@@ -279,7 +280,33 @@ void SceneGame::Update()
 			}
 #endif
 		}
-		UpdateGameplay(deltaTime);
+		//ゲームクリアでタイトルへ
+	    if (m_result == 1 && IsKeyTrigger(VK_RETURN))
+		{
+				SetNext(0); //0はタイトル画面
+		}
+		//ゲームオーバーで再挑戦(一応スペースキーでタイトルへ遷移可能)
+		else if (m_result == 2)
+		{
+			if (IsKeyTrigger(VK_RETURN))
+			{
+				ExitPlayMode();
+				EnterPlayMode();
+				m_damageDebugStats.clear();
+#ifdef DEBUG
+				SetNext(1);
+#endif
+			}
+			else if (IsKeyTrigger(VK_SPACE))
+			{
+				SetNext(0); //0はタイトル画面
+			}
+		}
+		// プレイ中のみゲーム更新
+		else
+		{
+			UpdateGameplay(deltaTime);
+		}
 
 		// 通常のGameObject::Update()はComponentだけを更新する
 		// ボーンアニメーションの再生時間は、Play中にここで1回だけ進める

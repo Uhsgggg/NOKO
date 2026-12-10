@@ -37,4 +37,5 @@ private:
 private:
 	Texture m_atlas;
 	bool m_ready = false;
+	
 };

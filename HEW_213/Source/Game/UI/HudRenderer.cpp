@@ -109,15 +109,20 @@ void HudRenderer::Draw(
 	DrawRegion(&m_atlas, 24 * s, h - 72 * s, 192 * s, 48 * s,
 		0, 384, 192, 48);
 
+	
+	
+	
 	// 勝敗：中央（0はプレイ中、1はクリア）
 	if (result != 0)
 	{
-		float srcY = 224;
+
+	  float srcY = 224;
 		if (result == 1)
 			srcY = 96;
-		DrawRegion(&m_atlas, (w - 384 * s) / 2, (h - 112 * s) / 2,
-			384 * s, 112 * s, 512, srcY, 384, 112);
+	  DrawRegion(&m_atlas, (w - 384 * s) / 2, (h - 112 * s) / 2, 384 * s, 112 * s, 512, srcY, 384, 112);
+		
 	}
+
 
 	// DirectX描画設定に戻す
 	Sprite::SetTexture(nullptr);
