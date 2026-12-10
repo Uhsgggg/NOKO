@@ -123,12 +123,19 @@ void SceneGame::ResetGamePlay()
 
 	m_turn.Reset(kShots);
 	m_boardPointer.Reset();
+
 	m_result = 0;
+
+	// ボス撃破演出の待機状態をリセットする
+	m_bossResultWaitRemaining = 0.0f;
+	m_bossDeadHandle = -1;
+
 	m_completedShots = 0;
 	m_spawnSerial = 0;
 	m_gimmickSpawnSerial = 0;
 	m_hasBoss = false;
 	m_hadEnemies = false;
+
 #ifdef _DEBUG
 	m_damageDebugStats.clear();
 #endif
@@ -156,28 +163,37 @@ void SceneGame::ResetGamePlay()
 		if (pMotion)
 		{
 			pMotion->Stop();
+
 			if (pOld) pOld->SetEnabled(false);
 		}
+
 		if (pCounter) pCounter->Reset();
 		if (pHP) pHP->Reset(pHP->GetMaxHP());
 		if (pInput) pInput->Cancel();
+
 		if (Role(*p, GameRole::Boss)) m_hasBoss = true;
 		if (Role(*p, GameRole::Enemy)) m_hadEnemies = true;
 	}
 
 	// プレイヤーを取得
 	GameObject* pPlayer = Player(m_objects);
+
 	m_gameReady = false;
+
 	// コンポーネントを取得
 	if (pPlayer)
 	{
-		m_gameReady = Enabled<PlayerInputComponent>(*pPlayer) &&
+		m_gameReady =
+			Enabled<PlayerInputComponent>(*pPlayer) &&
 			Enabled<PlayerLaunchComponent>(*pPlayer) &&
 			Enabled<BallMotionComponent>(*pPlayer);
 	}
+
 	if (!m_gameReady)
 	{
-		MessageBoxA(nullptr, "Player components missing. Check Stage01.json", "Game Setup", MB_OK | MB_ICONERROR);
+		MessageBox(
+			NULL,"Player components missing. Check Stage01.json",
+			"Game Setup", MB_OK | MB_ICONERROR);
 	}
 
 	UpdateHUD();
@@ -651,7 +667,7 @@ void SceneGame::DrawGameplayHUD()
 		m_hudRenderer.DrawDamageNumbers(damageNumbers);
 	}
 
-	m_hudRenderer.Draw(m_hud, m_hasBoss, m_result, aimScreen);
+	m_hudRenderer.Draw(m_hud, m_hasBoss, 0, aimScreen);
 }
 
 #ifdef _DEBUG
@@ -927,6 +943,9 @@ void SceneGame::PlayEnemyDeadEffect(const GameObject& enemy)
 //ボスを倒した場所でエフェクトを再生する
 void SceneGame::PlayBossDeadEffect(const GameObject& Boss)
 {
+	// 再生に失敗した場合は無効なハンドルのままにする
+	m_bossDeadHandle = -1;
+
 	if (m_efkManager == nullptr || m_BossDeadEffect == nullptr)
 	{
 		return;
@@ -934,5 +953,11 @@ void SceneGame::PlayBossDeadEffect(const GameObject& Boss)
 
 	const auto& position = Boss.GetTransform().position;
 
-	m_efkManager->Play(m_BossDeadEffect, position[0], position[1] + 2.0f, position[2]);
+	// 再生したエフェクトを後から確認できるようにする
+	m_bossDeadHandle = m_efkManager->Play(
+		m_BossDeadEffect,
+		position[0],
+		position[1] + 2.0f,
+		position[2]
+	);
 }
