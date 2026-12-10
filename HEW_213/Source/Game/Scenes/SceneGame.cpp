@@ -48,6 +48,7 @@
 #include <cmath>
 #include <string>
 #include <vector>
+#include <wrl/client.h>
 
 #ifdef _DEBUG
 #include "Engine/Debug/DebugEditor.h"
@@ -69,6 +70,13 @@ namespace
 
 	// フェードアウトとフェードインの時間（秒）
 	constexpr float kFadeSeconds = 0.25f;
+
+	// ボス撃破後、リザルトへ移行するまでの待機時間（秒）
+	constexpr float kBossResultDelaySeconds = 6.0f;
+
+	// true: エフェクトの終了も待つ
+	// false: 指定秒数だけ待つ
+	constexpr bool kWaitForBossDeadEffect = false;
 
 	// 元のステージを残したまま、
 	// プレイ用のオブジェクトを複製する
@@ -247,6 +255,9 @@ void SceneGame::InitEffekseer()
 	m_BossDeadEffect = Effekseer::Effect::Create(m_efkManager, u"Assets/Effect/BossDeadEffect.efkefc", 0.6f);
 }
 
+
+
+
 //========================================
 // 更新処理
 //========================================
@@ -256,6 +267,7 @@ void SceneGame::Update()
 	const float deltaTime = 1.0f / FPS;
 
 #ifdef _DEBUG
+
 	//========================================
 	// F1でモード切り替え
 	//========================================
@@ -286,8 +298,8 @@ void SceneGame::Update()
 	}
 
 	//========================================
-    // Edit Modeの更新
-    //========================================
+	// Edit Modeの更新
+	//========================================
 	if (m_isEditMode)
 	{
 		UpdateColliderDebug();
@@ -306,6 +318,7 @@ void SceneGame::Update()
 	{
 		m_showDebugMonitor = !m_showDebugMonitor;
 	}
+
 #endif
 
 	m_pPlayCamera->Update();
@@ -341,9 +354,12 @@ void SceneGame::Update()
 
 	if (wasFading) return;
 
+	// 更新前の画面状態を保存する
+	const Screen previousScreen = m_screen;
+
 	//========================================
-    // 現在の画面ごとの処理
-    //========================================
+	// 現在の画面ごとの処理
+	//========================================
 	switch (m_screen)
 	{
 	case Screen::Title:
@@ -365,17 +381,67 @@ void SceneGame::Update()
 			return;
 		}
 
-		// 1フレームに1回だけゲームを更新する
+		// ダメージ表示の更新
 		m_damagePopups.Update(deltaTime);
 
-		UpdateGameplay(deltaTime);
-
-		// 勝敗が決定したらリザルトへ移行する
-		if (m_result != 0)
+		//========================================
+		// 通常のゲームプレイ中
+		//========================================
+		if (m_result == 0)
 		{
-			m_boardPointer.Reset();
+			UpdateGameplay(deltaTime);
 
-			m_screen = Screen::Result;
+			// 勝敗が決定したフレームに一度だけ実行する
+			if (m_result != 0)
+			{
+				m_boardPointer.Reset();
+
+				if (m_result == 1 && m_hasBoss)
+				{
+					// ボス撃破時は演出時間を確保する
+					m_bossResultWaitRemaining =
+						kBossResultDelaySeconds;
+
+					// 待機時間が0で終了待ちも不要なら即時遷移する
+					if (m_bossResultWaitRemaining <= 0.0f &&
+						!kWaitForBossDeadEffect)
+					{
+						m_screen = Screen::Result;
+					}
+				}
+				else
+				{
+					// 敗北・ボスなしステージの勝利は
+					// 従来どおり即時遷移
+					m_screen = Screen::Result;
+				}
+			}
+		}
+		//========================================
+		// ボス撃破後の演出待機中
+		//========================================
+		else
+		{
+			// 勝利確定後は物理演算を行わず、
+			// 演出だけを待つ
+			m_bossResultWaitRemaining = (max)(
+				0.0f,
+				m_bossResultWaitRemaining - deltaTime
+				);
+
+			// ボスの死亡エフェクトが再生中か確認する
+			const bool bossEffectPlaying =
+				kWaitForBossDeadEffect &&
+				m_efkManager != nullptr &&
+				m_bossDeadHandle != -1 &&
+				m_efkManager->Exists(m_bossDeadHandle);
+
+			// 待機時間とエフェクト再生が終了したら遷移する
+			if (m_bossResultWaitRemaining <= 0.0f &&
+				!bossEffectPlaying)
+			{
+				m_screen = Screen::Result;
+			}
 		}
 
 #ifdef _DEBUG
@@ -385,13 +451,25 @@ void SceneGame::Update()
 		break;
 	}
 
-	// タイトルでは待機アニメーションを再生し、
-	// リザルトでは盤面を止める
-	if (m_screen != Screen::Result)
+	//========================================
+	// リザルト画面への遷移時にエフェクトを一時停止
+	//========================================
+	if (previousScreen != Screen::Result &&
+		m_screen == Screen::Result)
+	{
+		if (m_efkManager != nullptr)
+		{
+			m_efkManager->SetPausedToAllEffects(true);
+		}
+	}
+
+	// 勝利演出の待機中とリザルトでは盤面を止める
+	if (m_screen != Screen::Result && m_result == 0)
 	{
 		UpdateAnimations(deltaTime);
 	}
 
+	// エフェクトの更新
 	if (m_efkManager != nullptr)
 	{
 		m_efkManager->Update();
@@ -1094,6 +1172,22 @@ void SceneGame::OnResize(unsigned int width, unsigned int height)
 //========================================
 void SceneGame::DrawExplosionRanges()
 {
+	// 現在の深度設定を保存する
+	Microsoft::WRL::ComPtr<ID3D11DepthStencilState> depthState;
+	UINT stencil = 0;
+
+	GetContext()->OMGetDepthStencilState(
+		depthState.GetAddressOf(), &stencil);
+
+	// モデルに隠れず爆発範囲を表示する
+	SetDepthTest(false);
+
+	// 頂点は既にワールド座標なので単位行列を使用する
+	XMFLOAT4X4 worldMatrix;
+	XMStoreFloat4x4(&worldMatrix, XMMatrixIdentity());
+
+	Geometory::SetWorld(worldMatrix);
+
 	for (auto& pObject : m_objects)
 	{
 		if (!pObject || !pObject->IsActive())
@@ -1104,11 +1198,23 @@ void SceneGame::DrawExplosionRanges()
 		auto* pExplosion =
 			pObject->GetComponent<ExplosionGimmickComponent>();
 
-		if (pExplosion)
+		if (!pExplosion ||
+			!pExplosion->IsEnabled() ||
+			pExplosion->HasExploded())
 		{
-			pExplosion->DrawExplosionRange();
+			continue;
 		}
+
+		// 爆発範囲の線を登録する
+		pExplosion->DrawExplosionRange();
+
+		// 登録した線を実際に描画する
+		Geometory::DrawLines();
 	}
+
+	// 元の深度設定を復元する
+	GetContext()->OMSetDepthStencilState(
+		depthState.Get(), stencil);
 }
 
 
