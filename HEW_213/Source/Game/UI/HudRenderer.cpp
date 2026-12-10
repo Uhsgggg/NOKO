@@ -609,9 +609,9 @@ void HudRenderer::DrawAim(const HudAimScreen& aim, float displayScale)
 	if (!isfinite(displayScale) || displayScale <= 0.0f) return;
 
 	// 始点座標はすでに画面のピクセル座標。画像のサイズだけ拡大・縮小する
-	if (aim./*始点を表示するbool型の変数*/)
+	if (aim.showMarker)
 	{
-		const float markerSize = HudLayout::/*constexprで定義された始点画像のサイズ*/ * displayScale;
+		const float markerSize = HudLayout::MarkerSize * displayScale;
 
 		const HudRect markerDestination =
 		{
@@ -620,10 +620,10 @@ void HudRenderer::DrawAim(const HudAimScreen& aim, float displayScale)
 			markerSize, markerSize
 		};
 
-		DrawRegion(&m_atlas, markerDestination, HudLayout::/*HudRect構造体で定義された始点画像*/);
+		DrawRegion(&m_atlas, markerDestination, HudLayout::Marker);
 	}
 
-	if (!aim./*矢印を表示するbool型の変数*/) return;
+	if (!aim.showArrow) return;
 
 	// 矢印の始点から終点へ向かうベクトルを求める
 
@@ -631,12 +631,12 @@ void HudRenderer::DrawAim(const HudAimScreen& aim, float displayScale)
 	const float directionY = aim.end.y - aim.start.y;
 	const float arrowLength = hypot(directionX, directionY);
 	if (!isfinite(arrowLength) ||
-		arrowLength < HudLayout::/*constexprで定義された矢印画像の最小サイズ*/)
+		arrowLength < HudLayout::MinArrowPixels)
 	{
 		return;
 	}
 
-	const float arrowHeight = HudLayout::/*constexprで定義された矢印の高さ*/ * displayScale;
+	const float arrowHeight = HudLayout::ArrowHeight * displayScale;
 	const float centerX = aim.start.x + directionX * 0.5f;
 	const float centerY = aim.start.y + directionY * 0.5f;
 	const HudRect arrowDestination =
@@ -651,6 +651,6 @@ void HudRenderer::DrawAim(const HudAimScreen& aim, float displayScale)
 	const float rotationAngle = atan2(directionY, directionX) - XM_PI;
 	DrawRegion(
 		&m_atlas, arrowDestination,
-		HudLayout::/*HudRect構造体で定義された矢印画像*/, 1.0f,
+		HudLayout::Arrow, 1.0f,
 		rotationAngle);
 }

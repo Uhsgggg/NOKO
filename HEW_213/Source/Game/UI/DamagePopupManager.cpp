@@ -23,10 +23,10 @@ void DamagePopupManager::Spawn(const XMFLOAT3& worldPosition, int damage)
     // 上限に達したら最も古い表示を消す。敵の生存状態には依存しない
     if (m_popups.size() >= MaximumPopupCount)
     {
-        m_popups.erase(m_popups./*もっとも古いデータの位置*/());
+        m_popups.erase(m_popups.begin());
     }
     
-    m_popups./*新しい要素を末尾に追加する*/({popupWorldPosition, damage, 0.0f});
+    m_popups.push_back({popupWorldPosition, damage, 0.0f});
 }
 
 void DamagePopupManager::Update(float deltaTime)
