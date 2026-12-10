@@ -3,6 +3,8 @@
 #include "Engine/Scene/Component.h"
 #include "Game/Systems/GameTypes.h"
 
+#include <vector>
+
 class ExplosionGimmickComponent : public Component
 {
 public:
@@ -25,6 +27,11 @@ public:
 	{
 		return m_hasExploded;
 	}
+	// ”š”­‚Å“|‚µ‚½ŽG‹›“G‚Ìˆê——‚ðŽæ“¾‚·‚é
+	const std::vector<GameObject*>& GetDefeatedEnemies() const
+	{
+		return m_defeatedEnemies;
+	}
 
 #ifdef _DEBUG
 	void DrawDebugInspector() override;
@@ -36,6 +43,7 @@ public:
 	float GetBlastSpeed() const;
 	float GetSpeedMultiplier() const;
 	int GetExplosionDamage() const;
+
 
 	// ”š”­”ÍˆÍ‚Ì•`‰æ
 	void DrawExplosionRange() const;
