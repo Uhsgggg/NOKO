@@ -300,6 +300,7 @@ copy /Y "$(ProjectDir)External\Assimp\bin\assimp-vc143-mt.dll" "$(TargetDir)assi
     <ClInclude Include="Source\Engine\Graphics\DirectX\Shader.h" />
     <ClInclude Include="Source\Engine\Graphics\DirectX\ShaderList.h" />
     <ClInclude Include="Source\Engine\Graphics\DirectX\Texture.h" />
+    <ClInclude Include="Source\Engine\Graphics\ExternalTextureLoader.h" />
     <ClInclude Include="Source\Engine\Graphics\Geometory.h" />
     <ClInclude Include="Source\Engine\Graphics\Model.h" />
     <ClInclude Include="Source\Engine\Graphics\ModelManager.h" />

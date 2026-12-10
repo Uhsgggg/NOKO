@@ -112,6 +112,8 @@ private: // Systems
 	DamagePopupManager m_damagePopups;
 	HudView m_hud;
 	int m_result = 0; // 0: playing, 1: clear, 2: game over
+	// ボス撃破後、リザルトへ移行するまでの残り時間（秒）
+	float m_bossResultWaitRemaining = 0.0f;
 	int m_completedShots = 0;
 	int m_spawnSerial = 0;
 	int m_gimmickSpawnSerial = 0;
@@ -130,6 +132,8 @@ private: // Systems
 	Effekseer::EffectRef m_EnemyDeadEffect;
 	Effekseer::EffectRef m_BossDeadEffect;
 	Effekseer::Handle m_chargeHandle = -1;
+	// 最後に再生したボス死亡エフェクトのハンドル
+	Effekseer::Handle m_bossDeadHandle = -1;
 
 	// ワールド共通の点光源を使うかどうか
 	bool m_useWorldPointLight = true;
