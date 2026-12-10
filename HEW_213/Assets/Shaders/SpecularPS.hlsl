@@ -1,5 +1,7 @@
 #include "CommonPS.hlsli"
 #include "Camera.hlsli"
+#include "WorldLighting.hlsli"
+#include "NormalMapping.hlsli"
 
 // Lambert + Phongのライティング
 float4 main(PS_IN_WORLD pin) : SV_TARGET
@@ -25,9 +27,9 @@ float4 main(PS_IN_WORLD pin) : SV_TARGET
     // ========================================
     
     // N：表面の法線
-    float3 N = normalize(pin.normal);
+    float3 N = GetSurfaceNormal(pin);
     // L：表面から光源へ向かう方向
-    float3 L = normalize(-lightDir.xyz);
+	float3 L = GetWorldLightDirection(pin.wPos.xyz);
     // V：表面からカメラへ向かう方向
     float3 V = normalize(cameraPos.xyz - pin.wPos.xyz);
     
@@ -61,7 +63,7 @@ float4 main(PS_IN_WORLD pin) : SV_TARGET
     // ========================================
     
     // 入社する光を法線で反射させる
-    float3 R = reflect(-V, N);
+    float3 R = reflect(-L, N);
 
     // 反射方向とカメラ方向の一致度
     float dotRV = saturate(dot(R, V));
@@ -85,7 +87,7 @@ float4 main(PS_IN_WORLD pin) : SV_TARGET
     // ========================================
     
     float3 finalColor =
-        ambientColor + diffuseColor + specularAmount;
+        ambientColor + diffuseColor + specularColor;
     
     finalColor = saturate(finalColor);
     

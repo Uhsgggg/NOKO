@@ -1,6 +1,10 @@
 #ifndef NOKO_COMMON_VS_HLSLI
 #define NOKO_COMMON_VS_HLSLI
 
+//========================================
+// 頂点シェーダーの入力構造体
+//========================================
+
 // 頂点シェーダーの入力
 struct VS_IN
 {
@@ -32,12 +36,12 @@ struct VS_OUT
     float4 wPos   : POSITION0;
 };
 
-// 座標変換用の行列
-cbuffer WVP : register(b0)
-{
-    float4x4 world;
-    float4x4 view;
-    float4x4 proj;
-};
+//========================================
+// VS用の定数バッファを読み込む
+//========================================
+
+#define NOKO_SHADER_BUFFERS_VS
+#include "ShaderConstantBuffers.hlsli"
+#undef NOKO_SHADER_BUFFERS_VS
 
 #endif

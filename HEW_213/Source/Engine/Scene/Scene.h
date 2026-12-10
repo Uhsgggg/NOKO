@@ -1,12 +1,14 @@
 #ifndef __SCENE_H__
 #define __SCENE_H__
 #include"Fade.h"
+#include <Effekseer.h>
+#include <EffekseerRendererDX11.h>
 
 class Scene
 {
 protected:
-	Fade* m_pFade; //ƒtƒF[ƒhˆ—ƒNƒ‰ƒX
-	int m_next; //Ø‚è‘Ö‚¦æ‚ÌƒV[ƒ“
+	Fade* m_pFade; //ï¿½tï¿½Fï¿½[ï¿½hï¿½ï¿½ï¿½ï¿½ï¿½Nï¿½ï¿½ï¿½X
+	int m_next; //ï¿½Ø‚ï¿½Ö‚ï¿½ï¿½ï¿½ÌƒVï¿½[ï¿½ï¿½
 public:
 	void RootUpdate();
 	void RootDraw();
@@ -22,6 +24,11 @@ public:
 	void SetNext(int next);
 	int NextScene();
 	virtual bool ChangeScene();
+
+private:
+	void InitEffekseer();
+	void UpdatePlayerTrail();
+	void StopPlayerTrail(bool instant);
 };
 
 #endif // __SCENE_H__

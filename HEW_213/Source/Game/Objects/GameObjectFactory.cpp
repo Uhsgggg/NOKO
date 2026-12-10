@@ -1,10 +1,17 @@
 #include "GameObjectFactory.h"
 
 #include "Engine/Scene/GameObject.h"
+
 #include "Game/Objects/Ground.h"
 #include "Game/Objects/Goal.h"
 #include "Game/Objects/PrimitiveObject.h"
 #include "Game/Objects/FbxObject.h"
+
+#include "Game/Components/ColliderComponent.h"
+#include "Game/Components/BallMotionComponent.h"
+#include "Game/Components/HealthComponent.h"
+#include "Game/Components/ReflectionCounterComponent.h"
+#include "Game/Components/ExplosionGimmickComponent.h"
 
 #include <memory>
 
@@ -71,6 +78,173 @@ string GameObjectFactory::GetTypeName(
 
 	// 未対応の種類
 	return "";
+}
+
+//========================================
+// 雑魚敵の生成
+//========================================
+unique_ptr<GameObject> GameObjectFactory::CreateEnemy()
+{
+	auto pEnemy = make_unique<FbxObject>();
+
+	// FBXモデルを読み込む
+	if (!pEnemy->SetModelPath(
+		"Assets/Model/Enemy_Idle.fbx"))
+	{
+		return nullptr;
+	}
+
+	// オブジェクト名と色の設定
+	pEnemy->SetName("Enemy");
+	pEnemy->SetColor(
+		XMFLOAT4(1.0f, 1.0f, 1.0f, 1.0f));
+
+	//====================================
+	// Transformの初期設定
+	//====================================
+
+	auto& transform = pEnemy->GetTransform();
+
+	transform.position[1] = 0.2f;
+
+	transform.scale[0] = 0.4f;
+	transform.scale[1] = 0.4f;
+	transform.scale[2] = 0.4f;
+
+	transform.rotation[2] = -90.0f;
+
+	//====================================
+	// アウトラインの初期設定
+	//====================================
+
+	pEnemy->SetOutlineEnabled(true);
+	pEnemy->SetOutlineWidth(3);
+
+	pEnemy->SetOutlineColor(
+		XMFLOAT4(1.0f, 0.48f, 0.48f, 1.0f));
+
+	//====================================
+	// 当たり判定の初期設定
+	//====================================
+
+	ColliderConfig config;
+
+	config.role = GameRole::Enemy;
+	config.shape = ColliderShape::Sphere;
+	config.radius = 0.7f;
+	config.restitution = 1.0f;
+
+	auto pCollider =
+		make_unique<ColliderComponent>(pEnemy.get());
+
+	pCollider->Configure(config);
+
+	pEnemy->AddComponent(move(pCollider));
+
+	//====================================
+	// 移動処理の初期設定
+	//====================================
+
+	auto pMotion =
+		make_unique<BallMotionComponent>(pEnemy.get());
+
+	pMotion->Configure(
+		15.0f,  // 減速度
+		0.05f,  // 停止速度
+		200.0f  // 最高速度
+	);
+
+	pEnemy->AddComponent(move(pMotion));
+
+	//====================================
+	// 体力の初期設定
+	//====================================
+
+	auto pHealth =
+		make_unique<HealthComponent>(pEnemy.get());
+
+	pHealth->Reset(1000);
+
+	pEnemy->AddComponent(move(pHealth));
+
+	//====================================
+	// 反射回数・攻撃強化値の管理
+	//====================================
+
+	pEnemy->AddComponent(
+		make_unique<ReflectionCounterComponent>(pEnemy.get())
+	);
+
+	// 初期Transformを保存する
+	pEnemy->SaveInitialTransform();
+
+	return pEnemy;
+}
+
+//========================================
+// ギミックの生成
+//========================================
+unique_ptr<GameObject> GameObjectFactory::CreateGimmick()
+{
+	constexpr float kGimmickSize = 1.0f;
+	constexpr float kGimmickHeight = 1.0f;
+
+	// 仮の箱モデルを生成する
+	auto pGimmick =
+		make_unique<PrimitiveObject>(PrimitiveShape::Box);
+
+	//====================================
+	// 当たり判定の初期設定
+	//====================================
+
+	ColliderConfig config;
+
+	config.role = GameRole::Wall;
+	config.shape = ColliderShape::Box;
+
+	config.halfExtent =
+	{
+		kGimmickSize * 0.5f,
+		kGimmickSize * 0.5f
+	};
+
+	auto pCollider =
+		make_unique<ColliderComponent>(pGimmick.get());
+
+	pCollider->Configure(config);
+
+	pGimmick->AddComponent(move(pCollider));
+
+	//====================================
+	// 爆発ギミックの機能を追加する
+	//====================================
+
+	pGimmick->AddComponent(
+		make_unique<ExplosionGimmickComponent>(
+			pGimmick.get()
+		)
+	);
+
+	//====================================
+	// Transformの初期設定
+	//====================================
+
+	auto& transform = pGimmick->GetTransform();
+
+	transform.position[1] = kGimmickHeight * 0.5f;
+
+	transform.scale[0] = kGimmickSize;
+	transform.scale[1] = kGimmickHeight;
+	transform.scale[2] = kGimmickSize;
+
+	pGimmick->SetName("Gimmick");
+
+	pGimmick->SetColor(
+		XMFLOAT4(1.0f, 0.45f, 0.1f, 1.0f));
+
+	pGimmick->SaveInitialTransform();
+
+	return pGimmick;
 }
 
 #ifdef _DEBUG

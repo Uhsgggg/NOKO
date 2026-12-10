@@ -4,6 +4,7 @@
 #ifdef _DEBUG
 #include "imgui.h"
 #endif
+#include <Engine/Input/Input.h>
 
 using namespace std;
 
@@ -26,6 +27,7 @@ void PlayerInputComponent::Sample(const PointerFrame& pointerFrame, bool canAim)
 		Cancel();
 		//ゲーム画面のどこからでもドラッグ開始
 		m_aim.dragging = true;
+		m_aim.dragStartClient = pointerFrame.dragStartClient;
 		m_aim.anchor   = pointerFrame.point;
 		m_aim.point    = pointerFrame.point;
 	}
@@ -52,6 +54,24 @@ AimState PlayerInputComponent::GetAim() const
 void PlayerInputComponent::Cancel()
 {
 	m_aim = {};
+}
+
+bool PlayerInputComponent::TryCanelDrag(BoardPointer& pointer)
+{
+	if (!IsKeyTrigger(VK_SPACE))
+	{
+		return false;
+	}
+
+	if (!m_aim.dragging && !m_aim.released)
+	{
+		return false;
+	}
+
+	Cancel();
+	pointer.Reset();
+	return true;
+	
 }
 
 std::unique_ptr<Component> PlayerInputComponent::Clone(GameObject* pNewOwner) const

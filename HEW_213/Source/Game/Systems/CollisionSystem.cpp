@@ -26,6 +26,8 @@
 #include "Game/Components/ColliderComponent.h"
 #include "Game/Components/BallMotionComponent.h"
 #include "Game/Components/ReflectionCounterComponent.h"
+#include "Game/Components/ExplosionGimmickComponent.h"
+
 #include <cmath>
 
 using namespace std;
@@ -385,7 +387,9 @@ void CollisionSystem::Reset()
 // Stepから呼ぶだけなのでここだけを先に読める
 void CollisionSystem::SolvePair(
 	GameObject& objectA, GameObject& objectB,
-	vector<CollisionNotice>& outNotices, vector<HitPair>& currentContacts)
+	vector<CollisionNotice>& outNotices,
+	vector<GimmickHitNotice>& outGimmickNotices,
+	vector<HitPair>& currentContacts)
 {
 	Contact contact;
 
@@ -486,6 +490,62 @@ void CollisionSystem::SolvePair(
 		{
 			RegisterReflection(objectB, attackLevelGain);
 		}
+
+		HitEvent hit;
+		if (motionA)
+		{
+			const Transform& t = objectA.GetTransform();
+			hit.x = t.position[0] - contact.normal.x * configA.radius;
+			hit.y = t.position[1];
+			hit.z = t.position[2] - contact.normal.z * configA.radius;
+		}
+		else
+		{
+			const Transform& t = objectB.GetTransform();
+			hit.x = t.position[0] + contact.normal.x * configB.radius;
+			hit.y = t.position[1];
+			hit.z = t.position[2] + contact.normal.z * configB.radius;
+		}
+		m_hitEvents.push_back(hit);
+	}
+
+	// 新しくギミックに反射した場合だけ通知する
+	if (shouldCountReflection)
+	{
+		// Aが動く球、Bが固定された壁の場合
+		if (motionA && !motionB &&
+			configB.role == GameRole::Wall)
+		{
+			auto* pGimmick =
+				objectB.GetComponent<ExplosionGimmickComponent>();
+
+			if (pGimmick && pGimmick->IsEnabled())
+			{
+				outGimmickNotices.push_back(
+					{ &objectA, &objectB, contact.normal }
+				);
+			}
+		}
+		// Bが動く球、Aが固定された壁の場合
+		else if (motionB && !motionA &&
+			configA.role == GameRole::Wall)
+		{
+			auto* pGimmick =
+				objectA.GetComponent<ExplosionGimmickComponent>();
+
+			if (pGimmick && pGimmick->IsEnabled())
+			{
+				BoardVec2 reflectionNormal =
+				{
+					-contact.normal.x,
+					-contact.normal.z
+				};
+
+				outGimmickNotices.push_back(
+					{ &objectB, &objectA, reflectionNormal }
+				);
+			}
+		}
 	}
 
 	if (attackA)
@@ -503,18 +563,28 @@ void CollisionSystem::SolvePair(
 //---------------
 void CollisionSystem::Step(
 	const vector<unique_ptr<GameObject>>& objects,
-	vector<CollisionNotice>& outNotices)
+	vector<CollisionNotice>& outNotices,
+	vector<GimmickHitNotice>& outGimmickNotices)
 {
 	outNotices.clear();
+	outGimmickNotices.clear();
+	m_hitEvents.clear();
 
 	vector<HitPair> currentContacts;
-	//iとjの組み合わせを一回ずつ調べる。
+	
 	for (size_t i = 0; i < objects.size(); ++i)
 	{
 		for (size_t j = i + 1; j < objects.size(); ++j)
 		{
 			if (!objects[i] || !objects[j]) continue;
-			SolvePair(*objects[i], *objects[j], outNotices, currentContacts);
+
+			SolvePair(
+				*objects[i],
+				*objects[j],
+				outNotices,
+				outGimmickNotices,
+				currentContacts
+			);
 		}
 	}
 

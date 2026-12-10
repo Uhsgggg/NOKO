@@ -8,6 +8,8 @@
 #include "Engine/Debug/DebugEditor.h"
 #endif
 
+using namespace std;
+
 // WndProcとBuildFrameは同じメインスレッドで実行される。
 // マウス1台分の移動量を次のUpdateまで貯める。
 namespace
@@ -163,8 +165,8 @@ PointerFrame BoardPointer::BuildFrame(Camera& camera)
 	// 転置前のView行列から、カメラの右方向(XZ)を取得する
 	DirectX::XMFLOAT4X4 view = camera.GetViewMatrix(false);
 	float length = 
-		std::sqrt(view._11 * view._11 + view._31 * view._31);
-	if (!std::isfinite(length) || length < 0.0001f)
+		sqrt(view._11 * view._11 + view._31 * view._31);
+	if (!isfinite(length) || length < 0.0001f)
 	{
 		Reset();
 		return PointerFrame{};
@@ -179,6 +181,10 @@ PointerFrame BoardPointer::BuildFrame(Camera& camera)
 	g_dy = 0.0f;
 	g_released = false;
 	g_collecting = true;
+	frame.dragStartClient = 
+	{
+		static_cast<float>(mouse.x), static_cast<float>(mouse.y)
+	};
 	frame.pressed = true;
 	frame.held = true;
 	frame.point = m_point;
