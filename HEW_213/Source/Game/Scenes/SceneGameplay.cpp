@@ -391,6 +391,11 @@ void SceneGame::ApplyCollisionNotices(const vector<CollisionNotice>& notices)
 				PlayEnemyDeadEffect(*pTarget);
 			}
 
+			if (Role(*pTarget, GameRole::Boss))
+			{
+				PlayBossDeadEffect(*pTarget);
+			}
+
 			auto* pMotion = Enabled<BallMotionComponent>(*pTarget);
 			if (pMotion) pMotion->Stop();
 			pTarget->SetActive(false); // vectorから削除せず、無効にする
@@ -865,4 +870,17 @@ void SceneGame::PlayEnemyDeadEffect(const GameObject& enemy)
 	const auto& position = enemy.GetTransform().position;
 
 	m_efkManager->Play(m_EnemyDeadEffect, position[0], position[1], position[2]);
+}
+
+//ボスを倒した場所でエフェクトを再生する
+void SceneGame::PlayBossDeadEffect(const GameObject& Boss)
+{
+	if (m_efkManager == nullptr || m_BossDeadEffect == nullptr)
+	{
+		return;
+	}
+
+	const auto& position = Boss.GetTransform().position;
+
+	m_efkManager->Play(m_BossDeadEffect, position[0], position[1] + 2.0f, position[2]);
 }

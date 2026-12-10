@@ -205,6 +205,7 @@ void SceneGame::InitEffekseer()
 	m_shotEffect      = Effekseer::Effect::Create(m_efkManager, u"Assets/Effect/PlayerShot.efkefc", 0.45f);
 	m_ExplosionEffect = Effekseer::Effect::Create(m_efkManager, u"Assets/Effect/ExplosionEffect.efkefc", 0.5f);
 	m_EnemyDeadEffect = Effekseer::Effect::Create(m_efkManager, u"Assets/Effect/EnemyDeadEffect.efkefc", 0.5f);
+	m_BossDeadEffect = Effekseer::Effect::Create(m_efkManager, u"Assets/Effect/BossDeadEffect.efkefc", 0.6f);
 }
 
 //========================================
