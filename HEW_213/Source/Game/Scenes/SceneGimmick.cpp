@@ -63,10 +63,20 @@ namespace
         }
 
         // ‹…“¯mA‹…‚Æ” ‚É‚ÍŠù‘¶‚Ì”»’è‚ğg—p‚·‚é
-        Contact contact;
+       /* Contact contact;
 
         return CollisionSystem::Detect(
-            object, other, contact);
+            object, other, contact);*/
+
+        const bool otherWasActive = other.IsActive();
+        if (!otherWasActive)other.SetActive(true);
+
+        Contact contact;
+        const bool overlapped = CollisionSystem::Detect(object, other, contact);
+
+        if (!otherWasActive) other.SetActive(false);
+
+        return overlapped;
     }
 }
 

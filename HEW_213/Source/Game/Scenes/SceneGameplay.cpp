@@ -46,6 +46,8 @@ namespace
 	const char* const kStageFilePath =
 		"Assets/Stages/Stage01.json";
 
+	//雑魚敵が出現するまでの待機時間
+	constexpr float kEnemyAppearDelaySeconds = 0.7f;
 	// 手数
 	constexpr int kShots = 10;
 	// 敵が追加されるまでのターン
@@ -622,6 +624,21 @@ bool SceneGame::SpawnEnemy()
 
 	// 生成地点を初期座標として保存する
 	pSpawn->SaveInitialTransform();
+
+	//出現エフェクトを再生して、着地するまで出現を待つ
+	if (m_efkManager != nullptr && m_ExplosionPopEffect != nullptr)
+	{
+		const auto& position = pSpawn->GetTransform().position;
+		const Effekseer::Handle handle = m_efkManager->Play(m_ExplosionPopEffect, position[0], position[1], position[2]);
+
+		//再生できた時だけ、エフェクトに合わせて出現を遅らせる
+		if (handle != -1)
+		{
+			pSpawn->SetActive(false);
+
+			m_pendingGimmicks.push_back({ pSpawn.get(), handle, kEnemyAppearDelaySeconds });
+		}
+	}
 
 	// Sceneに登録する
 	m_objects.push_back(move(pSpawn));
