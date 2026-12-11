@@ -3,6 +3,7 @@
 #include "Engine/Graphics/DirectX/DirectX.h"
 #include "Engine/Graphics/DirectX/ShaderList.h"
 #include "Engine/Graphics/NormalMapLoader.h"
+#include "Engine/Graphics/ExternalTextureLoader.h"
 
 #include <assimp/Importer.hpp>
 #include <assimp/scene.h>
@@ -63,12 +64,6 @@ namespace
     XMFLOAT4 ToFloat4(const aiQuaternion& q)
     {
         return XMFLOAT4(q.x, q.y, q.z, q.w);
-    }
-
-    string Directory(const string& path)
-    {
-        const auto pos = path.find_last_of("/\\");
-        return pos == string::npos ? "" : path.substr(0, pos + 1);
     }
 
     template <typename Key>
@@ -251,38 +246,20 @@ bool SkinnedFbxModel::Load(const string& fbxPath)
                 XMFLOAT4(color.r, color.g, color.b, 16);
         }
 
-        aiString texturePath;
+        //========================================
+        // 外部カラーテクスチャを読み込む
+        //========================================
 
-        if (source->GetTexture(
-            aiTextureType_DIFFUSE, 0, &texturePath) != AI_SUCCESS)
-        {
-            source->GetTexture(aiTextureType_BASE_COLOR, 0, &texturePath);
-        }
-        if (texturePath.length > 0)
-        {
-            auto tex = unique_ptr<Texture>(new Texture());
+        // 通常FBXと同じ共通ローダーを使う
+        target.texture =
+            ExternalTextureLoader::LoadColor(
+                source,
+                fbxPath
+            );
 
-            const aiTexture* embedded = 
-                scene->GetEmbeddedTexture(texturePath.C_Str());
-            
-            HRESULT hr = E_FAIL;
-            
-            if (embedded && embedded->mHeight == 0)
-            {
-                hr = tex->CreateFromMemory(
-                        embedded->pcData, embedded->mWidth);
-            }
-            else if (!embedded)
-            {
-                hr = tex->Create(
-                        (Directory(fbxPath) + texturePath.C_Str()).c_str());
-            }
-            if (SUCCEEDED(hr))
-            {
-                target.material.pTexture = tex.get();
-                target.texture = move(tex);
-            }
-        }
+        // 読み込みに成功した画像をマテリアルへ設定する
+        target.material.pTexture =
+            target.texture.get();
     }
 
     // 各メッシュの頂点に、最大4本のボーンウェイトを格納する
