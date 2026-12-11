@@ -15,6 +15,13 @@ using namespace std;
 
 namespace
 {
+    //ギミックが出現するまでの待機時間
+    constexpr float kGimmickApperDelaySeconds = 0.7f;
+    // true : エフェクトの終了を待つ  false : 指定秒数だけ待つ
+    constexpr bool kWaitForGimmickPopEffect = false;
+    //出現エフェクト再生の高さ
+    constexpr float kPopEffectGroundY = 0.0f;
+
     // 生成時に他の物体と重なっていないか確認する
     bool OverlapsForSpawn(
         GameObject& object,
@@ -56,10 +63,20 @@ namespace
         }
 
         // 球同士、球と箱には既存の判定を使用する
-        Contact contact;
+       /* Contact contact;
 
         return CollisionSystem::Detect(
-            object, other, contact);
+            object, other, contact);*/
+
+        const bool otherWasActive = other.IsActive();
+        if (!otherWasActive)other.SetActive(true);
+
+        Contact contact;
+        const bool overlapped = CollisionSystem::Detect(object, other, contact);
+
+        if (!otherWasActive) other.SetActive(false);
+
+        return overlapped;
     }
 }
 
@@ -118,7 +135,7 @@ bool SceneGame::FindSpawnPosition(
         {
             if (other &&
                 other.get() != &object &&
-                other->IsActive() &&
+                (other->IsActive() || IsPendingGimmick(other.get())) &&
                 !other->HasComponent<SpawnPointComponent>() &&
                 OverlapsForSpawn(object, *other))
             {
@@ -178,6 +195,24 @@ bool SceneGame::SpawnGimmick()
     pGimmick->SetName(name);
 
     pGimmick->SaveInitialTransform();
+
+    //出現エフェクトを再生して、ハンドルを保存
+    if (m_efkManager != nullptr && m_ExplosionPopEffect != nullptr)
+    {
+        const auto& position = pGimmick->GetTransform().position;
+
+        //生成地点の高さでなく床の高さで再生
+        const Effekseer::Handle handle = m_efkManager->Play( m_ExplosionPopEffect, position[0], position[1], position[2]);
+
+        //再生できた時だけ、着地するまで出現を待つ
+        if (handle != -1)
+        {
+            pGimmick->SetActive(false);
+
+            m_pendingGimmicks.push_back({ pGimmick.get(), handle, kGimmickApperDelaySeconds });
+        }
+    }
+
 
     m_objects.push_back(move(pGimmick));
 
@@ -246,6 +281,46 @@ void SceneGame::ApplyGimmickNotices(
                     position[2]
                 );
             }
+        }
+    }
+}
+
+bool SceneGame::IsPendingGimmick(const GameObject* pObject) const
+{
+    for (const auto& pending : m_pendingGimmicks)
+    {
+        if (pending.pObject == pObject)
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
+void SceneGame::UpdatePendingGimmicks(float deltaTime)
+{
+    for (auto it = m_pendingGimmicks.begin(); it != m_pendingGimmicks.end();)
+    {
+        //待機時間を進める
+        it->remainingSeconds -= deltaTime;
+
+        //出現エフェクトが再生中か確認
+        const bool effectPlaying =
+            kWaitForGimmickPopEffect &&
+            m_efkManager != nullptr &&
+            it->effectHandle != -1 &&
+            m_efkManager->Exists(it->effectHandle);
+
+        //待機時間と再生が終了されたら出現
+        if (it->remainingSeconds <= 0.0f && !effectPlaying)
+        {
+            it->pObject->SetActive(true);
+
+            it = m_pendingGimmicks.erase(it);
+        }
+        else
+        {
+            ++it;
         }
     }
 }
