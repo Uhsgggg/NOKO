@@ -218,8 +218,13 @@ void SceneGame::UpdatePlayerInput()
 	auto* pInput = Enabled<PlayerInputComponent>(*pPlayer);
 	auto* pLaunch = Enabled<PlayerLaunchComponent>(*pPlayer);
 	auto* pMotion = Enabled<BallMotionComponent>(*pPlayer);
+
+	//ギミックの出現を待っている間は操作を受け付けない
+	const bool waitingGimmickAppear = !m_pendingGimmicks.empty();
+	
 	if (!pInput || !pLaunch || !pMotion ||
-		!m_pPlayCamera || !m_turn.CanLaunch())
+		!m_pPlayCamera || !m_turn.CanLaunch() ||
+		waitingGimmickAppear)
 	{
 		m_boardPointer.Reset();
 		if (pInput)
