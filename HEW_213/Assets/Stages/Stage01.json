@@ -138,45 +138,6 @@
             "type": "Fbx"
         },
         {
-            "color": [
-                1.0,
-                1.0,
-                1.0,
-                1.0
-            ],
-            "components": [],
-            "modelPath": "Assets/Model/Floor_03.fbx",
-            "name": "Floor_03",
-            "outline": {
-                "color": [
-                    0.24911034107208252,
-                    0.002659538295120001,
-                    0.002659538295120001,
-                    1.0
-                ],
-                "enabled": false,
-                "width": 8
-            },
-            "transform": {
-                "position": [
-                    0.0,
-                    0.0,
-                    1.600000023841858
-                ],
-                "rotation": [
-                    0.0,
-                    0.0,
-                    0.0
-                ],
-                "scale": [
-                    1.100000023841858,
-                    1.0,
-                    0.800000011920929
-                ]
-            },
-            "type": "Fbx"
-        },
-        {
             "animation": {
                 "clips": {
                     "Idle": "Assets/Model/Enemy_Idle.fbx"
@@ -1458,6 +1419,45 @@
                 ]
             },
             "type": "Primitive"
+        },
+        {
+            "color": [
+                1.0,
+                1.0,
+                1.0,
+                1.0
+            ],
+            "components": [],
+            "modelPath": "Assets/Model/floor_rock.fbx",
+            "name": "floor_rock",
+            "outline": {
+                "color": [
+                    0.07999999821186066,
+                    0.10000000149011612,
+                    0.1599999964237213,
+                    1.0
+                ],
+                "enabled": true,
+                "width": 3
+            },
+            "transform": {
+                "position": [
+                    0.0,
+                    0.0,
+                    1.100000023841858
+                ],
+                "rotation": [
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "scale": [
+                    1.0,
+                    0.10000000149011612,
+                    0.6100000143051147
+                ]
+            },
+            "type": "Fbx"
         }
     ],
     "playCamera": {

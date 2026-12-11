@@ -4,6 +4,7 @@
 #include "Engine/Graphics/DirectX/ShaderList.h"
 #include "Engine/Graphics/DirectX/Texture.h"
 #include "Engine/Graphics/NormalMapLoader.h"
+#include "Engine/Graphics/ExternalTextureLoader.h"
 
 #include <assimp/Importer.hpp>
 #include <assimp/scene.h>
@@ -111,124 +112,16 @@ bool StaticFbxModel::Load(const char* pFilePath)
 				pFilePath
 			);
 
-		aiString texturePath;
+		//========================================
+		// カラーテクスチャを読み込む
+		//========================================
 
-		// 拡散色テクスチャの参照を取得
-		aiReturn result = pMaterial->GetTexture(
-			aiTextureType_DIFFUSE,
-			0,
-			&texturePath
-		);
-
-		// PBRマテリアルの場合も確認
-		if (result != AI_SUCCESS)
-		{
-			result = pMaterial->GetTexture(
-				aiTextureType_BASE_COLOR,
-				0,
-				&texturePath
+		// FBXに記録された画像名をもとに外部ファイルを検索する
+		m_materialTextures[i] =
+			ExternalTextureLoader::LoadColor(
+				pMaterial,
+				pFilePath
 			);
-		}
-
-		if (result != AI_SUCCESS) continue;
-
-		unique_ptr<Texture> pTexture(new Texture());
-
-		// FBX内に埋め込まれた画像を探す
-		const aiTexture* pEmbedded =
-			pScene->GetEmbeddedTexture(texturePath.C_Str());
-
-		HRESULT hr = E_FAIL;
-
-		if (pEmbedded != nullptr)
-		{
-			// JPEG/PNGなどの圧縮形式を読み込む
-			if (pEmbedded->mHeight == 0)
-			{
-				hr = pTexture->CreateFromMemory(
-					pEmbedded->pcData,
-					pEmbedded->mWidth
-				);
-			}
-		}
-		else
-		{
-			string fileName = texturePath.C_Str();
-
-			// FBXファイルが保存されているフォルダー
-			string fbxPath = pFilePath;
-
-			size_t folderPos = fbxPath.find_last_of("/\\");
-
-			string folder =
-				folderPos == string::npos
-				? ""
-				: fbxPath.substr(0, folderPos + 1);
-
-			// まずFBXと同じフォルダーから探す
-			string path = folder + fileName;
-
-			hr = pTexture->Create(path.c_str());
-
-			if (FAILED(hr))
-			{
-				path = "Assets/Model/" + fileName;
-
-				hr = pTexture->Create(path.c_str());
-			}
-
-			if (FAILED(hr))
-			{
-				// FBXに保存されたフルパスから
-				// ファイル名だけを取得する
-				const size_t slash =
-					fileName.find_last_of("/\\");
-
-				const std::string shortName =
-					(slash == std::string::npos)
-					? fileName
-					: fileName.substr(slash + 1);
-
-				// FBXと同じフォルダーを探す
-				std::string candidate =
-					folder + shortName;
-
-				hr = pTexture->Create(candidate.c_str());
-
-				// 共通モデルフォルダーも探す
-				if (FAILED(hr))
-				{
-					candidate =
-						"Assets/Model/" + shortName;
-
-					hr = pTexture->Create(candidate.c_str());
-				}
-			}
-		}
-
-		// 読み込みが成功し、
-		// GPUのShaderResourceViewが存在するときだけ保存
-		if (SUCCEEDED(hr) && pTexture->GetResource())
-		{
-			m_materialTextures[i] = move(pTexture);
-		}
-		else
-		{
-			// 読み込みに失敗した画像は使用しない
-			m_materialTextures[i].reset();
-
-			std::string message =
-				"Color texture load failed:\n";
-
-			message += texturePath.C_Str();
-
-			MessageBoxA(
-				nullptr,
-				message.c_str(),
-				"FBX Texture Error",
-				MB_OK | MB_ICONWARNING
-			);
-		}
 	}
 
 	//========================================

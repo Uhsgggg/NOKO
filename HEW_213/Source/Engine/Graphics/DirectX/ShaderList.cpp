@@ -103,7 +103,7 @@ void ShaderList::Init()
 	SetCameraPos(XMFLOAT3(0.0f, 1.0f, -2.0f));
 	SetFog(XMFLOAT4(1.0f, 1.0f, 1.0f, 1.0f), 50.0f, 50.0f);
 	SetToonNormalMap(nullptr);
-	SetToonPointLight(XMFLOAT3(-25.0f, 50.0f, 0.0f), false);
+	SetToonPointLight(XMFLOAT3(-7.0f, 15.5f, 13.85f), false);
 }
 
 void ShaderList::Uninit()

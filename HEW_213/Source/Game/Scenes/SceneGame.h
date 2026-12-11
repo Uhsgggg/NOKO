@@ -55,6 +55,9 @@ private:
 	
 	bool SpawnEnemy();
 	bool SpawnGimmick();
+
+	void UpdatePendingGimmicks(float deltaTime);
+	bool IsPendingGimmick(const GameObject* pObject) const;
 	
 	void UpdateHUD();
 	void DrawGameplayHUD();
@@ -121,6 +124,15 @@ private: // Systems
 	int m_completedShots = 0;
 	int m_spawnSerial = 0;
 	int m_gimmickSpawnSerial = 0;
+	struct PendingGimmick
+	{
+		GameObject* pObject = nullptr;
+		//出現時間
+		Effekseer::Handle effectHandle = -1;
+		//出現するまでの残り時間
+		float remainingSeconds = 0.0f;
+	};
+	std::vector<PendingGimmick> m_pendingGimmicks;
 	int m_hasBoss = false;
 	int m_hadEnemies = false;
 	BoardPointer m_boardPointer;
@@ -135,6 +147,7 @@ private: // Systems
 	Effekseer::EffectRef m_ExplosionEffect;
 	Effekseer::EffectRef m_EnemyDeadEffect;
 	Effekseer::EffectRef m_BossDeadEffect;
+	Effekseer::EffectRef m_ExplosionPopEffect;
 	Effekseer::Handle m_chargeHandle = -1;
 	// 最後に再生したボス死亡エフェクトのハンドル
 	Effekseer::Handle m_bossDeadHandle = -1;
@@ -149,7 +162,7 @@ private: // Systems
 	DirectX::XMFLOAT3 m_worldLightDirection = { 0.5f, -1.0f, 0.0f };
 
 	// カメラ追従をOFFにしたときのライトのワールド座標
-	DirectX::XMFLOAT3 m_lightPosition = { -25.0f, 50.0f, 0.0f };
+	DirectX::XMFLOAT3 m_lightPosition = { 10.0f, 20.5f, -17.5f };
 
 	// カメラの前方向へ光源を移動する距離（カメラ回転時の変化も確認できる）
 	float m_cameraLightForwardOffset = 1.5f;
