@@ -35,7 +35,7 @@ namespace
 //========================================
 
 CameraPlay::CameraPlay()
-	: m_basePosition(0.0f, 8.0f, -10.0f)
+	: m_basePosition(0.0f, 14.9f, -8.0f)
 	, m_baseLook(0.0f, 0.0f, 0.0f)
 {
 	// カメラの上方向を設定する
@@ -120,6 +120,8 @@ void CameraPlay::Update()
 	//========================================
 	// 補間によって滑らかに追従させる
 	//========================================
+	// 線形補間（Lerp）、ｔは補間率
+	// 新しい値＝現在地 ＋（目標値－現在地）×ｔ
 
 	// NOKOの更新間隔を秒単位で取得する
 	const float deltaTime = 1.0f / FPS;
@@ -170,15 +172,14 @@ void CameraPlay::ApplyMouseParallax()
 	XMVECTOR forward = XMVectorSubtract(look, position);
 
 	// 前方向が求められない場合は演出を適用しない
-	if (XMVectorGetX(XMVector3LengthSq(forward)) <
-		0.000001f)
+	if (XMVectorGetX(XMVector3LengthSq(forward)) < 0.000001f)
 	{
 		m_pos = m_basePosition;
 		m_look = m_baseLook;
 		return;
 	}
 
-	// 前方向の長さを1にする
+	// 前方向の長さを正規化する
 	forward = XMVector3Normalize(forward);
 
 	//========================================
