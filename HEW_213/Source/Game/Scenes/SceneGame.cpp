@@ -480,6 +480,9 @@ void SceneGame::Update()
 	{
 		m_efkManager->Update();
 	}
+
+	//出現待ちのギミックを着地に合わせて出現させる
+	UpdatePendingGimmicks(deltaTime);
 }
 
 
@@ -1479,6 +1482,7 @@ void SceneGame::ExitPlayMode()
 	}
 
 	m_chargeHandle = -1;
+	m_pendingGimmicks.clear();
 
 	m_damagePopups.Clear();
 	m_damageDebugStats.clear();

@@ -135,6 +135,7 @@ void SceneGame::ResetGamePlay()
 	m_completedShots = 0;
 	m_spawnSerial = 0;
 	m_gimmickSpawnSerial = 0;
+	m_pendingGimmicks.clear();
 	m_hasBoss = false;
 	m_hadEnemies = false;
 

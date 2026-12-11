@@ -55,6 +55,9 @@ private:
 	
 	bool SpawnEnemy();
 	bool SpawnGimmick();
+
+	void UpdatePendingGimmicks(float deltaTime);
+	bool IsPendingGimmick(const GameObject* pObject) const;
 	
 	void UpdateHUD();
 	void DrawGameplayHUD();
@@ -121,6 +124,15 @@ private: // Systems
 	int m_completedShots = 0;
 	int m_spawnSerial = 0;
 	int m_gimmickSpawnSerial = 0;
+	struct PendingGimmick
+	{
+		GameObject* pObject = nullptr;
+		//出現時間
+		Effekseer::Handle effectHandle = -1;
+		//出現するまでの残り時間
+		float remainingSeconds = 0.0f;
+	};
+	std::vector<PendingGimmick> m_pendingGimmicks;
 	int m_hasBoss = false;
 	int m_hadEnemies = false;
 	BoardPointer m_boardPointer;
