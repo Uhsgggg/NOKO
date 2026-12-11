@@ -249,12 +249,13 @@ void SceneGame::InitEffekseer()
 
 	m_efkManager->SetCoordinateSystem(Effekseer::CoordinateSystem::LH);
 
-	m_hitEffect       = Effekseer::Effect::Create(m_efkManager, u"Assets/Effect/HitEfc.efkefc", 0.3f);
-	m_chargeEffect    = Effekseer::Effect::Create(m_efkManager, u"Assets/Effect/PlayerCharge.efkefc", 0.45f);
-	m_shotEffect      = Effekseer::Effect::Create(m_efkManager, u"Assets/Effect/PlayerShot.efkefc", 0.45f);
-	m_ExplosionEffect = Effekseer::Effect::Create(m_efkManager, u"Assets/Effect/ExplosionEffect.efkefc", 0.5f);
-	m_EnemyDeadEffect = Effekseer::Effect::Create(m_efkManager, u"Assets/Effect/EnemyDeadEffect.efkefc", 0.5f);
-	m_BossDeadEffect = Effekseer::Effect::Create(m_efkManager, u"Assets/Effect/BossDeadEffect.efkefc", 0.6f);
+	m_hitEffect          = Effekseer::Effect::Create(m_efkManager, u"Assets/Effect/HitEfc.efkefc", 0.3f);
+	m_chargeEffect       = Effekseer::Effect::Create(m_efkManager, u"Assets/Effect/PlayerCharge.efkefc", 0.45f);
+	m_shotEffect         = Effekseer::Effect::Create(m_efkManager, u"Assets/Effect/PlayerShot.efkefc", 0.45f);
+	m_ExplosionEffect    = Effekseer::Effect::Create(m_efkManager, u"Assets/Effect/ExplosionEffect.efkefc", 0.5f);
+	m_EnemyDeadEffect    = Effekseer::Effect::Create(m_efkManager, u"Assets/Effect/EnemyDeadEffect.efkefc", 0.5f);
+	m_BossDeadEffect     = Effekseer::Effect::Create(m_efkManager, u"Assets/Effect/BossDeadEffect.efkefc", 0.6f);
+	m_ExplosionPopEffect = Effekseer::Effect::Create(m_efkManager, u"Assets/Effect/ExplosionPopEffect.efkefc", 0.6f);
 }
 
 
@@ -479,6 +480,9 @@ void SceneGame::Update()
 	{
 		m_efkManager->Update();
 	}
+
+	//出現待ちのギミックを着地に合わせて出現させる
+	UpdatePendingGimmicks(deltaTime);
 }
 
 
@@ -1478,6 +1482,7 @@ void SceneGame::ExitPlayMode()
 	}
 
 	m_chargeHandle = -1;
+	m_pendingGimmicks.clear();
 
 	m_damagePopups.Clear();
 	m_damageDebugStats.clear();
