@@ -200,11 +200,25 @@ namespace ExternalTextureLoader
 		const aiMaterial* material,
 		const std::string& fbxPath)
 	{
-		if (!material) return nullptr;
+		if (!material)
+		{
+			return nullptr;
+		}
 
 		aiString path;
 
 		// FBXに登録されているノーマルマップを取得する
+		if (material->GetTexture(
+			aiTextureType_NORMALS, 0, &path) != AI_SUCCESS)
+		{
+			return nullptr;
+		}
 
+		// カラーテクスチャと同じ検索処理を利用する
+		return LoadFromReference(
+			path.C_Str(),
+			fbxPath,
+			"Normal"
+		);
 	}
 }
