@@ -135,6 +135,7 @@ private: // Systems
 	Effekseer::EffectRef m_ExplosionEffect;
 	Effekseer::EffectRef m_EnemyDeadEffect;
 	Effekseer::EffectRef m_BossDeadEffect;
+	Effekseer::EffectRef m_ExplosionPopEffect;
 	Effekseer::Handle m_chargeHandle = -1;
 	// 最後に再生したボス死亡エフェクトのハンドル
 	Effekseer::Handle m_bossDeadHandle = -1;

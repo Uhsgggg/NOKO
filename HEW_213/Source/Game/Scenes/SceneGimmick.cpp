@@ -179,6 +179,13 @@ bool SceneGame::SpawnGimmick()
 
     pGimmick->SaveInitialTransform();
 
+    if (m_efkManager != nullptr && m_ExplosionPopEffect != nullptr)
+    {
+        const auto& position = pGimmick->GetTransform().position;
+
+        m_efkManager->Play(m_ExplosionPopEffect, position[0], position[1], position[2]);
+    }
+
     m_objects.push_back(move(pGimmick));
 
     return true;
