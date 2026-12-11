@@ -149,7 +149,7 @@ private: // Systems
 	DirectX::XMFLOAT3 m_worldLightDirection = { 0.5f, -1.0f, 0.0f };
 
 	// カメラ追従をOFFにしたときのライトのワールド座標
-	DirectX::XMFLOAT3 m_lightPosition = { -25.0f, 50.0f, 0.0f };
+	DirectX::XMFLOAT3 m_lightPosition = { 10.0f, 20.5f, -17.5f };
 
 	// カメラの前方向へ光源を移動する距離（カメラ回転時の変化も確認できる）
 	float m_cameraLightForwardOffset = 1.5f;
