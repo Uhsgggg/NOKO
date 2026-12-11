@@ -190,7 +190,7 @@ copy /Y "$(ProjectDir)External\Assimp\bin\assimp-vc143-mt.dll" "$(TargetDir)assi
     </ClCompile>
     <ClCompile Include="Source\App\Main.cpp" />
     <ClCompile Include="Source\App\Startup.cpp" />
-    <ClCompile Include="Source\Engine\Audio\AduioManager.cpp" />
+    <ClCompile Include="Source\Engine\Audio\AudioManager.cpp" />
     <ClCompile Include="Source\Engine\Camera\Camera.cpp" />
     <ClCompile Include="Source\Engine\Camera\CameraDebug.cpp" />
     <ClCompile Include="Source\Engine\Camera\CameraPlay.cpp" />
