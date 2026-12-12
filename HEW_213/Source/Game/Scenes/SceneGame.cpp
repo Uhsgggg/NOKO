@@ -329,6 +329,19 @@ void SceneGame::Update()
 
 	m_pPlayCamera->Update();
 
+	//========================================
+	// ゲームプレイ以外ではズームを解除する
+	//========================================
+	
+	// タイトル・リザルト・勝敗確定後はズームを戻す
+	if (m_screen != Screen::Playing || m_result != 0)
+	{
+		m_pPlayCamera->SetDragZoomActive(false);
+	}
+
+	// マウスパララックスとズームを更新する
+	m_pPlayCamera->Update();
+
 	// フェード中は発射や追加の
 	// シーン遷移を受け付けない
 	const bool wasFading = !m_fade.IsFinish();

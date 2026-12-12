@@ -24,6 +24,9 @@ public:
 		const DirectX::XMFLOAT3& look
 	);
 
+	// ドラッグズームの有効状態を設定する
+	void SetDragZoomActive(bool dragging);
+
 	// 演出による移動を含まない、元のカメラ位置を取得する
 	const DirectX::XMFLOAT3& GetPosition() const
 	{
@@ -49,6 +52,9 @@ private:
 	float m_parallaxHorizontal = 0.0f;
 	// 補間後のカメラ上下移動量
 	float m_parallaxVertical = 0.0f;
+	// ズームする前の視野角
+	float m_baseFovY = 0.0f;
+	// 今ドラッグしているか
+	bool m_dragZoomActive = false;
 
 };
-

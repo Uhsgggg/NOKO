@@ -207,110 +207,153 @@ void SceneGame::ResetGamePlay()
 //　マウスから発射まで
 void SceneGame::UpdatePlayerInput()
 {
-	// プレイヤーが存在するか確認
+	//========================================
+	// プレイヤーの取得
+	//========================================
+
 	GameObject* pPlayer = Player(m_objects);
 	
 	if (!pPlayer)
 	{
+		// プレイヤーが存在しない場合はズームを解除する
+		if (m_pPlayCamera)
+		{
+			m_pPlayCamera->SetDragZoomActive(false);
+		}
+
 		m_boardPointer.Reset();
 		return;
 	}
 
-	// 必要なComponentが存在するか確認
+	//========================================
+	// 必要なコンポーネントの取得
+	//========================================
+
 	auto* pInput = Enabled<PlayerInputComponent>(*pPlayer);
 	auto* pLaunch = Enabled<PlayerLaunchComponent>(*pPlayer);
 	auto* pMotion = Enabled<BallMotionComponent>(*pPlayer);
 
-	//ギミックの出現を待っている間は操作を受け付けない
-	const bool waitingGimmickAppear = !m_pendingGimmicks.empty();
-	
+	// 発射できない状態なら入力とズームを解除する
 	if (!pInput || !pLaunch || !pMotion ||
-		!m_pPlayCamera || !m_turn.CanLaunch() ||
-		waitingGimmickAppear)
+		!m_pPlayCamera || !m_turn.CanLaunch())
 	{
 		m_boardPointer.Reset();
+
 		if (pInput)
 		{
 			pInput->Cancel();
 		}
 
+		if (m_pPlayCamera)
+		{
+			m_pPlayCamera->SetDragZoomActive(false);
+		}
+
 		return;
 	}
 
-	// マウスの移動量を取得する
+	//========================================
+	// マウスのドラッグ状態を更新する
+	//========================================
+
 	PointerFrame frame = m_boardPointer.BuildFrame(*m_pPlayCamera);
 
 	pInput->Sample(frame, true);
-	//発射速度を作る前にキャンセルを確認する
+
+	// スペースキーによるドラッグキャンセル
 	if (!DebugEditor::WantsKeyboard() &&
 		pInput->TryCanelDrag(m_boardPointer))
+	{
+		// キャンセルした場合はズームを解除する
+		m_pPlayCamera->SetDragZoomActive(false);
+		return;
+	}
+
+	//========================================
+	// ドラッグ中だけズームを有効にする
+	//========================================
+
+	// ノコを引っ張っているか確認する
+	const bool dragging = pInput->GetAim().dragging;
+
+	// 現在のドラッグ状態をカメラへ通知する
+	m_pPlayCamera->SetDragZoomActive(dragging);
+
+	//========================================
+	// 発射速度を求める
+	//========================================
+
+	BoardVec2 velocity;
+
+	if (!pLaunch->TryBuildVelocity(pInput->GetAim(), velocity))
+	{
+		return;
+	}
+
+	float speed = 
+		sqrt(velocity.x * velocity.x + velocity.z * velocity.z);
+
+	if (speed <= pMotion->GetStopSpeed())
+	{
+		return;
+	}
+
+	if (!m_turn.TryConsumeShot())
 	{
 		return;
 	}
 
 	//========================================
-	// プレイヤーを発射方向へ向ける
+	// 発射前の反射状態を初期化する
 	//========================================
 
-	// 現在のドラッグ情報を取得する
-	const AimState aim = pInput->GetAim();
+	m_collision.Reset();
 
-	if (aim.dragging || aim.released)
+	for (auto& pObject : m_objects)
 	{
-		// ドラッグ方向とは反対の方向を求める
-		const float directionX = aim.anchor.x - aim.point.x;
-		const float directionZ = aim.anchor.z - aim.point.z;
-
-		const float directionLengthSq =
-			directionX * directionX +
-			directionZ * directionZ;
-
-		// ドラッグ量がほぼ0の場合は回転させない
-		if (isfinite(directionLengthSq) &&
-			directionLengthSq > 0.00000001f)
+		if (!pObject || !pObject->IsActive())
 		{
-			// 発射方向からY軸の回転角度を求める
-			const float angle = XMConvertToDegrees(
-				atan2(directionX, directionZ));
+			continue;
+		}
 
-			// モデルの正面方向を補正する角度
-			constexpr float kModelYawOffsetDegrees = 0.0f;
+		auto* pCounter =
+			Enabled<ReflectionCounterComponent>(*pObject);
 
-			// プレイヤーのY軸回転を変更する
-			pPlayer->GetTransform().rotation[1] =
-				angle + kModelYawOffsetDegrees;
+		if (pCounter)
+		{
+			pCounter->Reset();
 		}
 	}
 
-	// ドラッグを離したときだけ速度を作る
-	BoardVec2 v;
-	if (!pLaunch->TryBuildVelocity(pInput->GetAim(), v)) return;
+	//========================================
+	// プレイヤーを発射する
+	//========================================
 
-	float speed = sqrt(v.x * v.x + v.z * v.z);
-	if (speed <= pMotion->GetStopSpeed()) return;
-	if (!m_turn.TryConsumeShot()) return;
+	pMotion->SetVelocity(velocity);
 
-	m_collision.Reset();
-	for (auto& pObject : m_objects)
-	{
-		if (!pObject || !pObject->IsActive()) continue;
-		auto* pCounter = Enabled<ReflectionCounterComponent>(*pObject);
-		if (pCounter) pCounter->Reset();
-	}
-	pMotion->SetVelocity(v);
+	// ドラッグ情報を初期化する
 	pInput->Cancel();
-	pMotion->SetVelocity(v);
 
-	// 発射音を再生する
-	AudioManager::PlaySE(SoundID::Launch);
+	// 発射した瞬間にズーム解除を開始する
+	m_pPlayCamera->SetDragZoomActive(false);
 
-	//打ったらエフェクトを再生
-	if (m_efkManager != nullptr && m_shotEffect != nullptr)
+	//========================================
+	// 発射エフェクト
+	//========================================
+
+	if (m_efkManager != nullptr &&
+		m_shotEffect != nullptr)
 	{
-		const auto& pos = pPlayer->GetTransform().position;
-		m_efkManager->Play(m_shotEffect, pos[0], pos[1], pos[2]);
+		const auto& pos =
+			pPlayer->GetTransform().position;
+
+		m_efkManager->Play(
+			m_shotEffect,
+			pos[0],
+			pos[1],
+			pos[2]
+		);
 	}
-	pInput->Cancel();
 }
 
 // 毎フレーム処理

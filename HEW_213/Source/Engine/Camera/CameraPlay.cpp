@@ -14,12 +14,22 @@ namespace
 	//========================================
 
 	// 左右方向の最大移動量（ワールド単位）
-	constexpr float kMaxHorizontalOffset = 0.12f;
+	constexpr float kMaxHorizontalOffset = 0.06f;
 	// 上下方向の最大移動量（ワールド単位）
 	constexpr float kMaxVerticalOffset = 0.06f;
-	// カメラがマウスに追いつく速さ
-	// 数値が小さいほどゆっくり追従する
+	// マウスに追従する速さ。数値が小さいほどゆっくり追従する
 	constexpr float kFollowSpeed = 4.0f;
+
+	//========================================
+	// ドラッグズームの設定
+	//========================================
+
+	// ドラッグ中に狭くする視野角（度）
+	constexpr float kDragZoomDegrees = 0.5f;
+
+	// ズームが目標に近づく速さ
+	constexpr float kZoomFollowSpeed = 6.0f;
+
 	// 値を-1～1の範囲に制限する
 	float ClampMouseValue(float value)
 	{
@@ -41,8 +51,23 @@ CameraPlay::CameraPlay()
 	// カメラの上方向を設定する
 	m_up = XMFLOAT3(0.0f, 1.0f, 0.0f);
 
+	// 親クラスで設定された元の視野角を保存する
+	m_baseFovY = m_fovY;
+
+	// 初期状態ではドラッグズームを無効にする
+	m_dragZoomActive = false;
+
 	// 最初は演出による移動を加えずに設定する
 	ApplyMouseParallax();
+}
+
+//========================================
+// ドラッグズームの状態を設定する
+//========================================
+void CameraPlay::SetDragZoomActive(bool dragging)
+{
+	// 現在のドラッグ状態を保存する
+	m_dragZoomActive = dragging;
 }
 
 //========================================
@@ -51,6 +76,33 @@ CameraPlay::CameraPlay()
 
 void CameraPlay::Update()
 {
+	//========================================
+	// ドラッグズーム
+	//========================================
+
+	// 1フレームに経過する秒数
+	const float deltaTime = 1.0f / FPS;
+
+	// 元の視野角からズーム時の視野角を求める
+	const float zoomFovY =
+		m_baseFovY - XMConvertToRadians(kDragZoomDegrees);
+
+	// ドラッグしていればズーム、していなければ元に戻す
+	const float targetFovY = m_dragZoomActive 
+		? zoomFovY 
+		: m_baseFovY;
+
+	// フレームレートを考慮した補間率
+	const float zoomInterpolation =
+		1.0f - expf(-kZoomFollowSpeed * deltaTime);
+
+	// 現在の視野角を目標の視野角へ近づける
+	m_fovY += (targetFovY - m_fovY) * zoomInterpolation;
+
+	//========================================
+	// マウスパララックス
+	//========================================
+
 	// 現在のマウス座標をデスクトップ座標で取得する
 	POINT mousePosition = {};
 
@@ -85,7 +137,7 @@ void CameraPlay::Update()
 	if (screenWidth <= 0.0f || screenHeight <= 0.0f) return;
 
 	//========================================
-	// マウス座標を-1～1に変換する
+	// マウス座標を-1～1に正規化する
 	//========================================
 
 	// マウスの左右位置
@@ -106,7 +158,7 @@ void CameraPlay::Update()
 	mouseY = ClampMouseValue(mouseY);
 
 	//========================================
-	// カメラの目標移動量を求める
+	// パララックスの目標移動量
 	//========================================
 
 	// マウスが右へ行くほどカメラを右へ移動する
@@ -123,27 +175,23 @@ void CameraPlay::Update()
 	// 線形補間（Lerp）、ｔは補間率
 	// 新しい値＝現在地 ＋（目標値－現在地）×ｔ
 
-	// NOKOの更新間隔を秒単位で取得する
-	const float deltaTime = 1.0f / FPS;
-
 	// フレームごとの補間率を計算する
 	const float interpolation =
 		1.0f - expf(-kFollowSpeed * deltaTime);
 
-	// 現在位置から目標位置へ少しずつ近づける
+	// 左右の移動量を補間する
 	m_parallaxHorizontal +=
 		(targetHorizontal - m_parallaxHorizontal) * interpolation;
 	m_parallaxVertical +=
 		(targetVertical - m_parallaxVertical) * interpolation;
 
-	// 計算結果を実際のカメラ座標へ反映する
+	// 補間後の位置をカメラに反映する
 	ApplyMouseParallax();
 }
 
 //========================================
 // カメラ本来の位置と注視点を設定する
 //========================================
-
 void CameraPlay::SetPose(
 	const XMFLOAT3& position,
 	const XMFLOAT3& look)
@@ -152,7 +200,7 @@ void CameraPlay::SetPose(
 	m_basePosition = position;
 	m_baseLook = look;
 
-	// 現在の演出用移動量を加えて描画位置を更新する
+	// 現在のパララックス移動量を反映する
 	ApplyMouseParallax();
 }
 
@@ -161,17 +209,14 @@ void CameraPlay::SetPose(
 //========================================
 void CameraPlay::ApplyMouseParallax()
 {
-	//========================================
-	// カメラの前方向を求める
-	//========================================
-
+	// カメラ本来の位置と注視点
 	XMVECTOR position = XMLoadFloat3(&m_basePosition);
 	XMVECTOR look = XMLoadFloat3(&m_baseLook);
 
-	// カメラ位置から注視点へ向かう方向
+	// カメラから注視点へ向かう方向
 	XMVECTOR forward = XMVectorSubtract(look, position);
 
-	// 前方向が求められない場合は演出を適用しない
+	// 方向が求められない場合は元の位置を使用する
 	if (XMVectorGetX(XMVector3LengthSq(forward)) < 0.000001f)
 	{
 		m_pos = m_basePosition;
@@ -179,43 +224,29 @@ void CameraPlay::ApplyMouseParallax()
 		return;
 	}
 
-	// 前方向の長さを正規化する
+	// 前方向を正規化する
 	forward = XMVector3Normalize(forward);
-
-	//========================================
-	// カメラの右方向を求める
-	//========================================
 
 	// ワールドの上方向
 	XMVECTOR worldUp = XMLoadFloat3(&m_up);
 
-	// 外積からカメラの右方向を計算する
+	// カメラの右方向を求める
 	XMVECTOR right = XMVector3Cross(worldUp, forward);
 
-	// 真上・真下を向いていて右方向が求められない場合
-	if (XMVectorGetX(XMVector3LengthSq(right)) <
-		0.000001f)
+	if (XMVectorGetX(XMVector3LengthSq(right)) < 0.000001f)
 	{
 		m_pos = m_basePosition;
 		m_look = m_baseLook;
 		return;
 	}
 
-	// 右方向の長さを1にする
+	// 右方向を正規化する
 	right = XMVector3Normalize(right);
 
-	//========================================
 	// カメラの上方向を求める
-	//========================================
-
-	// カメラの向きに対して垂直な上方向
 	XMVECTOR cameraUp = XMVector3Cross(forward, right);
 
 	cameraUp = XMVector3Normalize(cameraUp);
-
-	//========================================
-	// 左右・上下の移動量を合成する
-	//========================================
 
 	// 左右方向の移動量
 	XMVECTOR horizontalOffset =
@@ -225,23 +256,18 @@ void CameraPlay::ApplyMouseParallax()
 	XMVECTOR verticalOffset =
 		XMVectorScale(cameraUp, m_parallaxVertical);
 
-	// 2つの移動量を加算する
+	// 左右と上下の移動量を合成する
 	XMVECTOR offset =
 		XMVectorAdd(horizontalOffset, verticalOffset);
 
-	//========================================
-	// カメラ位置と注視点を同じ量だけ移動
-	//========================================
-
-	// 元の位置へ演出の移動量を加える
+	// カメラ位置と注視点を同じ量だけ移動する
 	XMVECTOR finalPosition =
 		XMVectorAdd(position, offset);
 
-	// 注視点にも同じ移動量を加える
 	XMVECTOR finalLook =
 		XMVectorAdd(look, offset);
 
-	// 最終座標を描画用の変数へ保存する
+	// 描画用のカメラ座標を更新する
 	XMStoreFloat3(&m_pos, finalPosition);
 	XMStoreFloat3(&m_look, finalLook);
 }
