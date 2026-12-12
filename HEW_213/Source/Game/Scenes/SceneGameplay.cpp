@@ -46,7 +46,11 @@ namespace
 	const char* const kStageFilePath =
 		"Assets/Stages/Stage01.json";
 
-	//雑魚敵が出現するまでの待機時間
+	//========================================
+	// 各パラメータの設定
+	//========================================
+	
+	// 雑魚敵が出現するまでの待機時間
 	constexpr float kEnemyAppearDelaySeconds = 0.7f;
 	// 手数
 	constexpr int kShots = 10;
@@ -62,12 +66,16 @@ namespace
 	constexpr float kReflectionMultiplier = 1.1f;
 	// 敵がボスに衝突した場合の倍率
 	constexpr int kEnemyBossDamageMultiplier = 3;
+	// 発射時に揺らす最大振幅
+	constexpr float kShotShakeAmplitude = 0.1f;
+	// 発射時のシェイク持続時間（秒）
+	constexpr float kShotShakeDurationSeconds = 0.14f;
 
-	template <class T> T* Enabled(GameObject& o)
+	template <class T> T* Enabled(GameObject& object)
 	{
-		T* p = o.GetComponent<T>();
-		if (!p || !p->IsEnabled()) return nullptr;
-		return p;
+		T* pObject = object.GetComponent<T>();
+		if (!pObject || !pObject->IsEnabled()) return nullptr;
+		return pObject;
 	}
 
 	// 引数で指定したGameObjectが、指定した役割を持っているか調べる
@@ -146,24 +154,24 @@ void SceneGame::ResetGamePlay()
 #endif
 
 	// 全てのオブジェクトからプレイヤーの情報を取得して無効化する
-	for (auto& p : m_objects)
+	for (auto& pPlayer : m_objects)
 	{
-		if (!p) continue;
+		if (!pPlayer) continue;
 
 		// 生成地点はゲーム中に描画・衝突・更新させない
-		if (p->HasComponent<SpawnPointComponent>())
+		if (pPlayer->HasComponent<SpawnPointComponent>())
 		{
-			p->SetActive(false);
+			pPlayer->SetActive(false);
 			continue;
 		}
 
-		p->SetActive(true);
+		pPlayer->SetActive(true);
 
-		auto* pMotion = Enabled<BallMotionComponent>(*p);
-		auto* pOld = p->GetComponent<MoveComponent>();
-		auto* pCounter = Enabled<ReflectionCounterComponent>(*p);
-		auto* pHP = Enabled<HealthComponent>(*p);
-		auto* pInput = Enabled<PlayerInputComponent>(*p);
+		auto* pMotion = Enabled<BallMotionComponent>(*pPlayer);
+		auto* pOld = pPlayer->GetComponent<MoveComponent>();
+		auto* pCounter = Enabled<ReflectionCounterComponent>(*pPlayer);
+		auto* pHP = Enabled<HealthComponent>(*pPlayer);
+		auto* pInput = Enabled<PlayerInputComponent>(*pPlayer);
 
 		if (pMotion)
 		{
@@ -176,8 +184,8 @@ void SceneGame::ResetGamePlay()
 		if (pHP) pHP->Reset(pHP->GetMaxHP());
 		if (pInput) pInput->Cancel();
 
-		if (Role(*p, GameRole::Boss)) m_hasBoss = true;
-		if (Role(*p, GameRole::Enemy)) m_hadEnemies = true;
+		if (Role(*pPlayer, GameRole::Boss)) m_hasBoss = true;
+		if (Role(*pPlayer, GameRole::Enemy)) m_hadEnemies = true;
 	}
 
 	// プレイヤーを取得
@@ -270,7 +278,7 @@ void SceneGame::UpdatePlayerInput()
 	}
 
 	//========================================
-	// ドラッグ中だけズームを有効にする
+	// ドラッグ中のズームを更新する
 	//========================================
 
 	// ノコを引っ張っているか確認する
@@ -293,11 +301,13 @@ void SceneGame::UpdatePlayerInput()
 	float speed = 
 		sqrt(velocity.x * velocity.x + velocity.z * velocity.z);
 
+	// 発射速度が小さすぎる場合は発射しない
 	if (speed <= pMotion->GetStopSpeed())
 	{
 		return;
 	}
 
+	// 手数を消費できなければ発射しない
 	if (!m_turn.TryConsumeShot())
 	{
 		return;
@@ -329,12 +339,30 @@ void SceneGame::UpdatePlayerInput()
 	// プレイヤーを発射する
 	//========================================
 
+	// 計算した速度をプレイヤーへ設定する
 	pMotion->SetVelocity(velocity);
+
+	// 発射音を鳴らす
+	AudioManager::PlaySE(SoundID::Launch);
+
+	//========================================
+	// 発射時のカメラシェイク
+	//========================================
+
+	// 実際に発射されたときだけシェイクを開始する
+	m_pPlayCamera->StartShake(
+		kShotShakeAmplitude,
+		kShotShakeDurationSeconds
+	);
+
+	//========================================
+	// 発射後の入力・ズームの解除
+	//========================================
 
 	// ドラッグ情報を初期化する
 	pInput->Cancel();
 
-	// 発射した瞬間にズーム解除を開始する
+	// 発射したらズームを元に戻し始める
 	m_pPlayCamera->SetDragZoomActive(false);
 
 	//========================================
