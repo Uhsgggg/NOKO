@@ -111,8 +111,6 @@ unique_ptr<GameObject> GameObjectFactory::CreateEnemy()
 	transform.scale[1] = 0.4f;
 	transform.scale[2] = 0.4f;
 
-	transform.rotation[2] = -90.0f;
-
 	//====================================
 	// アウトラインの初期設定
 	//====================================

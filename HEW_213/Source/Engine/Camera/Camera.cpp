@@ -14,7 +14,7 @@ Camera::Camera()
 	,m_near(CMETER(5.0f))
 	,m_farZ(METER(100.0f))
 #else
-	, m_near(CMETER(1.0f))
+	, m_near(CMETER(5.0f))
 	, m_farZ(METER(100.0f))
 #endif
 {
