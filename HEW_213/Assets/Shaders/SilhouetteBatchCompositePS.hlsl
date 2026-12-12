@@ -154,7 +154,7 @@ float4 main(PSInput input) : SV_TARGET
 			else
 			{
                 // 異なるモデル同士の境界専用の許容誤差
-				const float overlapDepthEpsilon = 0.0001f;
+				const float overlapDepthEpsilon = 0.0000001f;
 
 				// 周囲のモデルが手前にあれば、
 				// そのモデルの輪郭色を描画する

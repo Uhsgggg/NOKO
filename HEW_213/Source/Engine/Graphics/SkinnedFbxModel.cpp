@@ -144,6 +144,12 @@ bool SkinnedFbxModel::Load(const string& fbxPath)
 
     Assimp::Importer importer;
 
+    // FBXの補助ノードを生成せず、変換情報を統合する
+    importer.SetPropertyBool(
+        AI_CONFIG_IMPORT_FBX_PRESERVE_PIVOTS,
+        false
+    );
+
     // Assimpの読み込み設定
     const unsigned int flags =
         aiProcess_Triangulate |
@@ -161,6 +167,25 @@ bool SkinnedFbxModel::Load(const string& fbxPath)
             "\n" + importer.GetErrorString());
         return false;
     }
+
+    // 読み込んだモデルの頂点数と面数を確認する
+    unsigned int totalVertices = 0;
+    unsigned int totalFaces = 0;
+
+    for (unsigned int i = 0; i < scene->mNumMeshes; ++i)
+    {
+        const aiMesh* mesh = scene->mMeshes[i];
+
+        totalVertices += mesh->mNumVertices;
+        totalFaces += mesh->mNumFaces;
+    }
+
+    // Visual Studioの出力ウィンドウに表示する
+    const std::string debugMessage =
+        "FBX Vertex Count : " + std::to_string(totalVertices) +
+        "\nFBX Face Count : " + std::to_string(totalFaces) + "\n";
+
+    OutputDebugStringA(debugMessage.c_str());
 
     // 階層更新を簡単にするため、ノードを親より先に登録する
     function<void(aiNode*, int)> addNode;
@@ -492,6 +517,12 @@ bool SkinnedFbxModel::AddClip(
     if (m_nodes.empty()) return false;
 
     Assimp::Importer importer;
+
+    // モデル読み込み時と同じ変換方式を使用する
+    importer.SetPropertyBool(
+        AI_CONFIG_IMPORT_FBX_PRESERVE_PIVOTS,
+        false
+    );
     
     const unsigned int flags = aiProcess_ConvertToLeftHanded;
     const aiScene* scene = importer.ReadFile(fbxPath, flags);
