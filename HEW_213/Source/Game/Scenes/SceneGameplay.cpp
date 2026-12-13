@@ -67,7 +67,7 @@ namespace
 	// 敵がボスに衝突した場合の倍率
 	constexpr int kEnemyBossDamageMultiplier = 3;
 	// 発射時に揺らす最大振幅
-	constexpr float kShotShakeAmplitude = 0.1f;
+	constexpr float kShotShakeAmplitude = 0.15f;
 	// 発射時のシェイク持続時間（秒）
 	constexpr float kShotShakeDurationSeconds = 0.14f;
 

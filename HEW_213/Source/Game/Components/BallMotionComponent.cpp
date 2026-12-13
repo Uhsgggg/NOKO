@@ -28,7 +28,7 @@ void BallMotionComponent::Configure(
 		maxSpeed <= stopSpeed)
 		return;
 
-	m_deceleration = deceleration;
+	m_maxMoveDuration = deceleration;
 	m_stopSpeed    = stopSpeed;
 	m_maxSpeed     = maxSpeed;
 
@@ -89,7 +89,7 @@ void BallMotionComponent::Stop()
 
 float BallMotionComponent::GetDeceleration() const
 {
-	return m_deceleration;
+	return m_maxMoveDuration;
 }
 
 float BallMotionComponent::GetStopSpeed() const
@@ -144,11 +144,13 @@ void BallMotionComponent::Update(float deltaTime)
 	t.position[0] += m_velocity.x * deltaTime;
 	t.position[2] += m_velocity.z * deltaTime;
 
-	float Speed = sqrt(
+	float speed = sqrt(
 		m_velocity.x * m_velocity.x +
 		m_velocity.z * m_velocity.z);
 
-	float nextSpeed = Speed - m_deceleration * deltaTime;
+	const float deceleration = m_maxSpeed / m_maxMoveDuration;
+
+	const float nextSpeed = speed - deceleration * deltaTime;
 	if (nextSpeed <= m_stopSpeed)
 	{
 		Stop();
@@ -156,8 +158,8 @@ void BallMotionComponent::Update(float deltaTime)
 	}
 
 	// 向きを変えずに速さだけ減らす
-	m_velocity.x = m_velocity.x / Speed * nextSpeed;
-	m_velocity.z = m_velocity.z / Speed * nextSpeed;
+	m_velocity.x = m_velocity.x / speed * nextSpeed;
+	m_velocity.z = m_velocity.z / speed * nextSpeed;
 
 	// 通常の最高速度以下まで減速したら解除する
 	if (nextSpeed <= m_maxSpeed)
@@ -169,7 +171,7 @@ void BallMotionComponent::Update(float deltaTime)
 unique_ptr<Component> BallMotionComponent::Clone(GameObject* pNewOwner) const
 {
 	auto pCopy = make_unique<BallMotionComponent>(pNewOwner);
-	pCopy->Configure(m_deceleration, m_stopSpeed, m_maxSpeed);
+	pCopy->Configure(m_maxMoveDuration, m_stopSpeed, m_maxSpeed);
 	pCopy->SetEnabled(IsEnabled());
 	return pCopy;
 }
@@ -177,17 +179,16 @@ unique_ptr<Component> BallMotionComponent::Clone(GameObject* pNewOwner) const
 #if _DEBUG
 void BallMotionComponent::DrawDebugInspector()
 {
-	float d = m_deceleration;
+	float d = m_maxMoveDuration;
 	float s = m_stopSpeed;
 	float m = m_maxSpeed;
-	bool changed = DragFloat("減速度", &d,  0.1f, 0.01f, 100.0f);
+	bool changed = DragFloat("移動時間", &d,  0.1f, 0.01f, 100.0f);
 	changed |= DragFloat("停止速度", &s, 0.01f,  0.0f,  10.0f);
 	changed |= DragFloat("最高速度", &m,  0.1f,  0.0f, 100.0f);
 	if (changed)
 	{
 		Configure(d, s, m);
 	}
-	Configure(d, s, m);
 	Text("現在の速度: %.2f, %.2f", m_velocity.x, m_velocity.z);
 	Text("減速度: 1秒あたりに減らす速さ");
 	Text("停止速度: この速度以下になると完全停止");

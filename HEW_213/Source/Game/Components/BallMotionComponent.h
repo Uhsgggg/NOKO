@@ -42,8 +42,11 @@ private:
 	// 現在の速度
 	BoardVec2 m_velocity;
 
-	float m_deceleration = 15.0f;
+	// 最高速度から停止するまでの基準時間（秒）
+	float m_maxMoveDuration = 15.0f;
+	// この速度以下になると停止する
 	float m_stopSpeed = 0.05f;
+	// ギミック発動中の一時的な最高速度
 	float m_maxSpeed = 200.0f;
 
 	// ギミック発動中の一時的な最高速度

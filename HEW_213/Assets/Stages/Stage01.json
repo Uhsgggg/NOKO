@@ -27,13 +27,13 @@
                 {
                     "enabled": true,
                     "maxDrag": 7.0,
-                    "maxSpeed": 200.0,
+                    "maxSpeed": 100.0,
                     "minDrag": 1.0,
                     "type": "PlayerLaunch"
                 },
                 {
-                    "deceleration": 15.0,
                     "enabled": true,
+                    "maxMoveDuration": 15.0,
                     "maxSpeed": 100.0,
                     "stopSpeed": 0.05000000074505806,
                     "type": "BallMotion"
@@ -102,7 +102,7 @@
                 },
                 {
                     "enabled": true,
-                    "maxHP": 70000,
+                    "maxHP": 1215752192,
                     "type": "Health"
                 }
             ],
@@ -164,8 +164,8 @@
                     "type": "Collider"
                 },
                 {
-                    "deceleration": 15.0,
                     "enabled": true,
+                    "maxMoveDuration": 7.0,
                     "maxSpeed": 100.0,
                     "stopSpeed": 0.05000000074505806,
                     "type": "BallMotion"
@@ -176,7 +176,7 @@
                 },
                 {
                     "enabled": true,
-                    "maxHP": 700,
+                    "maxHP": 100000,
                     "type": "Health"
                 }
             ],
@@ -238,8 +238,8 @@
                     "type": "Collider"
                 },
                 {
-                    "deceleration": 15.0,
                     "enabled": true,
+                    "maxMoveDuration": 7.0,
                     "maxSpeed": 100.0,
                     "stopSpeed": 0.05000000074505806,
                     "type": "BallMotion"
@@ -250,7 +250,7 @@
                 },
                 {
                     "enabled": true,
-                    "maxHP": 700,
+                    "maxHP": 100000,
                     "type": "Health"
                 }
             ],
@@ -815,8 +815,8 @@
                     "type": "Collider"
                 },
                 {
-                    "deceleration": 15.0,
                     "enabled": true,
+                    "maxMoveDuration": 7.0,
                     "maxSpeed": 100.0,
                     "stopSpeed": 0.05000000074505806,
                     "type": "BallMotion"
@@ -827,7 +827,7 @@
                 },
                 {
                     "enabled": true,
-                    "maxHP": 700,
+                    "maxHP": 100000,
                     "type": "Health"
                 }
             ],
@@ -889,8 +889,8 @@
                     "type": "Collider"
                 },
                 {
-                    "deceleration": 15.0,
                     "enabled": true,
+                    "maxMoveDuration": 7.0,
                     "maxSpeed": 100.0,
                     "stopSpeed": 0.05000000074505806,
                     "type": "BallMotion"
@@ -901,7 +901,7 @@
                 },
                 {
                     "enabled": true,
-                    "maxHP": 700,
+                    "maxHP": 100000,
                     "type": "Health"
                 }
             ],

@@ -196,7 +196,7 @@ ComponentRegistry::GetEntries()
 				const auto& ballMotion =
 					dynamic_cast<const BallMotionComponent&>(baseComponent);
 
-				jsonData["deceleration"] = ballMotion.GetDeceleration();
+				jsonData["maxMoveDuration"] = ballMotion.GetDeceleration();
 				jsonData["stopSpeed"] = ballMotion.GetStopSpeed();
 				jsonData["maxSpeed"] = ballMotion.GetMaxSpeed();
 			},
@@ -207,8 +207,22 @@ ComponentRegistry::GetEntries()
 				auto& ballMotion =
 					dynamic_cast<BallMotionComponent&>(baseComponent);
 
+				float maxMoveDuration;
+
+				// 新しい保存形式が存在する場合
+				if (jsonData.find("maxMoveDuration") != jsonData.end())
+				{
+					maxMoveDuration =
+						jsonData.at("maxMoveDuration").get<float>();
+				}
+				else
+				{
+					// 以前のステージデータにも対応する
+					maxMoveDuration =
+						jsonData.at("deceleration").get<float>();
+				}
 				ballMotion.Configure(
-					jsonData.at("deceleration").get<float>(),
+					maxMoveDuration,
 					jsonData.at("stopSpeed").get<float>(),
 					jsonData.at("maxSpeed").get<float>()
 				);

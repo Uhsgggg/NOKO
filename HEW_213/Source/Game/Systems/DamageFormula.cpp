@@ -29,7 +29,7 @@ int DamageFormula::Calculate(
 	float additionalDamage = 
 		baseDamage * 
 		(pow(reflectionMultiplier, reflectionCount - 1) - 1.0f);
-	// 基礎ダメージに増加量を加算する
+	// 初期ダメージに増加量を加算する
 	float calculateDamage = baseDamage + additionalDamage;
 	// 最大ダメージが2,147,483,647ダメージを超えないようにする
 	if (static_cast<double>(calculateDamage) >= INT_MAX)

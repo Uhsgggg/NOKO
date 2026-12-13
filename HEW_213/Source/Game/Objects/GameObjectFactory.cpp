@@ -85,6 +85,11 @@ string GameObjectFactory::GetTypeName(
 //========================================
 unique_ptr<GameObject> GameObjectFactory::CreateEnemy()
 {
+	// 雑魚敵の移動パラメータ
+	constexpr float kEnemyMaxMoveDuration = 7.5f;
+	constexpr float kEnemyStopSpeed = 0.05f;
+	constexpr float kEnemyMaxSpeed = 100.0f;
+
 	auto pEnemy = make_unique<FbxObject>();
 
 	// FBXモデルを読み込む
@@ -96,8 +101,7 @@ unique_ptr<GameObject> GameObjectFactory::CreateEnemy()
 
 	// オブジェクト名と色の設定
 	pEnemy->SetName("Enemy");
-	pEnemy->SetColor(
-		XMFLOAT4(1.0f, 1.0f, 1.0f, 1.0f));
+	pEnemy->SetColor(XMFLOAT4(1.0f, 1.0f, 1.0f, 1.0f));
 
 	//====================================
 	// Transformの初期設定
@@ -147,9 +151,9 @@ unique_ptr<GameObject> GameObjectFactory::CreateEnemy()
 		make_unique<BallMotionComponent>(pEnemy.get());
 
 	pMotion->Configure(
-		15.0f,  // 減速度
-		0.05f,  // 停止速度
-		200.0f  // 最高速度
+		kEnemyMaxMoveDuration,
+		kEnemyStopSpeed,
+		kEnemyMaxSpeed
 	);
 
 	pEnemy->AddComponent(move(pMotion));
