@@ -242,8 +242,8 @@ void FbxObject::Draw()
 {
 	if (!m_model) return;
 
-	// TransformからWorld行列を作成
-	XMMATRIX world = GetTransform().GetWorldMatrix();
+	// Transformの物理座標は変更しない
+    XMMATRIX world = GetRenderWorldMatrix();
 
 	// シェーダーへ渡すために転置
 	world = XMMatrixTranspose(world);
@@ -275,11 +275,192 @@ void FbxObject::Draw()
 	);
 }
 
+void FbxObject::StartHitShake(float amplitude, float durationSeconds)
+{
+    // 無効な値では振動を開始しない
+    if (amplitude <= 0.0f || durationSeconds <= 0.0f)
+    {
+        return;
+    }
+
+    m_hitShakeAmplitude = amplitude;
+    m_hitShakeDuration = durationSeconds;
+    m_hitShakeElapsed = 0.0f;
+    m_hitShakeOffsetX = 0.0f;
+    m_hitShakeOffsetZ = 0.0f;
+
+    // スクワッシュ＆ストレッチは等倍から開始する
+    // スクワッシュ＆ストレッチは等倍から開始する
+    m_hitScaleHorizontal = 1.0f;
+    m_hitScaleVertical = 1.0f;
+    m_hitScalePivot = XMFLOAT3(0.0f, 0.0f, 0.0f);
+
+    //========================================
+    // 開始時に一回だけモデルの中心位置を決める
+    //========================================
+    XMFLOAT3 boundsMin = {};
+    XMFLOAT3 boundsMax = {};
+    bool hasBounds = false;
+
+    if (m_skinnedModel)
+    {
+        // ボーン付きFBXは、現在の姿勢からモデルの範囲を取得する
+        hasBounds = m_skinnedModel->GetAnimatedLocalBounds(
+            m_animator.GetPose(), boundsMin, boundsMax
+        );
+    }
+    else if (m_model && m_model->HasLocalBounds())
+    {
+        // 通常のFBXは、読み込み時に求めたローカルAABBを使う
+        boundsMin = m_model->GetLocalBoundsMin();
+        boundsMax = m_model->GetLocalBoundsMax();
+        hasBounds = true;
+    }
+
+    if (hasBounds)
+    {
+        // AABBの中心を、描画だけの拡大縮小の基準点にする
+        m_hitScalePivot = XMFLOAT3(
+            (boundsMin.x + boundsMax.x) * 0.5f,
+            (boundsMin.y + boundsMax.y) * 0.5f,
+            (boundsMin.z + boundsMax.z) * 0.5f
+        );
+    }
+}
+
+void FbxObject::UpdateHitShake(float deltaTime)
+{
+    // 振動していない場合は描画位置を元へ戻す
+    if (m_hitShakeDuration <= 0.0f) return;
+
+    m_hitShakeElapsed += deltaTime;
+
+    // 終了時はオフセットを必ずゼロに戻す
+    if (m_hitShakeElapsed >= m_hitShakeDuration)
+    {
+        ResetHitShake();
+        return;
+    }
+
+    // 時間が進むほど振動幅を小さくする
+    const float progress = m_hitShakeElapsed / m_hitShakeDuration;
+    const float remaining = 1.0f - progress;
+    const float attenuation = remaining * remaining;
+
+    //========================================
+    // 被弾シェイク
+    //========================================
+
+    // 物理座標に触らず、描画用のX/Zオフセットだけを計算する
+    // X方向とZ方向で周波数を変え、単調な往復を避ける
+    constexpr float kHorizontalFrequency = 12.0f;
+    constexpr float kDepthFrequency = 17.0f;
+    constexpr float kDepthAmplitudeRatio = 0.40f;
+
+    m_hitShakeOffsetX = sinf(
+        XM_2PI * kHorizontalFrequency * m_hitShakeElapsed
+    ) * m_hitShakeAmplitude * attenuation;
+    m_hitShakeOffsetZ = sinf(
+        XM_2PI * kDepthFrequency * m_hitShakeElapsed
+    ) * m_hitShakeAmplitude * kDepthAmplitudeRatio * attenuation;
+
+    //========================================
+    // スクワッシュ＆ストレッチ
+    //========================================
+
+    // 各段階の終了位置
+    constexpr float kSquashEnd = 0.30f;
+    constexpr float kStretchEnd = 0.60f;
+
+    // 潰れる：横・奥行きを広げて高さを低くする
+    constexpr float kSquashHorizontal = 1.05f;
+    constexpr float kSquashVertical = 0.92f;
+
+    // 反動で伸びる：横・奥行きを細くして高さを伸ばす
+    constexpr float kStretchHorizontal = 0.97f;
+    constexpr float kStretchVertical = 1.06f;
+
+    // 段階ごとの補間に使う変数
+    float sectionTime = 0.0f;
+    float smooth = 0.0f;
+
+    if (progress < kSquashEnd)
+    {
+        //====================================
+        // 等倍 → スクワッシュ
+        //====================================
+        sectionTime = progress / kSquashEnd;
+        smooth = sectionTime * sectionTime *
+            (3.0f - 2.0f * sectionTime);
+
+        m_hitScaleHorizontal =
+            1.0f + (kSquashHorizontal - 1.0f) * smooth;
+
+        m_hitScaleVertical =
+            1.0f + (kSquashVertical - 1.0f) * smooth;
+    }
+    else if (progress < kStretchEnd)
+    {
+        //====================================
+        // スクワッシュ → ストレッチ
+        //====================================
+        sectionTime =
+            (progress - kSquashEnd) /
+            (kStretchEnd - kSquashEnd);
+
+        smooth = sectionTime * sectionTime *
+            (3.0f - 2.0f * sectionTime);
+
+        m_hitScaleHorizontal =
+            kSquashHorizontal +
+            (kStretchHorizontal - kSquashHorizontal) * smooth;
+
+        m_hitScaleVertical =
+            kSquashVertical +
+            (kStretchVertical - kSquashVertical) * smooth;
+    }
+    else
+    {
+        //====================================
+        // ストレッチ → 等倍へ復帰
+        //====================================
+        sectionTime =
+            (progress - kStretchEnd) /
+            (1.0f - kStretchEnd);
+
+        smooth = sectionTime * sectionTime *
+            (3.0f - 2.0f * sectionTime);
+
+        m_hitScaleHorizontal =
+            kStretchHorizontal +
+            (1.0f - kStretchHorizontal) * smooth;
+
+        m_hitScaleVertical =
+            kStretchVertical +
+            (1.0f - kStretchVertical) * smooth;
+    }
+}
+
+
+void FbxObject::ResetHitShake()
+{
+    m_hitShakeAmplitude = 0.0f;
+    m_hitShakeDuration = 0.0f;
+    m_hitShakeElapsed = 0.0f;
+    m_hitShakeOffsetX = 0.0f;
+    m_hitShakeOffsetZ = 0.0f;
+
+    m_hitScaleHorizontal = 1.0f;
+    m_hitScaleVertical = 1.0f;
+    m_hitScalePivot = XMFLOAT3(0.0f, 0.0f, 0.0f);
+}
+
+
 void FbxObject::DrawSilhouetteMask() const
 {
 	if (!m_model) return;
 
-	XMMATRIX world = GetTransform().GetWorldMatrix();
+    XMMATRIX world = GetRenderWorldMatrix();
 
 	world = XMMatrixTranspose(world);
 	
@@ -337,7 +518,7 @@ bool FbxObject::GetOutlineScreenRect(
         };
 
     // NOKOのカメラ行列は転置して保存されているため戻す。
-    const XMMATRIX world = GetTransform().GetWorldMatrix();
+    const XMMATRIX world = GetRenderWorldMatrix();
     const XMMATRIX view = XMMatrixTranspose(XMLoadFloat4x4(&s_view));
     const XMMATRIX projection = XMMatrixTranspose(XMLoadFloat4x4(&s_projection));
     const XMMATRIX worldViewProjection = world * view * projection;
@@ -463,6 +644,53 @@ bool FbxObject::GetOutlineScreenRect(
 
     // 完全に画面外なら合成描画自体を省略できる。
     return result.left < result.right && result.top < result.bottom;
+}
+
+XMMATRIX FbxObject::GetRenderWorldMatrix() const
+{
+    // 既存のTransformは変更しない
+    const XMMATRIX baseWorld = GetTransform().GetWorldMatrix();
+
+    // 演出がない場合は従来の行列を使用する
+    if (m_hitShakeDuration <= 0.0f)
+    {
+        return baseWorld;
+    }
+
+    //========================================
+    // モデルの中心を基準に拡大縮小する
+    //========================================
+
+     // ローカル中心を原点へ移動する
+    const XMMATRIX toOrigin = XMMatrixTranslation(
+        -m_hitScalePivot.x,
+        -m_hitScalePivot.y,
+        -m_hitScalePivot.z
+    );
+
+    // 横・奥行きと高さを別々の倍率で変形する
+    const XMMATRIX scale = XMMatrixScaling(
+        m_hitScaleHorizontal,
+        m_hitScaleVertical,
+        m_hitScaleHorizontal
+    );
+
+    // 原点から元の中心位置へ戻す
+    const XMMATRIX fromOrigin = XMMatrixTranslation(
+        m_hitScalePivot.x,
+        m_hitScalePivot.y,
+        m_hitScalePivot.z
+    );
+
+    // 既存の被弾シェイクによる平行移動
+    const XMMATRIX shake = XMMatrixTranslation(
+        m_hitShakeOffsetX,
+        0.0f,
+        m_hitShakeOffsetZ
+    );
+
+    // 物理Transformを変更しない描画専用World行列
+    return toOrigin * scale * fromOrigin * baseWorld * shake;
 }
 
 //========================================

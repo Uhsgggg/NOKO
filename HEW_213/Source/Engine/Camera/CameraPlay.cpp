@@ -34,11 +34,11 @@ namespace
 	//========================================
 
 	// 左右方向の振動回数
-	constexpr float kShakeHorizontalFrequency = 17.0f;
+	constexpr float kShakeHorizontalFrequency = 5.0f;
 	// 上下方向の振動回数
-	constexpr float kShakeVerticalFrequency = 21.0f;
-	// 上下方向の振幅を左右より小さくする
-	constexpr float kShakeVerticalRatio = 0.65f;
+	constexpr float kShakeVerticalFrequency = 8.0f;
+	// 上下方向の振幅を左右より小さくする（はずでした）
+	constexpr float kShakeVerticalRatio = 1.0f;
 
 	//========================================
 	// 値を-1～1の範囲に制限する

@@ -249,11 +249,11 @@ void SceneGame::InitEffekseer()
 
 	m_efkManager->SetCoordinateSystem(Effekseer::CoordinateSystem::LH);
 
-	m_hitEffect          = Effekseer::Effect::Create(m_efkManager, u"Assets/Effect/HitEfc.efkefc", 0.3f);
-	m_chargeEffect       = Effekseer::Effect::Create(m_efkManager, u"Assets/Effect/PlayerCharge.efkefc", 0.45f);
-	m_shotEffect         = Effekseer::Effect::Create(m_efkManager, u"Assets/Effect/PlayerShot.efkefc", 0.45f);
-	m_ExplosionEffect    = Effekseer::Effect::Create(m_efkManager, u"Assets/Effect/ExplosionEffect.efkefc", 0.5f);
-	m_EnemyDeadEffect    = Effekseer::Effect::Create(m_efkManager, u"Assets/Effect/EnemyDeadEffect.efkefc", 0.5f);
+	m_hitEffect          = Effekseer::Effect::Create(m_efkManager, u"Assets/Effect/HitEfc.efkefc", 0.5f);
+	m_chargeEffect       = Effekseer::Effect::Create(m_efkManager, u"Assets/Effect/PlayerCharge.efkefc", 0.6f);
+	m_shotEffect         = Effekseer::Effect::Create(m_efkManager, u"Assets/Effect/PlayerShot.efkefc", 0.65f);
+	m_ExplosionEffect    = Effekseer::Effect::Create(m_efkManager, u"Assets/Effect/ExplosionEffect.efkefc", 0.55f);
+	m_EnemyDeadEffect    = Effekseer::Effect::Create(m_efkManager, u"Assets/Effect/EnemyDeadEffect.efkefc", 0.65f);
 	m_BossDeadEffect     = Effekseer::Effect::Create(m_efkManager, u"Assets/Effect/BossDeadEffect.efkefc", 0.6f);
 	m_ExplosionPopEffect = Effekseer::Effect::Create(m_efkManager, u"Assets/Effect/ExplosionPopEffect.efkefc", 0.6f);
 }
@@ -337,8 +337,44 @@ void SceneGame::Update()
 		m_pPlayCamera->SetDragZoomActive(false);
 	}
 
-	// マウスパララックスとズームを更新する
+	// カメラの演出を更新する
 	m_pPlayCamera->Update();
+
+	// 被弾シェイクだけはヒットストップ中も更新する
+	UpdateHitShakes(deltaTime);
+
+	// ゲーム本体はヒットストップ中に更新しない
+	if (m_hitStopRemaining > 0.0f)
+	{
+		m_hitStopRemaining -= deltaTime;
+
+		if (m_hitStopRemaining <= 0.000001f)
+		{
+			m_hitStopRemaining = 0.0f;
+		}
+
+		return;
+	}
+
+	//========================================
+	// ヒットストップ中はゲーム内の時間を進めない
+	//========================================
+
+	if (m_hitStopRemaining > 0.0f)
+	{
+		// 残り時間を1フレーム分減らす
+		m_hitStopRemaining -= deltaTime;
+
+		// 浮動小数点の丸め誤差による余分な1フレームを防ぐ
+		if (m_hitStopRemaining <= 0.000001f)
+		{
+			m_hitStopRemaining = 0.0f;
+		}
+
+		// ゲームの通常更新を行わず関数から抜ける
+		return;
+	}
+
 
 	// フェード中は発射や追加の
 	// シーン遷移を受け付けない
@@ -467,6 +503,10 @@ void SceneGame::Update()
 
 		break;
 	}
+
+	// 衝突したこのフレームにヒットストップが開始された場合、
+	// アニメーションとエフェクトの更新を実行しない
+	if (m_hitStopRemaining > 0.0f) return;
 
 	//========================================
 	// リザルト画面への遷移時にエフェクトを一時停止
@@ -597,7 +637,14 @@ void SceneGame::Draw()
 	//========================================
 	for (auto& pObject : m_objects)
 	{
-		if (pObject && pObject->IsActive())
+		if (!pObject) continue;
+
+		// 撃破済みでも被弾シェイク中はモデルだけ表示する
+		const auto* pFbx =
+			dynamic_cast<const FbxObject*>(pObject.get());
+
+		if (pObject->IsActive() ||
+			(pFbx && pFbx->IsHitShaking()))
 		{
 			pObject->Draw();
 		}
@@ -1404,8 +1451,64 @@ void SceneGame::RequestStart()
 	m_fade.SetFade(kFadeSeconds, false);
 }
 
+void SceneGame::UpdateHitShakes(float deltaTime)
+{
+	//========================================
+	// すべてのFBXモデルの被弾シェイクを更新
+	//========================================
 
+	for (auto& object : m_objects)
+	{
+		if (!object)
+		{
+			continue;
+		}
 
+		FbxObject* pFbx =
+			dynamic_cast<FbxObject*>(object.get());
+
+		if (pFbx)
+		{
+			// ヒットストップ中でも描画用の振動を進める
+			pFbx->UpdateHitShake(deltaTime);
+		}
+	}
+
+	//========================================
+	// 振動が終了した撃破済みモデルを処理
+	//========================================
+
+	for (auto it = m_pendingHitDeaths.begin();
+		it != m_pendingHitDeaths.end();)
+	{
+		FbxObject* pFbx = it->pObject;
+
+		// 振動中は死亡演出をまだ再生しない
+		if (pFbx && pFbx->IsHitShaking())
+		{
+			++it;
+			continue;
+		}
+
+		// 有効なオブジェクトの場合のみ死亡演出を再生
+		if (pFbx)
+		{
+			if (it->isBoss)
+			{
+				AudioManager::PlaySE(SoundID::BossDead, 1.0f);
+				PlayBossDeadEffect(*pFbx);
+			}
+			else
+			{
+				AudioManager::PlaySE(SoundID::EnemyDead);
+				PlayEnemyDeadEffect(*pFbx);
+			}
+		}
+
+		// 処理済みの情報を削除する
+		it = m_pendingHitDeaths.erase(it);
+	}
+}
 
 void SceneGame::UpdateAnimations(float deltaTime)
 {
@@ -1486,6 +1589,8 @@ void SceneGame::ExitPlayMode()
 
 	m_boardPointer.Reset();
 	m_collision.Reset();
+
+	m_hitStopRemaining = 0.0f;
 
 	if (m_efkManager != nullptr)
 	{

@@ -29,6 +29,7 @@
 #endif
 
 class CameraPlay;
+class FbxObject;
 
 class SceneGame : public Scene
 {	
@@ -47,6 +48,7 @@ private:
 	void UpdateGameplay(float deltaTime);
 	void UpdatePlayerInput();
 	void UpdatePhysics(float deltaTime);
+	void StartHitStop(float durationSeconds);
 	void ApplyCollisionNotices(const std::vector<CollisionNotice>& notices);
 	void ApplyGimmickNotices(const std::vector<GimmickHitNotice>& notices);
 	bool AnyMoving() const;
@@ -78,6 +80,9 @@ private:
 	
 	// アニメーションの更新
 	void UpdateAnimations(float deltaTime);
+
+	// ヒットストップ中もモデルの振動を更新する
+	void UpdateHitShakes(float deltaTime);
 
 	// サウンドの更新
 	void UpdateAudio();
@@ -117,9 +122,16 @@ private: // Systems
 	TurnSystem m_turn;
 	HudRenderer m_hudRenderer;
 	DamagePopupManager m_damagePopups;
+	float m_hitStopRemaining = 0.0f;
+	// HPが0でも、被弾シェイク中だけ表示して死亡演出を保留する
+	struct PendingHitDeath
+	{
+		FbxObject* pObject = nullptr;
+		bool isBoss = false;
+	};
+	std::vector<PendingHitDeath> m_pendingHitDeaths;
 	HudView m_hud;
 	int m_result = 0; // 0: playing, 1: clear, 2: game over
-	// ボス撃破後、リザルトへ移行するまでの残り時間（秒）
 	float m_bossResultWaitRemaining = 0.0f;
 	int m_completedShots = 0;
 	int m_spawnSerial = 0;

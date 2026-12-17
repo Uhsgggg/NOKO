@@ -188,12 +188,22 @@ unique_ptr<GameObject> GameObjectFactory::CreateEnemy()
 //========================================
 unique_ptr<GameObject> GameObjectFactory::CreateGimmick()
 {
-	constexpr float kGimmickSize = 1.0f;
-	constexpr float kGimmickHeight = 1.0f;
+	constexpr float kGimmickSize = 1.5f;
+	constexpr float kGimmickHeight = 1.5f;
 
 	// 仮の箱モデルを生成する
-	auto pGimmick =
-		make_unique<PrimitiveObject>(PrimitiveShape::Box);
+	auto pGimmick = make_unique<FbxObject>();
+
+	// FBXモデルを読み込む
+	if (!pGimmick->SetModelPath(
+		"Assets/Model/Lava_Bomb.fbx"))
+	{
+		return nullptr;
+	}
+
+	// オブジェクト名と色の設定
+	pGimmick->SetName("Explosion");
+	pGimmick->SetColor(XMFLOAT4(1.0f, 1.0f, 1.0f, 1.0f));
 
 	//====================================
 	// 当たり判定の初期設定
@@ -233,7 +243,7 @@ unique_ptr<GameObject> GameObjectFactory::CreateGimmick()
 
 	auto& transform = pGimmick->GetTransform();
 
-	transform.position[1] = kGimmickHeight * 0.5f;
+	transform.position[1] = 0.0f;
 
 	transform.scale[0] = kGimmickSize;
 	transform.scale[1] = kGimmickHeight;

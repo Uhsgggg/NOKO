@@ -53,7 +53,7 @@ float4 main(PS_IN_WORLD pin) : SV_TARGET
 	float3 finalColor =
         saturate(baseColor * lightDiffuse.rgb * brightness);
     
-	finalColor = saturate(finalColor);
+	//finalColor = saturate(finalColor);
     
     // ä»à’ÉKÉìÉ}ï‚ê≥
 	finalColor = pow(finalColor, 1.0f / 2.2f);

@@ -96,6 +96,18 @@ public:
 		return m_defaultAnimation;
 	}
 
+	// 大ダメージ時に見た目だけを振動させる
+	void StartHitShake(float amplitude, float durationSeconds);
+	// ヒットストップ中も毎フレーム呼び出す
+	void UpdateHitShake(float deltaTime);
+	// 演出の状態を初期化する
+	void ResetHitShake();
+	// 現在振動中か確認する
+	bool IsHitShaking() const
+	{
+		return m_hitShakeDuration > 0.0f;
+	}
+
 	void DrawSilhouetteMask() const;
 
 	// カメラから見たモデル外接矩形をスクリーン座標で取得
@@ -106,6 +118,10 @@ public:
 		UINT screenWidth,
 		UINT screenHeight,
 		int marginPixels) const;
+
+private:
+	// 見た目専用のワールドぎょうれうを計算する
+	DirectX::XMMATRIX GetRenderWorldMatrix() const;
 
 private:
 	// モデルファイルの場所
@@ -125,6 +141,19 @@ private:
 	// 同じシーン内で共有のカメラ行列
 	static DirectX::XMFLOAT4X4 s_view;
 	static DirectX::XMFLOAT4X4 s_projection;
+
+	// 被弾シェイクの状態
+	float m_hitShakeAmplitude = 0.0f;
+	float m_hitShakeDuration = 0.0f;
+	float m_hitShakeElapsed = 0.0f;
+	float m_hitShakeOffsetX = 0.0f; // 描画時に追加する移動量Ｘ
+	float m_hitShakeOffsetZ = 0.0f; // 描画時に追加する移動量Ｚ
+
+	// 被弾時のスクワッシュ＆ストレッチ
+	// （物理Transformには影響しない）
+	float m_hitScaleHorizontal = 1.5f; // X・Z方向の描画用倍率
+	float m_hitScaleVertical = 1.5f;   // Y方向の描画用倍率
+	DirectX::XMFLOAT3 m_hitScalePivot = { 0.0f, 0.0f, 0.0f }; // ローカル中心
 
 	// オブジェクトに輪郭線を付けるか
 	bool m_outlineEnabled = false;

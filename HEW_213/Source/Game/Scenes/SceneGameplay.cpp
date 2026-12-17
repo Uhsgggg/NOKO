@@ -35,7 +35,6 @@ using namespace ImGui;
 #include <cmath>
 #include <string>
 #include <climits>
-#include <Engine/Debug/DebugEditor.h>
 
 using namespace DirectX;
 using namespace std;
@@ -67,9 +66,17 @@ namespace
 	// 敵がボスに衝突した場合の倍率
 	constexpr int kEnemyBossDamageMultiplier = 3;
 	// 発射時に揺らす最大振幅
-	constexpr float kShotShakeAmplitude = 0.15f;
-	// 発射時のシェイク持続時間（秒）
+	constexpr float kShotShakeAmplitude = 0.3f;
+	// 発射時のシェイク持続時間
 	constexpr float kShotShakeDurationSeconds = 0.14f;
+	// ヒットストップが発生するダメージ数
+	constexpr int kHeavyHitDamageThreshould = 5000;
+	// 被弾した敵・ボス自身が振動する最大移動量
+	constexpr float kHeavyHitModelShakeAmplitude = 0.5f;
+	// ヒットストップが終わった後も短時間震える
+	constexpr float kHeavyHitModelShakeDurationSeconds = 0.20f;
+	// ヒットストップ持続時間
+	constexpr float kHeavyHitStopDurationSeconds = 0.10f;
 
 	template <class T> T* Enabled(GameObject& object)
 	{
@@ -124,6 +131,8 @@ bool SceneGame::LoadGameplayStage()
 // ゲーム初期化
 void SceneGame::ResetGamePlay()
 {
+	m_hitStopRemaining = 0.0f;
+
 	m_damagePopups.Clear();
 
 	m_collision.Reset();
@@ -384,7 +393,9 @@ void SceneGame::UpdatePlayerInput()
 	}
 }
 
+//========================================
 // 毎フレーム処理
+//========================================
 void SceneGame::UpdateGameplay(float deltaTime)
 {
 	if (!m_gameReady || m_result)
@@ -393,7 +404,7 @@ void SceneGame::UpdateGameplay(float deltaTime)
 		return;
 	}
 
-	// 発射中だけ物理更新
+	// 発射入力とチャージエフェクト
 	UpdatePlayerInput();
 	UpdateChargeEffekt();
 
@@ -401,8 +412,9 @@ void SceneGame::UpdateGameplay(float deltaTime)
 	{
 		UpdatePhysics(deltaTime);
 
-		// 勝敗が決まっていない場合だけターン終了処理を行う
-		if (m_result == 0 &&
+		// ヒットストップ中はターン終了も判定しない
+		if (m_hitStopRemaining <= 0.0f &&
+			m_result == 0 &&
 			m_turn.EndIfStopped(AnyMoving()))
 		{
 			FinishTurn();
@@ -429,6 +441,7 @@ void SceneGame::UpdatePhysics(float deltaTime)
 		// 通常のダメージ通知
 		vector<CollisionNotice> notices;
 		vector<GimmickHitNotice> gimmickNotices;
+
 		m_collision.Step(m_objects, notices, gimmickNotices);
 
 		// 衝突が発生した回数だけSEを再生する
@@ -450,6 +463,14 @@ void SceneGame::UpdatePhysics(float deltaTime)
 
 		ApplyCollisionNotices(notices);
 		ApplyGimmickNotices(gimmickNotices);
+
+		//========================================
+		// ヒットストップの開始判定
+		//========================================
+
+		// 大ダメージが発生した瞬間に残りの物理更新を止める
+		// 速度は変更しないため、終了後も反射が継続する
+		if (m_hitStopRemaining > 0.0f) return;
 
 		//========================================
 		// ボス撃破時の即時クリア判定
@@ -480,6 +501,14 @@ void SceneGame::UpdatePhysics(float deltaTime)
 			}
 		}
 	}
+}
+
+void SceneGame::StartHitStop(float durationSeconds)
+{
+	if (durationSeconds <= 0.0f) return;
+
+	// すでに停止中なら、長い方の残り時間を採用する
+	m_hitStopRemaining = (max)(m_hitStopRemaining, durationSeconds);
 }
 
 // HPへ通知を渡す
@@ -521,6 +550,31 @@ void SceneGame::ApplyCollisionNotices(const vector<CollisionNotice>& notices)
 
 		// 実際に減少したHPを記録
 		const int actualDamage = pHP->ApplyDamage(calculatedDamage);
+
+		//========================================
+		// 一定ラインのダメージに到達した時の演出
+		//========================================
+
+		// 1回の実ダメージが一定以上なら、被弾したモデルだけを揺らす
+		// 同一サブステップで複数体が被弾した場合も、それぞれ振動する
+		if (actualDamage >= kHeavyHitDamageThreshould)
+		{
+			if (auto* pFbx = dynamic_cast<FbxObject*>(pTarget))
+			{
+				pFbx->StartHitShake(
+					kHeavyHitModelShakeAmplitude,
+					kHeavyHitModelShakeDurationSeconds
+				);
+			}
+
+			// ヒットストップと強いSEは同時に多重発動させない
+			if (m_hitStopRemaining <= 0.0f)
+			{
+				AudioManager::PlaySE(SoundID::Hit, 1.0f);
+
+				StartHitStop(kHeavyHitStopDurationSeconds);
+			}
+		}
 
 		//========================================
 		// 雑魚敵のダメージ表示を生成する
@@ -567,24 +621,36 @@ void SceneGame::ApplyCollisionNotices(const vector<CollisionNotice>& notices)
 
 		if (pHP->IsDead())
 		{
-			//雑魚敵を倒したらその場でエフェクト再生
-			if (Role(*pTarget, GameRole::Enemy))
-			{
-				AudioManager::PlaySE(SoundID::EnemyDead);
-
-				PlayEnemyDeadEffect(*pTarget);
-			}
-
-			if (Role(*pTarget, GameRole::Boss))
-			{
-				AudioManager::PlaySE(SoundID::BossDead, 1.0f);
-
-				PlayBossDeadEffect(*pTarget);
-			}
-
+			// ゲーム上は即座に倒す
 			auto* pMotion = Enabled<BallMotionComponent>(*pTarget);
 			if (pMotion) pMotion->Stop();
-			pTarget->SetActive(false); // vectorから削除せず、無効にする
+
+			const bool isBoss = Role(*pTarget, GameRole::Boss);
+			const bool isEnemy = Role(*pTarget, GameRole::Enemy);
+			auto* pFbx = dynamic_cast<FbxObject*>(pTarget);
+
+			// 大ダメージで撃破した場合は震え終わるまで死亡演出を待つ
+			if (pFbx && pFbx->IsHitShaking() && (isEnemy || isBoss))
+			{
+				m_pendingHitDeaths.push_back({ pFbx, isBoss });
+			}
+			else
+			{
+				// 通常の撃破は従来どおり
+				if (isEnemy)
+				{
+					AudioManager::PlaySE(SoundID::EnemyDead);
+					PlayEnemyDeadEffect(*pTarget);
+				}
+
+				if (isBoss)
+				{
+					AudioManager::PlaySE(SoundID::BossDead, 1.0f);
+					PlayBossDeadEffect(*pTarget);
+				}
+			}
+
+			pTarget->SetActive(false);
 		}
 	}
 }
